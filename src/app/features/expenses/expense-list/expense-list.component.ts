@@ -224,7 +224,7 @@ export class ExpenseListComponent implements OnInit {
         this.expensesPage.set({
           ...page,
           content: items,
-          totalElements: items.length
+          totalElements: sq ? items.length : page.totalElements
         });
 
         // Compute summary KPIs

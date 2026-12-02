@@ -8,9 +8,11 @@ import { NotificationService } from '../../core/services/notification.service';
 import { AccountService } from '../accounting/services/account.service';
 import { CostCenterService } from '../accounting/services/cost-center.service';
 import { InventoryService } from '../inventory/services/inventory.service';
+import { SettingsService } from '../settings/services/settings.service';
 import { Account } from '../../core/models/account.model';
 import { CostCenter } from '../../core/models/cost-center.model';
 import { Item } from '../../core/models/inventory.model';
+import { User } from '../../core/models/user.model';
 import {
   ProfitLossReport,
   BalanceSheetReport,
@@ -146,6 +148,15 @@ import {
             </select>
           </div>
 
+          <!-- Owner filter (for Pipeline Forecast) -->
+          <div class="form-group" *ngIf="reportType() === 'pipeline-forecast'">
+            <label>{{ 'reports.owner' | translate }}</label>
+            <select [ngModel]="selectedOwnerId()" (ngModelChange)="selectedOwnerId.set($event)" class="form-control">
+              <option [ngValue]="null">{{ 'reports.allOwners' | translate }}</option>
+              <option *ngFor="let u of users()" [ngValue]="u.id">{{ u.fullName }}</option>
+            </select>
+          </div>
+
           <div class="form-group align-end">
             <button class="btn btn-primary w-100" (click)="loadReport()" [disabled]="loading()">
               {{ loading() ? ('reports.generating' | translate) : ('reports.runReport' | translate) }}
@@ -253,14 +264,14 @@ import {
         <div *ngIf="reportType() === 'balance-sheet' && balanceSheetData() as bs" class="report-content">
           <div class="report-heading">
             <h3>{{ 'reports.balanceSheetTitle' | translate }}</h3>
-            <p>{{ 'reports.asOfDate' | translate }}: {{ bs.asOfDate }} (AED)</p>
+            <p>{{ 'reports.asOfDate' | translate }}: {{ bs.asOfDate }} ({{ baseCurrency() }})</p>
           </div>
 
           <table class="report-table">
             <thead>
               <tr>
                 <th>{{ 'reports.classificationAccount' | translate }}</th>
-                <th class="text-right">{{ 'reports.balance' | translate }} (AED)</th>
+                <th class="text-right">{{ 'reports.balance' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -317,6 +328,10 @@ import {
                 <td class="indent-1"><span class="acc-code">{{ line.accountCode }}</span> {{ line.accountName }}</td>
                 <td class="text-right">{{ line.amount | number:'1.2-2' }}</td>
               </tr>
+              <tr *ngIf="bs.retainedEarnings && bs.retainedEarnings !== 0">
+                <td class="indent-1"><span class="acc-code">3200</span> {{ 'reports.retainedEarnings' | translate }}</td>
+                <td class="text-right">{{ bs.retainedEarnings | number:'1.2-2' }}</td>
+              </tr>
               <tr>
                 <td class="indent-1">{{ 'reports.netIncomeYtd' | translate }}</td>
                 <td class="text-right">{{ bs.netIncomeYearToDate | number:'1.2-2' }}</td>
@@ -350,8 +365,8 @@ import {
               <tr>
                 <th>{{ 'reports.boxNo' | translate }}</th>
                 <th>{{ 'common.description' | translate }}</th>
-                <th class="text-right">{{ 'purchases.taxableAmount' | translate }} (AED)</th>
-                <th class="text-right">{{ 'common.tax' | translate }} (AED)</th>
+                <th class="text-right">{{ 'purchases.taxableAmount' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right">{{ 'common.tax' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -423,7 +438,7 @@ import {
                 <th>{{ 'inventory.warehouse' | translate }}</th>
                 <th class="text-right">{{ 'inventory.qtyOnHand' | translate }}</th>
                 <th class="text-right">{{ 'inventory.avgCost' | translate }}</th>
-                <th class="text-right">{{ 'inventory.totalValuation' | translate }} (AED)</th>
+                <th class="text-right">{{ 'inventory.totalValuation' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -457,8 +472,8 @@ import {
                 <th>{{ 'crm.stage' | translate }}</th>
                 <th class="text-center">{{ 'crm.deals' | translate }}</th>
                 <th class="text-center">{{ 'crm.probability' | translate }}</th>
-                <th class="text-right">{{ 'common.total' | translate }} (AED)</th>
-                <th class="text-right">{{ 'crm.weightedForecast' | translate }} (AED)</th>
+                <th class="text-right">{{ 'common.total' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right">{{ 'crm.weightedForecast' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -491,8 +506,8 @@ import {
               <tr>
                 <th>{{ 'expenses.categoryEntity' | translate }}</th>
                 <th class="text-center">{{ 'expenses.claims' | translate }}</th>
-                <th class="text-right">{{ 'expenses.reimbursable' | translate }} (AED)</th>
-                <th class="text-right">{{ 'common.total' | translate }} (AED)</th>
+                <th class="text-right">{{ 'expenses.reimbursable' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right">{{ 'common.total' | translate }} ({{ baseCurrency() }})</th>
                 <th class="text-right">{{ 'reports.percentOfTotal' | translate }}</th>
               </tr>
             </thead>
@@ -506,7 +521,8 @@ import {
               </tr>
               <tr class="grandtotal-row">
                 <td>{{ 'reports.grandTotalExpenses' | translate }}</td>
-                <td colspan="2"></td>
+                <td class="text-center font-weight-bold">{{ getTotalExpenseClaims(exp) }}</td>
+                <td class="text-right font-weight-bold">{{ getTotalExpenseReimbursable(exp) | number:'1.2-2' }}</td>
                 <td class="text-right font-weight-bold">{{ exp.grandTotal | number:'1.2-2' }}</td>
                 <td class="text-right">100.0%</td>
               </tr>
@@ -520,7 +536,7 @@ import {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3>{{ 'reports.trialBalanceTitle' | translate }}</h3>
-                <p>{{ 'reports.asOfDate' | translate }}: {{ tb.asOfDate | date:'dd-MMM-yyyy' }} (AED)</p>
+                <p>{{ 'reports.asOfDate' | translate }}: {{ tb.asOfDate | date:'dd-MMM-yyyy' }} ({{ baseCurrency() }})</p>
               </div>
               <div>
                 <span *ngIf="tb.isBalanced" class="balance-badge badge-success" style="display: inline-block; margin-top: 0;">
@@ -539,8 +555,8 @@ import {
                 <th style="width: 140px;">{{ 'accounting.code' | translate }}</th>
                 <th>{{ 'accounting.accountName' | translate }}</th>
                 <th style="width: 140px;">{{ 'common.type' | translate }}</th>
-                <th class="text-right" style="width: 160px;">{{ 'accounting.debit' | translate }} (AED)</th>
-                <th class="text-right" style="width: 160px;">{{ 'accounting.credit' | translate }} (AED)</th>
+                <th class="text-right" style="width: 160px;">{{ 'accounting.debit' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right" style="width: 160px;">{{ 'accounting.credit' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -576,17 +592,17 @@ import {
               <div class="gl-summary-cards">
                 <div class="gl-card">
                   <span class="gl-card-label">{{ 'accounting.openingBalance' | translate }}</span>
-                  <span class="gl-card-val">{{ gl.openingBalance | number:'1.2-2' }} AED</span>
+                  <span class="gl-card-val">{{ gl.openingBalance | number:'1.2-2' }} {{ baseCurrency() }}</span>
                 </div>
                 <div class="gl-card">
                   <span class="gl-card-label">{{ 'reports.netMovement' | translate }}</span>
-                  <span class="gl-card-val" [class.text-success]="gl.totalDebit > gl.totalCredit" [class.text-danger]="gl.totalCredit > gl.totalDebit">
-                    {{ (gl.totalDebit - gl.totalCredit) | number:'1.2-2' }} AED
+                  <span class="gl-card-val" [class.text-success]="getGlNetMovement(gl) >= 0" [class.text-danger]="getGlNetMovement(gl) < 0">
+                    {{ getGlNetMovement(gl) | number:'1.2-2' }} {{ baseCurrency() }}
                   </span>
                 </div>
                 <div class="gl-card">
                   <span class="gl-card-label">{{ 'accounting.closingBalance' | translate }}</span>
-                  <span class="gl-card-val font-weight-bold" style="color: #2563eb;">{{ gl.closingBalance | number:'1.2-2' }} AED</span>
+                  <span class="gl-card-val font-weight-bold" style="color: #2563eb;">{{ gl.closingBalance | number:'1.2-2' }} {{ baseCurrency() }}</span>
                 </div>
               </div>
             </div>
@@ -599,9 +615,9 @@ import {
                 <th style="width: 130px;">{{ 'accounting.voucherNo' | translate }}</th>
                 <th style="width: 130px;">{{ 'common.reference' | translate }}</th>
                 <th>{{ 'common.description' | translate }}</th>
-                <th class="text-right" style="width: 130px;">{{ 'accounting.debit' | translate }} (AED)</th>
-                <th class="text-right" style="width: 130px;">{{ 'accounting.credit' | translate }} (AED)</th>
-                <th class="text-right" style="width: 150px;">{{ 'accounting.runningBalance' | translate }} (AED)</th>
+                <th class="text-right" style="width: 130px;">{{ 'accounting.debit' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right" style="width: 130px;">{{ 'accounting.credit' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right" style="width: 150px;">{{ 'accounting.runningBalance' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -808,7 +824,7 @@ import {
                 <th class="text-right" style="width: 110px;">{{ 'inventory.qtyIn' | translate }}</th>
                 <th class="text-right" style="width: 110px;">{{ 'inventory.qtyOut' | translate }}</th>
                 <th class="text-right" style="width: 130px;">{{ 'inventory.runningBalance' | translate }}</th>
-                <th class="text-right" style="width: 120px;">{{ 'common.unitPrice' | translate }} (AED)</th>
+                <th class="text-right" style="width: 120px;">{{ 'common.unitPrice' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>
@@ -1130,6 +1146,7 @@ export class ReportViewerComponent implements OnInit {
   private accountService = inject(AccountService);
   private costCenterService = inject(CostCenterService);
   private inventoryService = inject(InventoryService);
+  private settingsService = inject(SettingsService);
   private notificationService = inject(NotificationService);
 
   reportType = signal<string>('profit-loss');
@@ -1163,12 +1180,15 @@ export class ReportViewerComponent implements OnInit {
   selectedWarehouseId = signal<number | null>(null);
   selectedItemId = signal<number | null>(null);
   expenseGroupBy = signal<string>('category');
+  selectedOwnerId = signal<number | null>(null);
+  baseCurrency = signal<string>('AED');
 
   // Catalogs
   accounts = signal<Account[]>([]);
   costCenters = signal<CostCenter[]>([]);
   warehouses = signal<any[]>([]);
   items = signal<Item[]>([]);
+  users = signal<User[]>([]);
 
   // Report payloads
   profitLossData = signal<ProfitLossReport | null>(null);
@@ -1240,6 +1260,14 @@ export class ReportViewerComponent implements OnInit {
   }
 
   loadCatalogs(): void {
+    this.settingsService.getCurrentCompany().subscribe({
+      next: (c) => { if (c?.baseCurrency) this.baseCurrency.set(c.baseCurrency); },
+      error: () => {}
+    });
+    this.settingsService.getUsers(0, 100).subscribe({
+      next: (res) => this.users.set(res?.content || []),
+      error: () => {}
+    });
     this.costCenterService.getCostCenters().subscribe({
       next: (res) => this.costCenters.set(res),
       error: () => {}
@@ -1307,7 +1335,7 @@ export class ReportViewerComponent implements OnInit {
         });
         break;
       case 'pipeline-forecast':
-        this.reportService.getPipelineForecast(this.fromDate(), this.toDate()).subscribe({
+        this.reportService.getPipelineForecast(this.fromDate(), this.toDate(), this.selectedOwnerId() || undefined).subscribe({
           next: (res) => { this.pipelineData.set(res); this.loading.set(false); },
           error: (err) => this.handleError(err)
         });
@@ -1388,6 +1416,9 @@ export class ReportViewerComponent implements OnInit {
     if (this.reportType() === 'expense-analysis' && this.expenseGroupBy()) {
       params['groupBy'] = this.expenseGroupBy();
     }
+    if (this.reportType() === 'pipeline-forecast' && this.selectedOwnerId()) {
+      params['ownerId'] = this.selectedOwnerId()!.toString();
+    }
 
     const type = this.reportType();
     this.reportService.exportReport(type, format, params).subscribe({
@@ -1421,6 +1452,20 @@ export class ReportViewerComponent implements OnInit {
     this.apAgeingData.set(null);
     this.stockMovementData.set(null);
     this.genericTableData.set(null);
+  }
+
+  getTotalExpenseClaims(exp: ExpenseAnalysisReport): number {
+    return (exp.groups || []).reduce((sum, g) => sum + (g.claimCount || 0), 0);
+  }
+
+  getTotalExpenseReimbursable(exp: ExpenseAnalysisReport): number {
+    return (exp.groups || []).reduce((sum, g) => sum + (g.reimbursableAmount || 0), 0);
+  }
+
+  getGlNetMovement(gl: GeneralLedgerReport): number {
+    return gl.normalBalance === 'CREDIT'
+      ? (gl.totalCredit - gl.totalDebit)
+      : (gl.totalDebit - gl.totalCredit);
   }
 
   private handleError(err: any): void {

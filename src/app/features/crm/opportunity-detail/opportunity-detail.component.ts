@@ -91,7 +91,7 @@ export class OpportunityDetailComponent implements OnInit {
       customerCode: ['CUST-' + Math.floor(1000 + Math.random() * 9000), [Validators.required]],
       customerName: ['', [Validators.required]],
       trn: [''],
-      arAccountId: [1200]
+      arAccountId: [null]
     });
   }
 

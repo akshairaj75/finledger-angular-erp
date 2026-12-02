@@ -78,8 +78,19 @@ export class QuotationFormComponent implements OnInit {
   });
 
   taxTotal = computed<number>(() => {
-    // 5% standard VAT
-    return Math.round(this.subtotal() * 0.05 * 100) / 100;
+    this.formRevision();
+    const rates = this.taxRates();
+    const totalTax = this.linesArray.controls.reduce((sum, ctrl) => {
+      const qty = Number(ctrl.get('quantity')?.value || 0);
+      const price = Number(ctrl.get('unitPrice')?.value || 0);
+      const disc = Number(ctrl.get('discountPct')?.value || 0);
+      const net = qty * price * (1 - disc / 100);
+      const taxRateId = ctrl.get('taxRateId')?.value;
+      const rateObj = rates.find(r => r.id === Number(taxRateId));
+      const pct = rateObj ? Number(rateObj.rate || 0) : 0;
+      return sum + net * (pct / 100);
+    }, 0);
+    return Math.round(totalTax * 100) / 100;
   });
 
   grandTotal = computed<number>(() => {

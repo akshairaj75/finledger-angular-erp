@@ -824,7 +824,7 @@ export class ExpenseFormComponent implements OnInit {
       next: savedExp => {
         // Upload any pending receipts
         this.uploadPendingFiles(savedExp.id, () => {
-          if (submitAfter) {
+          if (submitAfter && fv.paidBy !== 'COMPANY') {
             this.expenseService.submitExpense(savedExp.id).subscribe({
               next: () => {
                 this.submitting.set(false);
@@ -840,6 +840,12 @@ export class ExpenseFormComponent implements OnInit {
                 this.router.navigate(['/expenses']);
               }
             });
+          } else if (submitAfter) {
+            this.submitting.set(false);
+            this.notificationService.success(
+              `Company-paid expense ${savedExp.expenseNo} saved and posted!`
+            );
+            this.router.navigate(['/expenses']);
           } else {
             this.savingDraft.set(false);
             this.notificationService.success(

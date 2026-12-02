@@ -132,6 +132,7 @@ export interface LeadRequest {
   industry?: string;
   city?: string;
   countryCode?: string;
+  status?: LeadStatus;
   ownerUserId?: number;
   notes?: string;
 }

@@ -299,9 +299,12 @@ export class InvoiceFormComponent implements OnInit {
   }
 
   addBillableExpenseLine(expLine: any): void {
-    let revenueAccountId = expLine.accountId;
-    if (!revenueAccountId && this.accounts().length > 0) {
-      const revAcc = this.accounts().find(a => (a as any).type === 'INCOME' || (a as any).accountType === 'INCOME') || this.accounts()[0];
+    let revenueAccountId: number | null = null;
+    if (this.accounts().length > 0) {
+      const revAcc =
+        this.accounts().find(a => a.code === '4100') ||
+        this.accounts().find(a => (a as any).type === 'INCOME' || (a as any).accountType === 'INCOME') ||
+        this.accounts()[0];
       revenueAccountId = revAcc.id;
     }
 

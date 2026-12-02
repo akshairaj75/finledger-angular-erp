@@ -109,7 +109,7 @@ export class LeadListComponent implements OnInit {
       customerCode: ['', [Validators.required]],
       customerName: ['', [Validators.required]],
       trn: [''],
-      arAccountId: [1200]
+      arAccountId: [null]
     });
 
     this.activityForm = this.fb.group({
@@ -248,6 +248,7 @@ export class LeadListComponent implements OnInit {
       industry: lead.industry,
       city: lead.city,
       countryCode: lead.countryCode,
+      status: newStatus,
       notes: lead.notes
     };
 
