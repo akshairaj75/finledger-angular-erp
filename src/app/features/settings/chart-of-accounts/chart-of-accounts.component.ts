@@ -63,24 +63,24 @@ export interface ParsedAccountRow {
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let a of accounts()" [class.group-row]="a.isGroup">
-                <td class="mono font-bold">{{ a.code }}</td>
+              <tr *ngFor="let row of orderedAccounts()" [class.group-row]="row.account.isGroup">
+                <td class="mono font-bold">{{ row.account.code }}</td>
                 <td>
-                  <span [style.padding-inline-start.px]="a.parentId ? 18 : 0">
-                    {{ a.isGroup ? '📁 ' : '' }}{{ a.name }}
+                  <span [style.padding-inline-start.px]="row.depth * 18">
+                    {{ row.account.isGroup ? '📁 ' : '' }}{{ row.account.name }}
                   </span>
                 </td>
-                <td><span class="type-pill">{{ a.accountType }}</span></td>
-                <td>{{ a.normalBalance === 'DEBIT' ? ('accounting.debit' | translate) : ('accounting.credit' | translate) }}</td>
-                <td>{{ a.isGroup ? ('accounting.headerGroup' | translate) : (a.subType || ('accounting.transactional' | translate)) }}</td>
+                <td><span class="type-pill">{{ row.account.accountType }}</span></td>
+                <td>{{ row.account.normalBalance === 'DEBIT' ? ('accounting.debit' | translate) : ('accounting.credit' | translate) }}</td>
+                <td>{{ row.account.isGroup ? ('accounting.headerGroup' | translate) : (row.account.subType || ('accounting.transactional' | translate)) }}</td>
                 <td>
-                  <span class="badge" [class.active]="a.isActive">{{ a.isActive ? ('status.ACTIVE' | translate) : ('status.INACTIVE' | translate) }}</span>
+                  <span class="badge" [class.active]="row.account.isActive">{{ row.account.isActive ? ('status.ACTIVE' | translate) : ('status.INACTIVE' | translate) }}</span>
                 </td>
                 <td class="text-right">
                   <button
                     *appHasPermission="'ACCOUNT_EDIT'"
                     class="btn-sm btn-outline"
-                    (click)="openEdit(a)"
+                    (click)="openEdit(row.account)"
                   >
                     {{ 'common.edit' | translate }}
                   </button>
@@ -306,6 +306,37 @@ export class ChartOfAccountsComponent implements OnInit {
   });
 
   groupAccounts = computed<Account[]>(() => this.accounts().filter(a => a.isGroup));
+  orderedAccounts = computed<{ account: Account; depth: number }[]>(() => {
+    const list = this.accounts();
+    const byId = new Map<number, Account>(list.map(a => [a.id, a]));
+    const childrenMap = new Map<number | null, Account[]>();
+
+    for (const acc of list) {
+      const key = acc.parentId && byId.has(acc.parentId) ? acc.parentId : null;
+      const group = childrenMap.get(key) ?? [];
+      group.push(acc);
+      childrenMap.set(key, group);
+    }
+
+    for (const group of childrenMap.values()) {
+      group.sort((a, b) => (a.code || '').localeCompare(b.code || '', undefined, { numeric: true }));
+    }
+
+    const result: { account: Account; depth: number }[] = [];
+    const visited = new Set<number>();
+
+    const visit = (parentId: number | null, depth: number) => {
+      for (const acc of childrenMap.get(parentId) ?? []) {
+        if (visited.has(acc.id)) continue;
+        visited.add(acc.id);
+        result.push({ account: acc, depth });
+        visit(acc.id, depth + 1);
+      }
+    };
+
+    visit(null, 0);
+    return result;
+  });
   validRowCount = computed(() => this.parsedRows().filter(r => r.isValid && r.importStatus !== 'SUCCESS').length);
 
   ngOnInit(): void {
@@ -318,7 +349,7 @@ export class ChartOfAccountsComponent implements OnInit {
 
   exportCsv(): void {
     const headers = ['Code', 'Name', 'AccountType', 'NormalBalance', 'Classification', 'Status'];
-    const rows = this.accounts().map(a => [
+    const rows = this.orderedAccounts().map(({ account: a }) => [
       `"${a.code}"`,
       `"${(a.name || '').replace(/"/g, '""')}"`,
       `"${a.accountType}"`,
