@@ -2,6 +2,8 @@ import { Injectable, computed, effect, signal } from '@angular/core';
 import { ar } from '../i18n/ar';
 import { en, TranslationDictionary } from '../i18n/en';
 import { Direction, LocaleConfig, SUPPORTED_LOCALES } from '../i18n/locale.model';
+import { hi } from '../i18n/hi';
+import { ml } from '../i18n/ml';
 
 export type SupportedLocale = string;
 export type { Direction, LocaleConfig };
@@ -13,7 +15,8 @@ export const LOCALE_STORAGE_KEY = 'finledger_lang';
   providedIn: 'root'
 })
 export class LocaleService {
-  private readonly dictionaries = signal<Record<string, any>>({ en, ar });
+  private readonly dictionaries = signal<Record<string, any>>({ en, ar, hi });
+  // private readonly dictionaries = signal<Record<string, any>>({ en, ar, hi, ml });
 
   public readonly availableLocales = signal<LocaleConfig[]>(SUPPORTED_LOCALES);
   public readonly locale = signal<string>(this.resolveInitialLocale());

@@ -12,5 +12,7 @@ export interface LocaleConfig {
 
 export const SUPPORTED_LOCALES: LocaleConfig[] = [
   { code: 'en', name: 'English', nativeName: 'English', direction: 'ltr', numberLocale: 'en-US', dateFormat: 'YYYY-MM-DD' },
-  { code: 'ar', name: 'Arabic', nativeName: 'العربية', direction: 'rtl', numberLocale: 'ar-AE', dateFormat: 'YYYY-MM-DD' }
+  { code: 'ar', name: 'Arabic', nativeName: 'العربية', direction: 'rtl', numberLocale: 'ar-AE', dateFormat: 'YYYY-MM-DD' },
+  { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', direction: 'ltr', numberLocale: 'hi-IN', dateFormat: 'YYYY-MM-DD' },
+  // { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം', direction: 'ltr', numberLocale: 'ml-IN', dateFormat: 'YYYY-MM-DD' }
 ];
