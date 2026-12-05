@@ -163,11 +163,10 @@ export class InvoiceFormComponent implements OnInit {
     });
   }
 
-  onItemSelect(index: number, event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const itemId = Number(target.value);
-    const item = this.catalogItems().find(i => i.id === itemId);
+  onItemSelect(index: number, _event?: Event): void {
     const lineGroup = this.linesArray.at(index) as FormGroup;
+    const itemId = Number(lineGroup.get('itemId')?.value);
+    const item = this.catalogItems().find(i => i.id === itemId);
 
     if (item) {
       lineGroup.patchValue({

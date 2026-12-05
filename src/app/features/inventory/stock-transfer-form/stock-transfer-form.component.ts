@@ -7,6 +7,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import {
   Item,
   StockBalance,
+  StockTransfer,
   StockTransferRequest,
   Warehouse
 } from '../../../core/models/inventory.model';
@@ -46,6 +47,9 @@ export class StockTransferFormComponent implements OnInit {
   warehouses = signal<Warehouse[]>([]);
   catalogItems = signal<Item[]>([]);
   sourceBalances = signal<Map<number, StockBalance>>(new Map());
+  transfers = signal<StockTransfer[]>([]);
+  actionTransferId = signal<number | null>(null);
+  selectedTransfer = signal<StockTransfer | null>(null);
 
   loading = signal(true);
   saving = signal(false);
@@ -62,6 +66,7 @@ export class StockTransferFormComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.loadDependencies();
+    this.loadTransfers();
   }
 
   private initForm(): void {
@@ -387,5 +392,48 @@ export class StockTransferFormComponent implements OnInit {
 
   private findCatalogItem(itemId: number): Item | undefined {
     return this.catalogItems().find(i => i.id === itemId);
+  }
+
+  loadTransfers(): void {
+    this.inventoryService.getTransfers(0, 20).subscribe({
+      next: page => this.transfers.set(page.content || []),
+      error: () => {}
+    });
+  }
+
+  dispatchExistingTransfer(t: StockTransfer): void {
+    this.actionTransferId.set(t.id);
+    this.inventoryService.dispatchTransfer(t.id).subscribe({
+      next: () => {
+        this.actionTransferId.set(null);
+        this.notificationService.success(`Transfer ${t.transferNo} dispatched (IN_TRANSIT).`);
+        this.loadTransfers();
+      },
+      error: () => this.actionTransferId.set(null)
+    });
+  }
+
+  receiveExistingTransfer(t: StockTransfer): void {
+    this.actionTransferId.set(t.id);
+    this.inventoryService.receiveTransfer(t.id).subscribe({
+      next: () => {
+        this.actionTransferId.set(null);
+        this.notificationService.success(`Transfer ${t.transferNo} received at destination.`);
+        this.loadTransfers();
+      },
+      error: () => this.actionTransferId.set(null)
+    });
+  }
+
+  inspectTransfer(t: StockTransfer): void {
+    this.selectedTransfer.set(t);
+    this.inventoryService.getTransferById(t.id).subscribe({
+      next: full => this.selectedTransfer.set(full),
+      error: () => {}
+    });
+  }
+
+  closeInspectModal(): void {
+    this.selectedTransfer.set(null);
   }
 }
