@@ -161,6 +161,11 @@ export class JournalListComponent implements OnInit {
     });
   }
 
+  canReverseDirectly(journal: JournalEntry): boolean {
+    return journal.status === 'POSTED'
+      && (journal.sourceType === 'MANUAL' || journal.sourceType === 'OPENING' || journal.sourceType === 'CLOSING');
+  }
+
   openReversalModal(journal: JournalEntry): void {
     this.journalToReverse.set(journal);
     this.reversalReason.set('');

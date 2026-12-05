@@ -107,7 +107,7 @@
                 </button>
               </ng-container>
               <ng-container *appHasPermission="'JOURNAL_VOID'">
-                <button *ngIf="j.status === 'POSTED'" (click)="openReversalModal(j)" class="btn-sm btn-danger" [title]="'accounting.reverseEntry' | translate">
+                <button *ngIf="canReverseDirectly(j)" (click)="openReversalModal(j)" class="btn-sm btn-danger" [title]="'accounting.reverseEntry' | translate">
                   {{ 'accounting.reverse' | translate }}
                 </button>
               </ng-container>
@@ -193,7 +193,7 @@
         <button *ngIf="sj.status === 'DRAFT'" (click)="postDraft(sj)" class="btn btn-primary">
           {{ 'accounting.postThisEntry' | translate }}
         </button>
-        <button *ngIf="sj.status === 'POSTED'" (click)="openReversalModal(sj)" class="btn btn-danger">
+        <button *ngIf="canReverseDirectly(sj)" (click)="openReversalModal(sj)" class="btn btn-danger">
           {{ 'accounting.reversal' | translate }}
         </button>
         <button (click)="closeDetails()" class="btn btn-outline">{{ 'common.close' | translate }}</button>
