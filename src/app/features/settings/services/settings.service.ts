@@ -26,7 +26,8 @@ import {
   PermissionItem,
   Role,
   RoleRequest,
-  UpdateUserRequest
+  UpdateUserRequest,
+  ZatcaStatusInfo
 } from '../models/settings.model';
 
 @Injectable({
@@ -52,6 +53,15 @@ export class SettingsService {
 
   getCompanyLogo(): Observable<Blob> {
     return this.http.get(`${this.api}/companies/current/logo`, { responseType: 'blob' });
+  }
+
+  // ZATCA Phase 2
+  getZatcaStatus(): Observable<ZatcaStatusInfo> {
+    return this.http.get<ZatcaStatusInfo>(`${this.api}/zatca/status`);
+  }
+
+  onboardZatca(otp: string): Observable<ZatcaStatusInfo> {
+    return this.http.post<ZatcaStatusInfo>(`${this.api}/zatca/onboard`, { otp });
   }
 
   // Users

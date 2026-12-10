@@ -31,6 +31,12 @@ export interface CompanyProfile {
   logoPath?: string;
   isActive: boolean;
   allowNegativeStock?: boolean;
+  crNumber?: string;
+  streetName?: string;
+  buildingNumber?: string;
+  district?: string;
+  city?: string;
+  postalCode?: string;
 }
 
 export interface MeResponse {

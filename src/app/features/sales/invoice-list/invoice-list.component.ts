@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { Invoice, InvoiceQuery, InvoiceStatus } from '../../../core/models/invoice.model';
+import { Invoice, InvoiceQuery, InvoiceStatus, ZatcaStatus } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { InvoiceService } from '../services/invoice.service';
@@ -69,6 +69,9 @@ export class InvoiceListComponent implements OnInit {
   // Action in progress
   sendingId = signal<number | null>(null);
   pdfLoadingId = signal<number | null>(null);
+  zatcaSubmittingId = signal<number | null>(null);
+  zatcaXmlLoadingId = signal<number | null>(null);
+  zatcaErrorInvoice = signal<Invoice | null>(null);
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
@@ -276,6 +279,69 @@ export class InvoiceListComponent implements OnInit {
     if (invoice.status === 'PAID' || invoice.status === 'VOID') return false;
     const today = new Date().toISOString().substring(0, 10);
     return invoice.dueDate < today && invoice.balanceDue > 0;
+  }
+
+  submitToZatca(invoice: Invoice, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.zatcaSubmittingId.set(invoice.id);
+    this.invoiceService.submitToZatca(invoice.id).subscribe({
+      next: updated => {
+        this.zatcaSubmittingId.set(null);
+        if (updated.zatcaStatus === 'REJECTED') {
+          this.notificationService.error(updated.zatcaError || 'ZATCA rejected this invoice.');
+        } else {
+          this.notificationService.success(`Invoice ${updated.invoiceNo} ZATCA status: ${updated.zatcaStatus}`);
+        }
+        this.loadInvoices();
+        const sel = this.selectedInvoice();
+        if (sel && sel.id === invoice.id) {
+          this.selectedInvoice.set(updated);
+        }
+      },
+      error: err => {
+        this.zatcaSubmittingId.set(null);
+        this.notificationService.error(err?.error?.message || 'Failed to submit invoice to ZATCA');
+      }
+    });
+  }
+
+  downloadZatcaXml(invoice: Invoice, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.zatcaXmlLoadingId.set(invoice.id);
+    this.invoiceService.downloadZatcaXml(invoice.id).subscribe({
+      next: blob => {
+        this.zatcaXmlLoadingId.set(null);
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${invoice.invoiceNo || 'invoice'}-zatca.xml`;
+        a.click();
+        URL.revokeObjectURL(blobUrl);
+      },
+      error: err => {
+        this.zatcaXmlLoadingId.set(null);
+        this.notificationService.error(err?.error?.message || 'Failed to download ZATCA XML');
+      }
+    });
+  }
+
+  openZatcaErrorModal(invoice: Invoice, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.zatcaErrorInvoice.set(invoice);
+  }
+
+  closeZatcaErrorModal(): void {
+    this.zatcaErrorInvoice.set(null);
+  }
+
+  getZatcaStatusClass(status?: ZatcaStatus): string {
+    switch (status) {
+      case 'CLEARED': return 'zatca-cleared';
+      case 'REPORTED': return 'zatca-reported';
+      case 'WARNING': return 'zatca-warning';
+      case 'REJECTED': return 'zatca-rejected';
+      default: return 'zatca-not-submitted';
+    }
   }
 }
 

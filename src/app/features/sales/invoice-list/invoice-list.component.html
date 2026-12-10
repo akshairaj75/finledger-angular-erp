@@ -120,6 +120,7 @@
             <th class="text-right">{{ 'sales.amountPaid' | translate }}</th>
             <th class="text-right">{{ 'sales.balanceDue' | translate }}</th>
             <th>{{ 'common.status' | translate }}</th>
+            <th>ZATCA</th>
             <th class="text-right">{{ 'common.actions' | translate }}</th>
           </tr>
         </thead>
@@ -155,6 +156,17 @@
                 {{ 'status.' + inv.status | translate }}
               </span>
             </td>
+            <td (click)="$event.stopPropagation()">
+              <span
+                class="chip"
+                [ngClass]="getZatcaStatusClass(inv.zatcaStatus)"
+                [title]="inv.zatcaError || ''"
+                [style.cursor]="inv.zatcaError ? 'pointer' : 'default'"
+                (click)="inv.zatcaError ? openZatcaErrorModal(inv, $event) : null"
+              >
+                {{ inv.zatcaStatus || 'NOT_SUBMITTED' }}
+              </span>
+            </td>
             <td class="text-right actions-col" (click)="$event.stopPropagation()">
               <!-- Action: Send (for DRAFT) -->
               <ng-container *appHasPermission="'INVOICE_SEND'">
@@ -168,6 +180,30 @@
                   {{ sendingId() === inv.id ? 'Posting...' : 'Send' }}
                 </button>
               </ng-container>
+
+              <!-- Action: Submit / Retry ZATCA -->
+              <ng-container *appHasPermission="'INVOICE_SEND'">
+                <button
+                  *ngIf="inv.status !== 'DRAFT' && inv.status !== 'VOID' && inv.zatcaStatus !== 'CLEARED' && inv.zatcaStatus !== 'REPORTED'"
+                  (click)="submitToZatca(inv, $event)"
+                  class="btn btn-primary btn-xs ml-1"
+                  [disabled]="zatcaSubmittingId() === inv.id"
+                  title="Submit invoice to ZATCA Phase 2"
+                >
+                  {{ zatcaSubmittingId() === inv.id ? 'ZATCA...' : (inv.zatcaStatus === 'REJECTED' ? 'Retry ZATCA' : 'Submit to ZATCA') }}
+                </button>
+              </ng-container>
+
+              <!-- Action: Download ZATCA XML -->
+              <button
+                *ngIf="inv.zatcaStatus && inv.zatcaStatus !== 'NOT_SUBMITTED'"
+                (click)="downloadZatcaXml(inv, $event)"
+                class="btn btn-outline btn-xs ml-1"
+                [disabled]="zatcaXmlLoadingId() === inv.id"
+                title="Download ZATCA UBL XML"
+              >
+                {{ zatcaXmlLoadingId() === inv.id ? 'XML...' : 'XML' }}
+              </button>
 
               <!-- Action: Preview PDF -->
               <button
@@ -232,6 +268,9 @@
             <div class="detail-header-tags">
               <span class="inv-number-lg">{{ selInv.invoiceNo || 'DRAFT INVOICE' }}</span>
               <span class="chip" [ngClass]="getStatusClass(selInv.status)">{{ selInv.status }}</span>
+              <span class="chip" [ngClass]="getZatcaStatusClass(selInv.zatcaStatus)">
+                ZATCA: {{ selInv.zatcaStatus || 'NOT_SUBMITTED' }}
+              </span>
               <span class="type-tag" [ngClass]="selInv.docType === 'CREDIT_NOTE' ? 'type-cn' : 'type-inv'">
                 {{ selInv.docType }}
               </span>
@@ -326,6 +365,11 @@
             <strong>Notes / Terms:</strong>
             <p>{{ selInv.notes }}</p>
           </div>
+
+          <div *ngIf="selInv.zatcaError" class="zatca-error-box mt-3">
+            <strong>ZATCA Validation Message:</strong>
+            <p>{{ selInv.zatcaError }}</p>
+          </div>
         </div>
 
         <div class="modal-footer">
@@ -337,6 +381,22 @@
               [disabled]="sendingId() === selInv.id"
             >
               {{ sendingId() === selInv.id ? ('common.loading' | translate) : ('sales.postInvoice' | translate) }}
+            </button>
+            <button
+              *ngIf="selInv.status !== 'DRAFT' && selInv.status !== 'VOID' && selInv.zatcaStatus !== 'CLEARED' && selInv.zatcaStatus !== 'REPORTED'"
+              (click)="submitToZatca(selInv)"
+              class="btn btn-primary ml-1"
+              [disabled]="zatcaSubmittingId() === selInv.id"
+            >
+              {{ zatcaSubmittingId() === selInv.id ? 'Submitting...' : (selInv.zatcaStatus === 'REJECTED' ? 'Retry ZATCA' : 'Submit to ZATCA') }}
+            </button>
+            <button
+              *ngIf="selInv.zatcaStatus && selInv.zatcaStatus !== 'NOT_SUBMITTED'"
+              (click)="downloadZatcaXml(selInv)"
+              class="btn btn-outline ml-1"
+              [disabled]="zatcaXmlLoadingId() === selInv.id"
+            >
+              {{ zatcaXmlLoadingId() === selInv.id ? 'Downloading...' : 'Download XML' }}
             </button>
             <button
               (click)="downloadPdf(selInv)"
@@ -391,6 +451,24 @@
           <button (click)="confirmVoid()" class="btn btn-danger" [disabled]="voiding()">
             {{ voiding() ? 'Voiding...' : 'Confirm Void' }}
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZATCA Error Inspection Modal -->
+  <div *ngIf="zatcaErrorInvoice() as zErrInv" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">ZATCA Error — {{ zErrInv.invoiceNo }}</h2>
+          <button (click)="closeZatcaErrorModal()" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="text-danger">{{ zErrInv.zatcaError }}</p>
+        </div>
+        <div class="modal-footer">
+          <button (click)="closeZatcaErrorModal()" class="btn btn-secondary">Close</button>
         </div>
       </div>
     </div>

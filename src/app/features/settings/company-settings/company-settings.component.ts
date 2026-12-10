@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/auth/auth.service';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
-import { CompanyUpdateRequest } from '../models/settings.model';
+import { CompanyUpdateRequest, ZatcaStatusInfo } from '../models/settings.model';
 import { SettingsService } from '../services/settings.service';
 
 @Component({
   selector: 'app-company-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HasPermissionDirective, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, HasPermissionDirective, TranslatePipe],
   template: `
     <div class="settings-page">
       <div class="page-header">
@@ -110,6 +110,40 @@ import { SettingsService } from '../services/settings.service';
             <textarea rows="2" formControlName="address"></textarea>
           </div>
 
+          <div class="section-divider full-width">
+            <h4>Saudi National Address &amp; CR (ZATCA Phase 2)</h4>
+          </div>
+
+          <div class="form-group">
+            <label>Commercial Registration (CR Number)</label>
+            <input type="text" formControlName="crNumber" placeholder="1010xxxxxx" />
+          </div>
+
+          <div class="form-group">
+            <label>Street Name</label>
+            <input type="text" formControlName="streetName" placeholder="King Fahd Rd" />
+          </div>
+
+          <div class="form-group">
+            <label>Building Number</label>
+            <input type="text" formControlName="buildingNumber" placeholder="1234" />
+          </div>
+
+          <div class="form-group">
+            <label>District</label>
+            <input type="text" formControlName="district" placeholder="Olaya" />
+          </div>
+
+          <div class="form-group">
+            <label>City</label>
+            <input type="text" formControlName="city" placeholder="Riyadh" />
+          </div>
+
+          <div class="form-group">
+            <label>Postal Code</label>
+            <input type="text" formControlName="postalCode" placeholder="12345" />
+          </div>
+
           <div class="form-group full-width">
             <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-weight:500;">
               <input type="checkbox" formControlName="allowNegativeStock" style="width:auto;" />
@@ -123,6 +157,57 @@ import { SettingsService } from '../services/settings.service';
             </button>
           </div>
         </form>
+      </div>
+
+      <!-- ZATCA E-Invoicing Card -->
+      <div class="card zatca-card">
+        <div class="zatca-header">
+          <div>
+            <h3>ZATCA E-Invoicing (Fatoora Phase 2)</h3>
+            <p class="subtitle">Manage cryptographic onboarding (CSID) and invoice hash chain status.</p>
+          </div>
+          <div class="zatca-badges" *ngIf="zatcaStatus() as zs">
+            <span class="badge badge-env">{{ zs.environment }}</span>
+            <span class="badge" [ngClass]="zs.productionOnboarded ? 'badge-ok' : 'badge-pending'">
+              {{ zs.productionOnboarded ? 'Production Onboarded' : (zs.complianceOnboarded ? 'Compliance Only' : 'Not Onboarded') }}
+            </span>
+          </div>
+        </div>
+
+        <div class="zatca-meta" *ngIf="zatcaStatus() as zs">
+          <div class="meta-item">
+            <span class="meta-label">ICV Counter</span>
+            <span class="meta-value">{{ zs.icvCounter }}</span>
+          </div>
+          <div class="meta-item" *ngIf="zs.onboardedAt">
+            <span class="meta-label">Onboarded At</span>
+            <span class="meta-value">{{ zs.onboardedAt | date:'medium' }}</span>
+          </div>
+        </div>
+
+        <div class="zatca-onboard-row" *appHasPermission="['COMPANY_EDIT', 'SETTINGS_EDIT']">
+          <div class="form-group" style="flex:1;">
+            <label for="zatcaOtp">ZATCA Portal OTP</label>
+            <input
+              id="zatcaOtp"
+              type="text"
+              [ngModel]="zatcaOtp()"
+              (ngModelChange)="zatcaOtp.set($event)"
+              placeholder="Enter 6-digit OTP from Fatoora portal (e.g. 123345)"
+            />
+          </div>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="onboarding() || !zatcaOtp().trim()"
+            (click)="onboardZatca()"
+          >
+            {{ onboarding() ? 'Onboarding...' : 'Onboard with ZATCA' }}
+          </button>
+        </div>
+
+        <p *ngIf="zatcaFeedback()" class="zatca-feedback-ok">{{ zatcaFeedback() }}</p>
+        <p *ngIf="zatcaError()" class="zatca-feedback-err">{{ zatcaError() }}</p>
       </div>
     </div>
   `,
@@ -237,6 +322,23 @@ import { SettingsService } from '../services/settings.service';
       cursor: pointer;
     }
     .btn-danger:hover { background: #fee2e2; }
+    .section-divider { border-top: 1px solid #e2e8f0; padding-top: 1rem; margin-top: 0.25rem; }
+    .section-divider h4 { margin: 0; font-size: 0.95rem; color: #1e293b; }
+    .zatca-card { margin-top: 1.5rem; }
+    .zatca-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+    .zatca-header h3 { margin: 0; font-size: 1.15rem; color: #0f172a; }
+    .zatca-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .badge { padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-env { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-pending { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .zatca-meta { display: flex; gap: 2rem; margin-bottom: 1.25rem; padding: 0.75rem 1rem; background: #f8fafc; border-radius: 8px; }
+    .meta-item { display: flex; flex-direction: column; gap: 0.15rem; }
+    .meta-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
+    .meta-value { font-size: 0.95rem; color: #0f172a; font-weight: 700; }
+    .zatca-onboard-row { display: flex; align-items: flex-end; gap: 1rem; }
+    .zatca-feedback-ok { margin: 0.75rem 0 0; color: #047857; font-size: 0.875rem; font-weight: 600; }
+    .zatca-feedback-err { margin: 0.75rem 0 0; color: #dc2626; font-size: 0.875rem; font-weight: 600; }
   `]
 })
 export class CompanySettingsComponent implements OnInit {
@@ -249,6 +351,12 @@ export class CompanySettingsComponent implements OnInit {
   hasExistingLogo = signal<boolean>(false);
   removeLogo = signal<boolean>(false);
   logoPreviewUrl = signal<string | null>(null);
+
+  zatcaStatus = signal<ZatcaStatusInfo | null>(null);
+  zatcaOtp = signal<string>('');
+  onboarding = signal<boolean>(false);
+  zatcaFeedback = signal<string | null>(null);
+  zatcaError = signal<string | null>(null);
 
   selectedLogoFile: File | null = null;
 
@@ -268,10 +376,17 @@ export class CompanySettingsComponent implements OnInit {
     email: [''],
     phone: [''],
     address: [''],
+    crNumber: [''],
+    streetName: [''],
+    buildingNumber: [''],
+    district: [''],
+    city: [''],
+    postalCode: [''],
     allowNegativeStock: [false]
   });
 
   ngOnInit(): void {
+    this.loadZatcaStatus();
     this.settingsService.getCurrentCompany().subscribe({
       next: (company) => {
         this.form.patchValue({
@@ -283,6 +398,12 @@ export class CompanySettingsComponent implements OnInit {
           email: company.email || '',
           phone: company.phone || '',
           address: company.address || '',
+          crNumber: company.crNumber || '',
+          streetName: company.streetName || '',
+          buildingNumber: company.buildingNumber || '',
+          district: company.district || '',
+          city: company.city || '',
+          postalCode: company.postalCode || '',
           allowNegativeStock: Boolean(company.allowNegativeStock)
         });
 
@@ -346,6 +467,12 @@ export class CompanySettingsComponent implements OnInit {
       email: val.email || undefined,
       phone: val.phone || undefined,
       address: val.address || undefined,
+      crNumber: val.crNumber || undefined,
+      streetName: val.streetName || undefined,
+      buildingNumber: val.buildingNumber || undefined,
+      district: val.district || undefined,
+      city: val.city || undefined,
+      postalCode: val.postalCode || undefined,
       allowNegativeStock: Boolean(val.allowNegativeStock),
       isActive: true,
       removeLogo: this.removeLogo()
@@ -378,6 +505,37 @@ export class CompanySettingsComponent implements OnInit {
       },
       error: () => {
         this.saving.set(false);
+      }
+    });
+  }
+
+  loadZatcaStatus(): void {
+    this.settingsService.getZatcaStatus().subscribe({
+      next: (status) => this.zatcaStatus.set(status),
+      error: () => {}
+    });
+  }
+
+  onboardZatca(): void {
+    const otp = this.zatcaOtp().trim();
+    if (!otp || this.onboarding()) return;
+    this.onboarding.set(true);
+    this.zatcaFeedback.set(null);
+    this.zatcaError.set(null);
+
+    this.settingsService.onboardZatca(otp).subscribe({
+      next: (status) => {
+        this.onboarding.set(false);
+        this.zatcaStatus.set(status);
+        this.zatcaOtp.set('');
+        this.zatcaFeedback.set('Successfully onboarded with ZATCA (' + status.environment + ').');
+        this.notification.success('ZATCA onboarding completed successfully');
+      },
+      error: (err) => {
+        this.onboarding.set(false);
+        const msg = err?.error?.message || 'ZATCA onboarding failed. Verify OTP and company TRN/address.';
+        this.zatcaError.set(msg);
+        this.notification.error(msg);
       }
     });
   }

@@ -299,6 +299,32 @@
 
             <div class="form-row">
               <div class="form-group col-md-4">
+                <label for="custStreetName">Street Name</label>
+                <input type="text" id="custStreetName" formControlName="streetName" class="form-control" placeholder="Street" />
+              </div>
+              <div class="form-group col-md-4">
+                <label for="custBuildingNo">Building No.</label>
+                <input type="text" id="custBuildingNo" formControlName="buildingNumber" class="form-control" placeholder="1234" />
+              </div>
+              <div class="form-group col-md-4">
+                <label for="custDistrict">District</label>
+                <input type="text" id="custDistrict" formControlName="district" class="form-control" placeholder="District" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="custCity">City</label>
+                <input type="text" id="custCity" formControlName="city" class="form-control" placeholder="Riyadh" />
+              </div>
+              <div class="form-group col-md-6">
+                <label for="custPostalCode">Postal Code</label>
+                <input type="text" id="custPostalCode" formControlName="postalCode" class="form-control" placeholder="12345" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-4">
                 <label for="paymentTermsDays" class="required">Payment Terms (Days)</label>
                 <input
                   type="number"

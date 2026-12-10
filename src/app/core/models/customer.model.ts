@@ -17,6 +17,11 @@ export interface Customer {
   accountManagerId?: number;
   sourceLeadId?: number;
   isActive: boolean;
+  streetName?: string;
+  buildingNumber?: string;
+  district?: string;
+  city?: string;
+  postalCode?: string;
 }
 
 export interface CustomerRequest {
@@ -34,6 +39,11 @@ export interface CustomerRequest {
   accountManagerId?: number;
   sourceLeadId?: number;
   isActive?: boolean;
+  streetName?: string;
+  buildingNumber?: string;
+  district?: string;
+  city?: string;
+  postalCode?: string;
 }
 
 export interface CustomerQuery {

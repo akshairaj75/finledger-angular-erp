@@ -688,3 +688,18 @@
   }
 }
 
+
+/* ZATCA Phase 2 Status Chips */
+.zatca-not-submitted { background: #f1f5f9; color: #475569; }
+.zatca-cleared { background: #dcfce7; color: #166534; }
+.zatca-reported { background: #dbeafe; color: #1e40af; }
+.zatca-warning { background: #fef3c7; color: #92400e; }
+.zatca-rejected { background: #fee2e2; color: #991b1b; }
+.zatca-error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}

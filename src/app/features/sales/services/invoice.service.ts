@@ -48,6 +48,14 @@ export class InvoiceService {
     return this.http.get(`${this.base}/${id}/pdf`, { responseType: 'blob' });
   }
 
+  submitToZatca(id: number): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.base}/${id}/zatca-submit`, {});
+  }
+
+  downloadZatcaXml(id: number): Observable<Blob> {
+    return this.http.get(`${this.base}/${id}/zatca-xml`, { responseType: 'blob' });
+  }
+
   getBillableExpenses(customerId?: number): Observable<any[]> {
     let params = new HttpParams();
     if (customerId) {

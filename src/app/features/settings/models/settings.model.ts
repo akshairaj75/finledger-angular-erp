@@ -44,6 +44,20 @@ export interface CompanyUpdateRequest {
   allowNegativeStock?: boolean;
   isActive?: boolean;
   removeLogo?: boolean;
+  crNumber?: string;
+  streetName?: string;
+  buildingNumber?: string;
+  district?: string;
+  city?: string;
+  postalCode?: string;
+}
+
+export interface ZatcaStatusInfo {
+  environment: 'SANDBOX' | 'SIMULATION' | 'PRODUCTION';
+  complianceOnboarded: boolean;
+  productionOnboarded: boolean;
+  icvCounter: number;
+  onboardedAt?: string;
 }
 
 export interface FiscalPeriod {
