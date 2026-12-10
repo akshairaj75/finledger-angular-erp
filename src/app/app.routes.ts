@@ -10,6 +10,12 @@ export const routes: Routes = [
     title: 'FinLedger - Sign In'
   },
   {
+    path: 'register',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/register/register.component').then(m => m.RegisterComponent),
+    title: 'FinLedger - Register Company'
+  },
+  {
     path: 'auth/login',
     redirectTo: 'login',
     pathMatch: 'full'

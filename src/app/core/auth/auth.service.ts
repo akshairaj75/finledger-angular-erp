@@ -21,6 +21,7 @@ import {
   CompanyProfile,
   LoginRequest,
   MeResponse,
+  RegisterCompanyRequest,
   TokenResponse
 } from '../models/auth.model';
 import { User } from '../models/user.model';
@@ -88,41 +89,48 @@ export class AuthService {
 
   login(request: LoginRequest): Observable<MeResponse> {
     return this.rawHttp.post<AuthResponse>(`${this.base}/login`, request).pipe(
-      tap(res => {
-        this.tokenStorage.setAccessToken(res.accessToken);
-        this.tokenStorage.setRefreshToken(res.refreshToken);
-        this.currentUserSignal.set(res.user);
-        this.permissionsSignal.set(new Set(res.permissions || []));
-      }),
-      switchMap(res =>
-        this.rawHttp
-          .get<MeResponse>(`${this.base}/me`, {
-            headers: { Authorization: `Bearer ${res.accessToken}` }
-          })
-          .pipe(
-            tap(me => {
-              this.currentUserSignal.set(me.user);
-              this.currentCompanySignal.set(me.company);
-              this.permissionsSignal.set(new Set(me.permissions || []));
-            }),
-            catchError(() =>
-              of({
-                user: res.user,
-                company: {
-                  id: res.user.companyId || 1,
-                  code: 'BSB',
-                  legalName: 'BSB Trading LLC',
-                  countryCode: 'AE',
-                  baseCurrency: 'AED',
-                  fiscalYearStartMonth: 1,
-                  isActive: true
-                },
-                permissions: res.permissions
-              } as MeResponse)
-            )
-          )
-      )
+      switchMap(res => this.establishSession(res))
     );
+  }
+
+  registerCompany(request: RegisterCompanyRequest): Observable<MeResponse> {
+    return this.rawHttp.post<AuthResponse>(`${this.base}/register`, request).pipe(
+      switchMap(res => this.establishSession(res))
+    );
+  }
+
+  private establishSession(res: AuthResponse): Observable<MeResponse> {
+    this.tokenStorage.setAccessToken(res.accessToken);
+    this.tokenStorage.setRefreshToken(res.refreshToken);
+    this.currentUserSignal.set(res.user);
+    this.permissionsSignal.set(new Set(res.permissions || []));
+
+    return this.rawHttp
+      .get<MeResponse>(`${this.base}/me`, {
+        headers: { Authorization: `Bearer ${res.accessToken}` }
+      })
+      .pipe(
+        tap(me => {
+          this.currentUserSignal.set(me.user);
+          this.currentCompanySignal.set(me.company);
+          this.permissionsSignal.set(new Set(me.permissions || []));
+        }),
+        catchError(() =>
+          of({
+            user: res.user,
+            company: {
+              id: res.user.companyId || 1,
+              code: 'BSB',
+              legalName: 'Company',
+              countryCode: 'AE',
+              baseCurrency: 'AED',
+              fiscalYearStartMonth: 1,
+              isActive: true
+            },
+            permissions: res.permissions
+          } as MeResponse)
+        )
+      );
   }
 
   /**

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -11,7 +11,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, TranslatePipe, RouterLink],
   template: `
     <div class="login-split-page">
       <!-- Left Product Showcase Panel (FinLedger v2.0 Section 4.1) -->
@@ -158,6 +158,10 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
           <div *ngIf="!isProduction" class="dev-hint">
             <span>{{ 'login.devCreds' | translate }}</span>
             <code>admin&#64;finledger.com</code> / <code>password</code>
+          </div>
+
+          <div style="text-align:center;margin-top:14px;font-size:13px;color:#475569;">
+            New organization? <a routerLink="/register" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Register a new company</a>
           </div>
         </div>
       </section>

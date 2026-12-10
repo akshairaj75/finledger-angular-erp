@@ -44,3 +44,15 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
+export interface RegisterCompanyRequest {
+  companyCode: string;
+  legalName: string;
+  trn?: string;
+  countryCode?: string;
+  baseCurrency?: string;
+  fiscalYearStartMonth?: number;
+  adminFullName: string;
+  adminEmail: string;
+  password: string;
+}
+
