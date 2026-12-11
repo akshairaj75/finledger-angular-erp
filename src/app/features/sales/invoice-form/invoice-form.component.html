@@ -220,10 +220,15 @@
                 <input
                   type="text"
                   formControlName="description"
+                  minlength="3"
+                  maxlength="1000"
                   [placeholder]="'common.description' | translate"
                   class="form-control"
                   [ngClass]="{'is-invalid': line.get('description')?.touched && line.get('description')?.invalid}"
                 />
+                <small *ngIf="line.get('description')?.touched && (line.get('description')?.errors?.['minlength'] || line.get('description')?.errors?.['maxlength'])" class="text-danger">
+                  Item description must be 3–1000 characters (ZATCA BR-KSA-F-06-C19).
+                </small>
               </td>
 
               <!-- Revenue Account -->

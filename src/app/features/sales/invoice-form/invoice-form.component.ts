@@ -154,7 +154,7 @@ export class InvoiceFormComponent implements OnInit {
 
     return this.fb.group({
       itemId: [null],
-      description: ['', [Validators.required]],
+      description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(1000)]],
       accountId: [revAcc ? revAcc.id : (accList.length > 0 ? accList[0].id : null), [Validators.required]],
       quantity: [1, [Validators.required, Validators.min(0.0001)]],
       unitPrice: [0, [Validators.required, Validators.min(0)]],

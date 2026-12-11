@@ -58,6 +58,8 @@ export interface ZatcaStatusInfo {
   productionOnboarded: boolean;
   icvCounter: number;
   onboardedAt?: string;
+  csidExpiresAt?: string;
+  expiringSoon?: boolean;
 }
 
 export interface FiscalPeriod {

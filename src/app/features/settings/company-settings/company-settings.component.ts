@@ -183,6 +183,13 @@ import { SettingsService } from '../services/settings.service';
             <span class="meta-label">Onboarded At</span>
             <span class="meta-value">{{ zs.onboardedAt | date:'medium' }}</span>
           </div>
+          <div class="meta-item" *ngIf="zs.csidExpiresAt">
+            <span class="meta-label">CSID Expires At</span>
+            <span class="meta-value">
+              {{ zs.csidExpiresAt | date:'mediumDate' }}
+              <span *ngIf="zs.expiringSoon" class="badge badge-pending" style="margin-left:0.4rem;">Expiring Soon</span>
+            </span>
+          </div>
         </div>
 
         <div class="zatca-onboard-row" *appHasPermission="['COMPANY_EDIT', 'SETTINGS_EDIT']">
@@ -203,6 +210,15 @@ import { SettingsService } from '../services/settings.service';
             (click)="onboardZatca()"
           >
             {{ onboarding() ? 'Onboarding...' : 'Onboard with ZATCA' }}
+          </button>
+          <button
+            *ngIf="zatcaStatus()?.productionOnboarded"
+            type="button"
+            class="btn-secondary"
+            [disabled]="renewing() || !zatcaOtp().trim()"
+            (click)="renewZatcaCsid()"
+          >
+            {{ renewing() ? 'Renewing...' : 'Renew CSID' }}
           </button>
         </div>
 
@@ -355,6 +371,7 @@ export class CompanySettingsComponent implements OnInit {
   zatcaStatus = signal<ZatcaStatusInfo | null>(null);
   zatcaOtp = signal<string>('');
   onboarding = signal<boolean>(false);
+  renewing = signal<boolean>(false);
   zatcaFeedback = signal<string | null>(null);
   zatcaError = signal<string | null>(null);
 
@@ -534,6 +551,30 @@ export class CompanySettingsComponent implements OnInit {
       error: (err) => {
         this.onboarding.set(false);
         const msg = err?.error?.message || 'ZATCA onboarding failed. Verify OTP and company TRN/address.';
+        this.zatcaError.set(msg);
+        this.notification.error(msg);
+      }
+    });
+  }
+
+  renewZatcaCsid(): void {
+    const otp = this.zatcaOtp().trim();
+    if (!otp || this.renewing()) return;
+    this.renewing.set(true);
+    this.zatcaFeedback.set(null);
+    this.zatcaError.set(null);
+
+    this.settingsService.renewZatcaCsid(otp).subscribe({
+      next: (status) => {
+        this.renewing.set(false);
+        this.zatcaStatus.set(status);
+        this.zatcaOtp.set('');
+        this.zatcaFeedback.set('Production CSID renewed successfully without resetting ICV/PIH.');
+        this.notification.success('ZATCA Production CSID renewed');
+      },
+      error: (err) => {
+        this.renewing.set(false);
+        const msg = err?.error?.message || 'ZATCA CSID renewal failed. Verify OTP.';
         this.zatcaError.set(msg);
         this.notification.error(msg);
       }

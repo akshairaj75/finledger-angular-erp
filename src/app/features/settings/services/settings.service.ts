@@ -64,6 +64,10 @@ export class SettingsService {
     return this.http.post<ZatcaStatusInfo>(`${this.api}/zatca/onboard`, { otp });
   }
 
+  renewZatcaCsid(otp: string): Observable<ZatcaStatusInfo> {
+    return this.http.post<ZatcaStatusInfo>(`${this.api}/zatca/renew`, { otp });
+  }
+
   // Users
   getUsers(page: number = 0, size: number = 50): Observable<Page<User>> {
     return this.http.get<Page<User>>(`${this.api}/users?page=${page}&size=${size}`);
