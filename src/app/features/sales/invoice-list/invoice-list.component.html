@@ -184,7 +184,7 @@
               <!-- Action: Submit / Retry ZATCA -->
               <ng-container *appHasPermission="'INVOICE_SEND'">
                 <button
-                  *ngIf="inv.status !== 'DRAFT' && inv.status !== 'VOID' && inv.zatcaStatus !== 'CLEARED' && inv.zatcaStatus !== 'REPORTED'"
+                  *ngIf="inv.status !== 'DRAFT' && inv.status !== 'VOID' && inv.zatcaStatus !== 'CLEARED' && inv.zatcaStatus !== 'REPORTED' && inv.zatcaStatus !== 'WARNING'"
                   (click)="submitToZatca(inv, $event)"
                   class="btn btn-primary btn-xs ml-1"
                   [disabled]="zatcaSubmittingId() === inv.id"
@@ -383,7 +383,7 @@
               {{ sendingId() === selInv.id ? ('common.loading' | translate) : ('sales.postInvoice' | translate) }}
             </button>
             <button
-              *ngIf="selInv.status !== 'DRAFT' && selInv.status !== 'VOID' && selInv.zatcaStatus !== 'CLEARED' && selInv.zatcaStatus !== 'REPORTED'"
+              *ngIf="selInv.status !== 'DRAFT' && selInv.status !== 'VOID' && selInv.zatcaStatus !== 'CLEARED' && selInv.zatcaStatus !== 'REPORTED' && selInv.zatcaStatus !== 'WARNING'"
               (click)="submitToZatca(selInv)"
               class="btn btn-primary ml-1"
               [disabled]="zatcaSubmittingId() === selInv.id"

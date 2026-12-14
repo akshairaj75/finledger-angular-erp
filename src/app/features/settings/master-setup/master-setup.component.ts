@@ -294,16 +294,29 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
       <div class="tab-panel" *ngIf="tab() === 'audit'">
         <div class="card">
           <div class="audit-toolbar">
-            <h3>{{ 'settings.systemAuditTrail' | translate }}</h3>
+            <div>
+              <h3>{{ 'settings.systemAuditTrail' | translate }}</h3>
+              <p class="audit-subtitle" *ngIf="auditTotalElements() > 0">{{ auditTotalElements() }} entries recorded</p>
+            </div>
             <div class="audit-filters">
-              <input type="text" [ngModel]="auditEntityFilter()" (ngModelChange)="auditEntityFilter.set($event)" [placeholder]="'settings.filterByEntity' | translate" class="inline-input" />
+              <input
+                type="text"
+                [ngModel]="auditEntityFilter()"
+                (ngModelChange)="auditEntityFilter.set($event)"
+                (keyup.enter)="loadAuditLogs(0)"
+                [placeholder]="'settings.filterByEntity' | translate"
+                class="inline-input"
+              />
               <input type="date" [ngModel]="auditFrom()" (ngModelChange)="auditFrom.set($event)" class="inline-input" />
               <input type="date" [ngModel]="auditTo()" (ngModelChange)="auditTo.set($event)" class="inline-input" />
               <button type="button" class="btn-sm" (click)="loadAuditLogs(0)">{{ 'common.filter' | translate }}</button>
+              <button type="button" class="btn-sm btn-ghost" (click)="resetAuditFilters()">Reset</button>
             </div>
           </div>
 
-          <table class="data-table">
+          <div *ngIf="auditLoading()" class="audit-loading">Loading audit logs...</div>
+
+          <table class="data-table audit-table" *ngIf="!auditLoading()">
             <thead>
               <tr>
                 <th>{{ 'settings.timestamp' | translate }}</th>
@@ -312,22 +325,91 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
                 <th>{{ 'settings.entity' | translate }}</th>
                 <th>{{ 'settings.recordId' | translate }}</th>
                 <th>{{ 'settings.changeDetails' | translate }}</th>
+                <th class="text-right">Inspect</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let log of auditLogs()">
-                <td>{{ log.createdAt | date:'short' }}</td>
-                <td class="font-medium">{{ log.userName }}</td>
-                <td><span class="pill pill-OPEN">{{ log.action }}</span></td>
-                <td>{{ log.entityName }}</td>
-                <td>#{{ log.entityId }}</td>
-                <td class="audit-json">{{ log.newValues || log.oldValues || '-' }}</td>
+              <tr *ngFor="let log of auditLogs()" class="audit-row" (click)="openAuditDetail(log)">
+                <td class="audit-time">{{ log.createdAt | date:'dd MMM y, HH:mm:ss' }}</td>
+                <td class="font-medium">{{ log.userName || 'System' }}</td>
+                <td><span class="pill" [ngClass]="getAuditActionClass(log.action)">{{ log.action }}</span></td>
+                <td><span class="entity-chip">{{ log.entityName }}</span></td>
+                <td class="mono-id">{{ getAuditRecordRef(log) }}</td>
+                <td class="audit-summary">{{ getAuditSummary(log) }}</td>
+                <td class="text-right" (click)="$event.stopPropagation()">
+                  <button type="button" class="btn-sm btn-ghost" (click)="openAuditDetail(log)">View</button>
+                </td>
               </tr>
               <tr *ngIf="!auditLogs().length">
-                <td colspan="6" class="text-muted">{{ 'settings.noAuditEntries' | translate }}</td>
+                <td colspan="7" class="text-muted">{{ 'settings.noAuditEntries' | translate }}</td>
               </tr>
             </tbody>
           </table>
+
+          <div class="audit-pagination" *ngIf="auditTotalPages() > 1">
+            <span class="audit-page-info">Page {{ auditPage() + 1 }} of {{ auditTotalPages() }}</span>
+            <div class="audit-page-actions">
+              <button type="button" class="btn-sm btn-ghost" [disabled]="auditPage() === 0" (click)="loadAuditLogs(auditPage() - 1)">Previous</button>
+              <button type="button" class="btn-sm btn-ghost" [disabled]="auditPage() + 1 >= auditTotalPages()" (click)="loadAuditLogs(auditPage() + 1)">Next</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Audit Detail Modal -->
+        <div class="audit-modal-backdrop" *ngIf="selectedAuditLog() as sel" (click)="closeAuditDetail()">
+          <div class="audit-modal" (click)="$event.stopPropagation()">
+            <div class="audit-modal-header">
+              <div>
+                <h4>
+                  <span class="pill" [ngClass]="getAuditActionClass(sel.action)">{{ sel.action }}</span>
+                  {{ sel.entityName }} <span class="mono-id">{{ getAuditRecordRef(sel) }}</span>
+                </h4>
+                <p class="audit-modal-meta">
+                  {{ sel.createdAt | date:'medium' }} &bull; {{ sel.userName || 'System' }}
+                  <span *ngIf="sel.ipAddress"> &bull; IP: {{ sel.ipAddress }}</span>
+                </p>
+              </div>
+              <button type="button" class="audit-modal-close" (click)="closeAuditDetail()">&times;</button>
+            </div>
+
+            <div class="audit-modal-body">
+              <table class="diff-table" *ngIf="auditDiffRows().length">
+                <thead>
+                  <tr>
+                    <th>Field</th>
+                    <th>Previous Value</th>
+                    <th>New Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of auditDiffRows()" [class.diff-changed]="row.changed">
+                    <td class="diff-field">{{ row.field }}</td>
+                    <td class="diff-val diff-old">{{ row.oldVal }}</td>
+                    <td class="diff-val diff-new">{{ row.newVal }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p *ngIf="!auditDiffRows().length" class="text-muted">No structured field changes recorded.</p>
+
+              <details class="raw-json-details" *ngIf="sel.oldValues || sel.newValues">
+                <summary>Raw JSON Payload</summary>
+                <div class="raw-json-grid">
+                  <div *ngIf="sel.oldValues">
+                    <div class="raw-json-label">Old Values</div>
+                    <pre class="raw-json-pre">{{ formatPrettyJson(sel.oldValues) }}</pre>
+                  </div>
+                  <div *ngIf="sel.newValues">
+                    <div class="raw-json-label">New Values</div>
+                    <pre class="raw-json-pre">{{ formatPrettyJson(sel.newValues) }}</pre>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="audit-modal-footer">
+              <button type="button" class="btn-sm btn-ghost" (click)="closeAuditDetail()">Close</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -373,8 +455,51 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
     .pill-LOST { background: #fee2e2; color: #991b1b; }
     .audit-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
     .audit-toolbar h3 { margin: 0; }
+    .audit-subtitle { margin: 0.15rem 0 0; font-size: 0.78rem; color: #64748b; }
     .audit-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    .audit-json { max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: monospace; font-size: 0.75rem; color: #475569; }
+    .btn-ghost { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-ghost:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
+    .audit-loading { padding: 1.5rem; text-align: center; color: #64748b; font-size: 0.88rem; }
+    .audit-row { cursor: pointer; transition: background 0.12s ease; }
+    .audit-row:hover { background: #f8fafc; }
+    .audit-time { white-space: nowrap; color: #475569; font-size: 0.8rem; }
+    .entity-chip { background: #f1f5f9; color: #334155; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.76rem; font-weight: 600; }
+    .mono-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: #475569; }
+    .audit-summary { max-width: 360px; color: #334155; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill-create { background: #dcfce7; color: #166534; }
+    .pill-update { background: #dbeafe; color: #1d4ed8; }
+    .pill-delete { background: #fee2e2; color: #991b1b; }
+    .pill-post { background: #ede9fe; color: #6d28d9; }
+    .pill-void { background: #fee2e2; color: #991b1b; }
+    .pill-approve { background: #d1fae5; color: #065f46; }
+    .pill-reject { background: #ffedd5; color: #c2410c; }
+    .pill-convert { background: #cffafe; color: #0e7490; }
+    .pill-neutral { background: #f1f5f9; color: #475569; }
+    .audit-pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #e2e8f0; }
+    .audit-page-info { font-size: 0.8rem; color: #64748b; }
+    .audit-page-actions { display: flex; gap: 0.5rem; }
+    .audit-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+    .audit-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 780px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); overflow: hidden; }
+    .audit-modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; }
+    .audit-modal-header h4 { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; color: #0f172a; }
+    .audit-modal-meta { margin: 0.35rem 0 0; font-size: 0.8rem; color: #64748b; }
+    .audit-modal-close { background: none; border: none; font-size: 1.5rem; line-height: 1; color: #64748b; cursor: pointer; }
+    .audit-modal-body { padding: 1rem 1.25rem; overflow-y: auto; }
+    .diff-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .diff-table th { text-align: start; padding: 0.5rem 0.6rem; background: #f8fafc; color: #475569; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 1px solid #e2e8f0; }
+    .diff-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; word-break: break-word; }
+    .diff-changed { background: #fffbeb; }
+    .diff-field { font-weight: 600; color: #1e293b; width: 24%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+    .diff-val { width: 38%; }
+    .diff-old { color: #991b1b; }
+    .diff-new { color: #166534; }
+    .raw-json-details { margin-top: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.85rem; background: #f8fafc; }
+    .raw-json-details summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: #475569; }
+    .raw-json-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; margin-top: 0.6rem; }
+    .raw-json-label { font-size: 0.72rem; font-weight: 700; color: #64748b; margin-bottom: 0.25rem; text-transform: uppercase; }
+    .raw-json-pre { margin: 0; padding: 0.65rem; background: #0f172a; color: #e2e8f0; border-radius: 6px; font-size: 0.72rem; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+    .audit-modal-footer { display: flex; justify-content: flex-end; padding: 0.75rem 1.25rem; border-top: 1px solid #e2e8f0; }
 
     @media (max-width: 767px) {
       .setup-page { padding: 0.75rem; }
@@ -402,6 +527,12 @@ export class MasterSetupComponent implements OnInit {
   crmStages = signal<CrmStageItem[]>([]);
   numberSeries = signal<NumberSeriesItem[]>([]);
   auditLogs = signal<AuditLogItem[]>([]);
+  auditLoading = signal<boolean>(false);
+  auditPage = signal<number>(0);
+  auditTotalPages = signal<number>(0);
+  auditTotalElements = signal<number>(0);
+  selectedAuditLog = signal<AuditLogItem | null>(null);
+  auditDiffRows = signal<Array<{ field: string; oldVal: string; newVal: string; changed: boolean }>>([]);
 
   auditEntityFilter = signal<string>('');
   auditFrom = signal<string>('');
@@ -488,6 +619,7 @@ export class MasterSetupComponent implements OnInit {
   loadNumberSeries(): void { this.settingsService.getNumberSeries().subscribe(r => this.numberSeries.set(r || [])); }
 
   loadAuditLogs(page: number = 0): void {
+    this.auditLoading.set(true);
     this.settingsService
       .getAuditLogs(
         this.auditEntityFilter().trim() || undefined,
@@ -495,7 +627,136 @@ export class MasterSetupComponent implements OnInit {
         this.auditTo() || undefined,
         page
       )
-      .subscribe(res => this.auditLogs.set(res.content || []));
+      .subscribe({
+        next: res => {
+          this.auditLogs.set(res.content || []);
+          this.auditPage.set(res.page ?? page);
+          this.auditTotalPages.set(res.totalPages ?? 1);
+          this.auditTotalElements.set(res.totalElements ?? (res.content?.length || 0));
+          this.auditLoading.set(false);
+        },
+        error: () => this.auditLoading.set(false)
+      });
+  }
+
+  resetAuditFilters(): void {
+    this.auditEntityFilter.set('');
+    this.auditFrom.set('');
+    this.auditTo.set('');
+    this.loadAuditLogs(0);
+  }
+
+  private readonly ignoredAuditFields = new Set([
+    'id', 'version', 'createdat', 'updatedat', 'createdby', 'updatedby', 'companyid'
+  ]);
+  private readonly recordRefKeys = [
+    'invoiceNo', 'entryNo', 'billNo', 'quotationNo', 'receiptNo',
+    'paymentNo', 'voucherNo', 'creditNoteNo', 'debitNoteNo', 'transferNo',
+    'code', 'name'
+  ];
+
+  getAuditRecordRef(log: AuditLogItem): string {
+    const newObj = this.safeParseObject(log.newValues);
+    const oldObj = this.safeParseObject(log.oldValues);
+    for (const key of this.recordRefKeys) {
+      const val = newObj[key] ?? oldObj[key];
+      if (val !== null && val !== undefined && String(val).trim() !== '') {
+        return String(val).trim();
+      }
+    }
+    return `#${log.entityId}`;
+  }
+
+  getAuditActionClass(action: string): string {
+    const a = (action || '').toUpperCase();
+    if (a === 'POST') return 'pill-post';
+    if (a === 'VOID') return 'pill-void';
+    if (a === 'APPROVE') return 'pill-approve';
+    if (a === 'REJECT') return 'pill-reject';
+    if (a === 'CONVERT') return 'pill-convert';
+    if (a.includes('CREATE') || a.includes('INSERT') || a.includes('ADD')) return 'pill-create';
+    if (a.includes('DELETE') || a.includes('REMOVE')) return 'pill-delete';
+    if (a.includes('UPDATE') || a.includes('EDIT') || a.includes('REVERSE')) return 'pill-update';
+    return 'pill-neutral';
+  }
+
+  getAuditSummary(log: AuditLogItem): string {
+    const rows = this.buildDiffRows(log);
+    const changed = rows.filter(r => r.changed);
+    if (!changed.length) {
+      return rows.length ? `${rows.length} field(s) recorded` : '-';
+    }
+    const preview = changed.slice(0, 2).map(r => {
+      if (r.oldVal === '—') return `${r.field}: ${r.newVal}`;
+      if (r.newVal === '—') return `${r.field}: ${r.oldVal} (removed)`;
+      return `${r.field}: ${r.oldVal} → ${r.newVal}`;
+    });
+    const suffix = changed.length > 2 ? ` (+${changed.length - 2} more)` : '';
+    return preview.join(', ') + suffix;
+  }
+
+  openAuditDetail(log: AuditLogItem): void {
+    this.selectedAuditLog.set(log);
+    this.auditDiffRows.set(this.buildDiffRows(log));
+  }
+
+  closeAuditDetail(): void {
+    this.selectedAuditLog.set(null);
+    this.auditDiffRows.set([]);
+  }
+
+  formatPrettyJson(raw?: string): string {
+    if (!raw) return '';
+    try {
+      return JSON.stringify(JSON.parse(raw), null, 2);
+    } catch {
+      return raw;
+    }
+  }
+
+  private buildDiffRows(log: AuditLogItem): Array<{ field: string; oldVal: string; newVal: string; changed: boolean }> {
+    const oldObj = this.safeParseObject(log.oldValues);
+    const newObj = this.safeParseObject(log.newValues);
+    const keys = Array.from(new Set([...Object.keys(oldObj), ...Object.keys(newObj)]))
+      .filter(k => !this.ignoredAuditFields.has(k.toLowerCase()));
+    if (!keys.length) {
+      if (log.oldValues || log.newValues) {
+        return [{
+          field: 'payload',
+          oldVal: log.oldValues || '—',
+          newVal: log.newValues || '—',
+          changed: log.oldValues !== log.newValues
+        }];
+      }
+      return [];
+    }
+    return keys
+      .map(key => {
+        const hasOld = Object.prototype.hasOwnProperty.call(oldObj, key);
+        const hasNew = Object.prototype.hasOwnProperty.call(newObj, key);
+        const oldVal = hasOld ? this.formatAuditValue(oldObj[key]) : '—';
+        const newVal = hasNew ? this.formatAuditValue(newObj[key]) : '—';
+        return { field: key, oldVal, newVal, changed: oldVal !== newVal };
+      })
+      .sort((a, b) => Number(b.changed) - Number(a.changed));
+  }
+
+  private safeParseObject(raw?: string): Record<string, unknown> {
+    if (!raw) return {};
+    try {
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : {};
+    } catch {
+      return {};
+    }
+  }
+
+  private formatAuditValue(val: unknown): string {
+    if (val === null || val === undefined || val === '') return '—';
+    if (typeof val === 'object') return JSON.stringify(val);
+    return String(val);
   }
 
   saveBank(): void {
