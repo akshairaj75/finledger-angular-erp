@@ -1,4 +1,5 @@
 export type InvoiceDocType = 'INVOICE' | 'CREDIT_NOTE';
+export type ZatcaInvoiceType = 'STANDARD' | 'SIMPLIFIED';
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'PARTIAL' | 'PAID' | 'OVERDUE' | 'VOID';
 export type ZatcaStatus = 'NOT_SUBMITTED' | 'CLEARED' | 'REPORTED' | 'WARNING' | 'REJECTED';
 
@@ -43,6 +44,7 @@ export interface Invoice {
   salespersonUserId?: number;
   journalEntryId?: number;
   zatcaUuid?: string;
+  zatcaInvoiceType?: ZatcaInvoiceType;
   zatcaStatus?: ZatcaStatus;
   zatcaError?: string;
   zatcaQrCode?: string;
@@ -64,6 +66,7 @@ export interface InvoiceLineRequest {
 
 export interface InvoiceRequest {
   docType?: InvoiceDocType;
+  zatcaInvoiceType?: ZatcaInvoiceType;
   customerId: number;
   invoiceDate: string;
   dueDate?: string;

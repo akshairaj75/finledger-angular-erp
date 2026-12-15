@@ -292,6 +292,16 @@
   color: #b45309;
 }
 
+.type-b2b {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.type-b2c {
+  background: #dcfce7;
+  color: #15803d;
+}
+
 .customer-info {
   display: flex;
   flex-direction: column;

@@ -17,7 +17,7 @@
 
       <div class="form-row">
         <!-- Customer Picker -->
-        <div class="form-group col-md-6">
+        <div class="form-group col-md-4">
           <label for="customerId" class="required">{{ 'sales.customer' | translate }}</label>
           <select
             id="customerId"
@@ -60,8 +60,30 @@
           </select>
         </div>
 
-        <!-- Currency -->
+        <!-- ZATCA Transaction Type (B2B Standard vs B2C Simplified) -->
         <div class="form-group col-md-3">
+          <label for="zatcaInvoiceType" class="required">Invoice Type (ZATCA)</label>
+          <select
+            id="zatcaInvoiceType"
+            formControlName="zatcaInvoiceType"
+            class="form-control"
+            [ngClass]="{'is-invalid': isStandardMissingTrn()}"
+          >
+            <option value="STANDARD">Standard (B2B — Clearance)</option>
+            <option value="SIMPLIFIED">Simplified (B2C — Reporting)</option>
+          </select>
+          <span *ngIf="isStandardMissingTrn()" class="field-error">
+            Customer has no TRN / Tax ID. Add a TRN on the customer or switch to Simplified (B2C).
+          </span>
+          <small *ngIf="!isStandardMissingTrn()" class="text-muted" style="display:block; margin-top:0.25rem; font-size:0.75rem;">
+            {{ invoiceForm.get('zatcaInvoiceType')?.value === 'STANDARD'
+              ? 'B2B Standard (0100000): cleared via ZATCA; requires buyer TRN.'
+              : 'B2C Simplified (0200000): locally signed & reported; buyer TRN optional.' }}
+          </small>
+        </div>
+
+        <!-- Currency -->
+        <div class="form-group col-md-2">
           <label for="currencyCode" class="required">{{ 'common.currency' | translate }}</label>
           <select id="currencyCode" formControlName="currencyCode" class="form-control">
             <option value="AED">AED - UAE Dirham</option>
@@ -370,7 +392,7 @@
           type="button"
           (click)="saveDraft()"
           class="btn btn-secondary"
-          [disabled]="saving() || previewingPdf()"
+          [disabled]="saving() || previewingPdf() || isStandardMissingTrn()"
         >
           {{ 'sales.saveInvoice' | translate }}
         </button>
@@ -379,7 +401,7 @@
           type="button"
           (click)="previewPdf()"
           class="btn btn-outline"
-          [disabled]="saving() || previewingPdf()"
+          [disabled]="saving() || previewingPdf() || isStandardMissingTrn()"
         >
           {{ previewingPdf() ? ('common.loading' | translate) : ('sales.downloadPdf' | translate) }}
         </button>
@@ -388,7 +410,7 @@
           type="button"
           (click)="saveAndSend()"
           class="btn btn-primary"
-          [disabled]="saving() || previewingPdf()"
+          [disabled]="saving() || previewingPdf() || isStandardMissingTrn()"
         >
           {{ saving() ? ('common.loading' | translate) : ('sales.postInvoice' | translate) }}
         </button>

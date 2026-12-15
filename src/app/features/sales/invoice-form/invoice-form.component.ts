@@ -5,7 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { Account } from '../../../core/models/account.model';
 import { Customer } from '../../../core/models/customer.model';
 import { Item, Warehouse } from '../../../core/models/inventory.model';
-import { InvoiceDocType, InvoiceLineRequest, InvoiceRequest } from '../../../core/models/invoice.model';
+import { InvoiceDocType, InvoiceLineRequest, InvoiceRequest, ZatcaInvoiceType } from '../../../core/models/invoice.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -68,6 +68,7 @@ export class InvoiceFormComponent implements OnInit {
 
     this.invoiceForm = this.fb.group({
       docType: ['INVOICE' as InvoiceDocType, [Validators.required]],
+      zatcaInvoiceType: ['STANDARD' as ZatcaInvoiceType, [Validators.required]],
       customerId: [null, [Validators.required]],
       warehouseId: [null],
       invoiceDate: [today, [Validators.required]],
@@ -272,6 +273,7 @@ export class InvoiceFormComponent implements OnInit {
       const computedDueDate = this.calculateDueDateFromDate(invDate, terms);
 
       this.invoiceForm.patchValue({
+        zatcaInvoiceType: customer.trn?.trim() ? 'STANDARD' : 'SIMPLIFIED',
         paymentTermsDays: terms,
         dueDate: computedDueDate,
         currencyCode: customer.currencyCode || 'AED'
@@ -402,10 +404,21 @@ export class InvoiceFormComponent implements OnInit {
     this.totals.set(LineTotalsCalculator.calculateInvoiceTotals(linesData));
   }
 
+  isStandardMissingTrn(): boolean {
+    const cust = this.selectedCustomer();
+    const type = this.invoiceForm?.get('zatcaInvoiceType')?.value as ZatcaInvoiceType | undefined;
+    return type === 'STANDARD' && !!cust && !cust.trn?.trim();
+  }
+
   private preparePayload(): InvoiceRequest | null {
     if (this.invoiceForm.invalid) {
       this.invoiceForm.markAllAsTouched();
       this.notificationService.error('Please complete all required fields and correct invalid line entries.');
+      return null;
+    }
+
+    if (this.isStandardMissingTrn()) {
+      this.notificationService.error('Standard (B2B) tax invoice requires a customer TRN / Tax ID. Add a TRN on the customer or select Simplified (B2C).');
       return null;
     }
 
@@ -424,6 +437,7 @@ export class InvoiceFormComponent implements OnInit {
 
     return {
       docType: formVal.docType,
+      zatcaInvoiceType: formVal.zatcaInvoiceType,
       customerId: Number(formVal.customerId),
       invoiceDate: formVal.invoiceDate,
       dueDate: formVal.dueDate,

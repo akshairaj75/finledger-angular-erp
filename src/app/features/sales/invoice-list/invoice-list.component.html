@@ -133,6 +133,9 @@
               <span class="type-tag" [ngClass]="inv.docType === 'CREDIT_NOTE' ? 'type-cn' : 'type-inv'">
                 {{ inv.docType }}
               </span>
+              <span *ngIf="inv.zatcaInvoiceType" class="type-tag ml-1" [ngClass]="inv.zatcaInvoiceType === 'STANDARD' ? 'type-b2b' : 'type-b2c'">
+                {{ inv.zatcaInvoiceType === 'STANDARD' ? 'B2B' : 'B2C' }}
+              </span>
             </td>
             <td>
               <div class="customer-info">
@@ -273,6 +276,9 @@
               </span>
               <span class="type-tag" [ngClass]="selInv.docType === 'CREDIT_NOTE' ? 'type-cn' : 'type-inv'">
                 {{ selInv.docType }}
+              </span>
+              <span *ngIf="selInv.zatcaInvoiceType" class="type-tag" [ngClass]="selInv.zatcaInvoiceType === 'STANDARD' ? 'type-b2b' : 'type-b2c'">
+                {{ selInv.zatcaInvoiceType === 'STANDARD' ? 'Standard (B2B)' : 'Simplified (B2C)' }}
               </span>
             </div>
             <p class="text-muted text-sm mt-1">Invoice ID: #{{ selInv.id }}</p>
