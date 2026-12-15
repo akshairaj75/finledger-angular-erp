@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Account } from '../../../core/models/account.model';
 import { Customer } from '../../../core/models/customer.model';
 import { Item, Warehouse } from '../../../core/models/inventory.model';
-import { InvoiceDocType, InvoiceLineRequest, InvoiceRequest, ZatcaInvoiceType } from '../../../core/models/invoice.model';
+import { Invoice, InvoiceDocType, InvoiceLineRequest, InvoiceRequest, ReturnableInvoiceLine, ZatcaInvoiceType } from '../../../core/models/invoice.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
@@ -28,6 +28,7 @@ import { InvoiceCalculationSummary, LineCalculationResult, LineTotalsCalculator 
 export class InvoiceFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private customerService = inject(CustomerService);
   private invoiceService = inject(InvoiceService);
   private taxRateService = inject(TaxRateService);
@@ -51,6 +52,10 @@ export class InvoiceFormComponent implements OnInit {
   saving = signal(false);
   previewingPdf = signal(false);
 
+  // Partial Return / Credit Note linkage
+  originalInvoice = signal<Invoice | null>(null);
+  returnableLineMeta = signal<Map<number, ReturnableInvoiceLine>>(new Map());
+
   totals = signal<InvoiceCalculationSummary>({
     subtotal: 0,
     discountTotal: 0,
@@ -61,6 +66,10 @@ export class InvoiceFormComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.loadDependencies();
+    const creditNoteFor = this.route.snapshot.queryParamMap.get('creditNoteFor');
+    if (creditNoteFor && !Number.isNaN(Number(creditNoteFor))) {
+      this.loadOriginalInvoiceForReturn(Number(creditNoteFor));
+    }
   }
 
   private initForm(): void {
@@ -78,6 +87,8 @@ export class InvoiceFormComponent implements OnInit {
       currencyCode: ['AED', [Validators.required]],
       exchangeRate: [1.0, [Validators.required, Validators.min(0.000001)]],
       notes: ['Thank you for your business. Payment is due within agreed terms.'],
+      returnReason: [''],
+      restockInventory: [true],
       lines: this.fb.array([])
     });
 
@@ -155,6 +166,7 @@ export class InvoiceFormComponent implements OnInit {
     const standardTax = rateList.find(t => t.rate === 5.0 || t.code.includes('STANDARD'));
 
     return this.fb.group({
+      originalInvoiceLineId: [null],
       itemId: [null],
       description: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(1000)]],
       accountId: [revAcc ? revAcc.id : (accList.length > 0 ? accList[0].id : null), [Validators.required]],
@@ -233,6 +245,7 @@ export class InvoiceFormComponent implements OnInit {
   }
 
   getLineStockWarning(index: number): string | null {
+    if (this.originalInvoice()) return null;
     const line = this.linesArray.at(index);
     const itemId = line.get('itemId')?.value;
     if (!itemId) return null;
@@ -430,9 +443,10 @@ export class InvoiceFormComponent implements OnInit {
       return null;
     }
 
-    const formVal = this.invoiceForm.value;
+    const formVal = this.invoiceForm.getRawValue();
     const lines: InvoiceLineRequest[] = formVal.lines.map((l: any, idx: number) => ({
       lineNo: idx + 1,
+      originalInvoiceLineId: l.originalInvoiceLineId ? Number(l.originalInvoiceLineId) : undefined,
       itemId: l.itemId ? Number(l.itemId) : undefined,
       warehouseId: formVal.warehouseId ? Number(formVal.warehouseId) : undefined,
       description: l.description.trim(),
@@ -443,6 +457,7 @@ export class InvoiceFormComponent implements OnInit {
       accountId: Number(l.accountId)
     }));
 
+    const orig = this.originalInvoice();
     return {
       docType: formVal.docType,
       zatcaInvoiceType: formVal.zatcaInvoiceType,
@@ -452,8 +467,89 @@ export class InvoiceFormComponent implements OnInit {
       currencyCode: formVal.currencyCode,
       exchangeRate: Number(formVal.exchangeRate) || 1.0,
       notes: formVal.notes?.trim() || undefined,
+      originalInvoiceId: orig ? orig.id : undefined,
+      returnReason: formVal.docType === 'CREDIT_NOTE' ? (formVal.returnReason?.trim() || undefined) : undefined,
+      restockInventory: formVal.docType === 'CREDIT_NOTE' ? Boolean(formVal.restockInventory) : undefined,
       lines
     };
+  }
+
+  private loadOriginalInvoiceForReturn(invoiceId: number): void {
+    this.invoiceService.getInvoiceById(invoiceId).subscribe({
+      next: orig => {
+        if (orig.docType !== 'INVOICE' || orig.status === 'DRAFT' || orig.status === 'VOID') {
+          this.notificationService.error('Credit notes can only be issued against a posted sales invoice.');
+          this.router.navigate(['/sales/invoices']);
+          return;
+        }
+        this.originalInvoice.set(orig);
+        this.invoiceForm.patchValue({
+          docType: 'CREDIT_NOTE',
+          zatcaInvoiceType: orig.zatcaInvoiceType || 'SIMPLIFIED',
+          customerId: orig.customerId,
+          currencyCode: orig.currencyCode,
+          exchangeRate: orig.exchangeRate || 1.0,
+          notes: `Credit Note / Sales Return for Invoice #${orig.invoiceNo}`,
+          returnReason: '',
+          restockInventory: true
+        });
+        this.invoiceForm.get('returnReason')?.setValidators([Validators.required, Validators.minLength(3)]);
+        this.invoiceForm.get('returnReason')?.updateValueAndValidity();
+        this.invoiceForm.get('docType')?.disable();
+        this.invoiceForm.get('zatcaInvoiceType')?.disable();
+        this.invoiceForm.get('customerId')?.disable();
+        this.invoiceForm.get('currencyCode')?.disable();
+
+        // Populate customer preview if already loaded
+        const cust = this.customers().find(c => c.id === orig.customerId);
+        if (cust) this.selectedCustomer.set(cust);
+
+        // Fetch returnable lines with remaining quantities
+        this.invoiceService.getReturnableLines(invoiceId).subscribe({
+          next: rLines => {
+            const metaMap = new Map<number, ReturnableInvoiceLine>();
+            const availableLines = rLines.filter(rl => Number(rl.remainingQty) > 0);
+            if (availableLines.length === 0) {
+              this.notificationService.warning(`Invoice #${orig.invoiceNo} has already been fully credited.`);
+              return;
+            }
+            this.linesArray.clear();
+            for (const rl of availableLines) {
+              metaMap.set(rl.originalInvoiceLineId, rl);
+              const group = this.fb.group({
+                originalInvoiceLineId: [rl.originalInvoiceLineId],
+                itemId: [rl.itemId ?? null],
+                description: [rl.description, [Validators.required, Validators.minLength(3), Validators.maxLength(1000)]],
+                accountId: [rl.accountId, [Validators.required]],
+                quantity: [rl.remainingQty, [Validators.required, Validators.min(0.0001), Validators.max(rl.remainingQty)]],
+                unitPrice: [rl.unitPrice, [Validators.required, Validators.min(0)]],
+                discountPct: [rl.discountPct ?? 0, [Validators.min(0), Validators.max(100)]],
+                taxRateId: [rl.taxRateId ?? null]
+              });
+              this.linesArray.push(group);
+              if (rl.warehouseId && !this.invoiceForm.get('warehouseId')?.value) {
+                this.invoiceForm.patchValue({ warehouseId: rl.warehouseId });
+              }
+            }
+            this.returnableLineMeta.set(metaMap);
+            this.recalculateAllTotals();
+          },
+          error: () => {
+            this.notificationService.error('Failed to load returnable lines for original invoice.');
+          }
+        });
+      },
+      error: () => {
+        this.notificationService.error('Original invoice not found.');
+        this.router.navigate(['/sales/invoices']);
+      }
+    });
+  }
+
+  getReturnableMeta(index: number): ReturnableInvoiceLine | null {
+    const lineId = this.linesArray.at(index)?.get('originalInvoiceLineId')?.value;
+    if (!lineId) return null;
+    return this.returnableLineMeta().get(Number(lineId)) ?? null;
   }
 
   saveDraft(): void {

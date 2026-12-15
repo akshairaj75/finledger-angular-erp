@@ -334,6 +334,16 @@ export class InvoiceListComponent implements OnInit {
     this.zatcaErrorInvoice.set(null);
   }
 
+  createCreditNote(inv: Invoice, event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.closeDetailModal();
+    this.router.navigate(['/sales/invoices/new'], {
+      queryParams: { creditNoteFor: inv.id }
+    });
+  }
+
   getZatcaStatusClass(status?: ZatcaStatus): string {
     switch (status) {
       case 'CLEARED': return 'zatca-cleared';

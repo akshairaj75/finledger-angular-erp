@@ -218,6 +218,18 @@
                 {{ pdfLoadingId() === inv.id ? 'PDF...' : 'PDF' }}
               </button>
 
+              <!-- Action: Create Credit Note / Partial Return -->
+              <ng-container *appHasPermission="'INVOICE_CREATE'">
+                <button
+                  *ngIf="inv.docType === 'INVOICE' && inv.status !== 'DRAFT' && inv.status !== 'VOID'"
+                  (click)="createCreditNote(inv, $event)"
+                  class="btn btn-outline btn-xs ml-1"
+                  title="Issue Credit Note / Partial Sales Return (ZATCA 381)"
+                >
+                  Return / CN
+                </button>
+              </ng-container>
+
               <!-- Action: Void (for non-VOID) -->
               <ng-container *appHasPermission="'INVOICE_VOID'">
                 <button
@@ -301,6 +313,13 @@
               <span class="detail-sub-text" [ngClass]="{'overdue-due-date': isOverdue(selInv)}">
                 Due: {{ selInv.dueDate | date:'dd-MMM-yyyy' }}
               </span>
+            </div>
+
+            <div class="detail-card" *ngIf="selInv.docType === 'CREDIT_NOTE' && selInv.originalInvoiceNo">
+              <span class="detail-label">Credit Note Reference (ZATCA 381)</span>
+              <span class="detail-main-text">Orig. Invoice: {{ selInv.originalInvoiceNo }}</span>
+              <span class="detail-sub-text" *ngIf="selInv.returnReason">Reason: {{ selInv.returnReason }}</span>
+              <span class="detail-sub-text">Restock Inventory: {{ selInv.restockInventory !== false ? 'Yes' : 'No (Damaged / Non-resellable)' }}</span>
             </div>
 
             <div class="detail-card">
@@ -410,6 +429,13 @@
               [disabled]="pdfLoadingId() === selInv.id"
             >
               {{ pdfLoadingId() === selInv.id ? ('common.loading' | translate) : ('sales.downloadPdf' | translate) }}
+            </button>
+            <button
+              *ngIf="selInv.docType === 'INVOICE' && selInv.status !== 'DRAFT' && selInv.status !== 'VOID'"
+              (click)="createCreditNote(selInv)"
+              class="btn btn-outline ml-1"
+            >
+              Return / Credit Note
             </button>
             <button
               *ngIf="selInv.status !== 'VOID'"

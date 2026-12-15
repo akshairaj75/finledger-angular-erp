@@ -2,11 +2,25 @@
   <!-- Page Header -->
   <div class="header-section">
     <div>
-      <h1 class="page-title">{{ 'sales.newInvoice' | translate }}</h1>
-      <p class="page-subtitle">{{ 'sales.subtitle' | translate }}</p>
+      <h1 class="page-title">{{ originalInvoice() ? ('Credit Note / Sales Return — #' + originalInvoice()!.invoiceNo) : ('sales.newInvoice' | translate) }}</h1>
+      <p class="page-subtitle">{{ originalInvoice() ? 'Issue a ZATCA Phase 2 Credit Note (381) for full or partial returned quantities.' : ('sales.subtitle' | translate) }}</p>
     </div>
     <div class="header-actions">
       <a routerLink="/sales/invoices" class="btn btn-outline">{{ 'common.back' | translate }}</a>
+    </div>
+  </div>
+
+  <!-- Original Invoice Banner (Credit Note / Partial Return Mode) -->
+  <div *ngIf="originalInvoice() as origInv" class="form-card mb-3" style="border-left: 4px solid #2563eb; background: #eff6ff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <strong style="color: #1e40af;">Credit Note (ZATCA 381) linked to Invoice #{{ origInv.invoiceNo }}</strong>
+        <span class="ml-2 text-muted" style="font-size: 0.85rem;">
+          Subtype: {{ origInv.zatcaInvoiceType === 'STANDARD' ? 'Standard (B2B — Clearance)' : 'Simplified (B2C — Reporting)' }}
+          · Customer: {{ origInv.customerName }}
+        </span>
+      </div>
+      <span style="font-size: 0.8rem; color: #1e3a8a;">Remove lines not being returned and adjust quantities below.</span>
     </div>
   </div>
 
@@ -94,6 +108,29 @@
             <option value="GBP">GBP - British Pound</option>
             <option value="SAR">SAR - Saudi Riyal</option>
           </select>
+        </div>
+      </div>
+
+      <div class="form-row mt-2" *ngIf="invoiceForm.get('docType')?.value === 'CREDIT_NOTE'">
+        <div class="form-group col-md-8">
+          <label for="returnReason" [class.required]="!!originalInvoice()">Return / Credit Note Reason (ZATCA KSA-10)</label>
+          <input
+            type="text"
+            id="returnReason"
+            formControlName="returnReason"
+            class="form-control"
+            placeholder="e.g. Partial sales return - 3 units damaged or cancelled"
+            [ngClass]="{'is-invalid': invoiceForm.get('returnReason')?.touched && invoiceForm.get('returnReason')?.invalid}"
+          />
+          <span *ngIf="invoiceForm.get('returnReason')?.touched && invoiceForm.get('returnReason')?.invalid" class="field-error">
+            Return reason is required (at least 3 characters) for ZATCA Credit Notes.
+          </span>
+        </div>
+        <div class="form-group col-md-4" style="display: flex; align-items: flex-end; padding-bottom: 0.5rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; margin: 0;">
+            <input type="checkbox" formControlName="restockInventory" />
+            Restock returned inventory &amp; reverse COGS
+          </label>
         </div>
       </div>
 
@@ -290,6 +327,12 @@
                   class="form-control text-right"
                   [ngClass]="{'is-invalid': line.get('quantity')?.touched && line.get('quantity')?.invalid}"
                 />
+                <div *ngIf="getReturnableMeta(i) as rm" class="stock-info-badge">
+                  Sold: {{ rm.originalQty }} · Credited: {{ rm.creditedQty }} · Max: {{ rm.remainingQty }}
+                </div>
+                <small *ngIf="line.get('quantity')?.errors?.['max']" class="text-danger" style="display:block;">
+                  Cannot exceed remaining qty ({{ getReturnableMeta(i)?.remainingQty }}).
+                </small>
                 <div *ngIf="getLineStockWarning(i)" class="stock-warning-badge">
                   {{ getLineStockWarning(i) }}
                 </div>

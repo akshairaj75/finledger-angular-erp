@@ -18,6 +18,7 @@ export interface InvoiceLine {
   warehouseId?: number;
   unitCost?: number;
   costCenterId?: number;
+  originalInvoiceLineId?: number;
 }
 
 export interface Invoice {
@@ -48,6 +49,10 @@ export interface Invoice {
   zatcaStatus?: ZatcaStatus;
   zatcaError?: string;
   zatcaQrCode?: string;
+  originalInvoiceId?: number;
+  originalInvoiceNo?: string;
+  returnReason?: string;
+  restockInventory?: boolean;
   lines: InvoiceLine[];
 }
 
@@ -62,6 +67,7 @@ export interface InvoiceLineRequest {
   accountId: number;
   warehouseId?: number;
   costCenterId?: number;
+  originalInvoiceLineId?: number;
 }
 
 export interface InvoiceRequest {
@@ -77,6 +83,26 @@ export interface InvoiceRequest {
   salespersonUserId?: number;
   lines: InvoiceLineRequest[];
   send?: boolean;
+  originalInvoiceId?: number;
+  returnReason?: string;
+  restockInventory?: boolean;
+}
+
+export interface ReturnableInvoiceLine {
+  originalInvoiceLineId: number;
+  lineNo: number;
+  itemId?: number;
+  description: string;
+  originalQty: number;
+  creditedQty: number;
+  remainingQty: number;
+  unitPrice: number;
+  discountPct?: number;
+  taxRateId?: number;
+  accountId: number;
+  warehouseId?: number;
+  unitCost?: number;
+  costCenterId?: number;
 }
 
 export interface InvoiceQuery {
