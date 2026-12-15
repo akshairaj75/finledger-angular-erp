@@ -55,16 +55,17 @@
         <!-- Source Warehouse -->
         <div class="form-group">
           <label class="form-label">{{ 'inventory.fromWarehouse' | translate }} <span class="required">*</span></label>
-          <select
-            class="form-control"
+          <app-searchable-select
             formControlName="fromWarehouseId"
-            [class.is-invalid]="transferForm.get('fromWarehouseId')?.touched && transferForm.get('fromWarehouseId')?.invalid"
-          >
-            <option [ngValue]="null" disabled>{{ 'inventory.selectSourceWarehouse' | translate }}</option>
-            <option *ngFor="let wh of warehouses()" [ngValue]="wh.id">
-              {{ wh.code }} - {{ wh.name }}
-            </option>
-          </select>
+            [options]="warehouses()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [placeholder]="'inventory.selectSourceWarehouse' | translate"
+            searchPlaceholder="Search warehouse..."
+            [clearable]="false"
+            [hasError]="!!(transferForm.get('fromWarehouseId')?.touched && transferForm.get('fromWarehouseId')?.invalid)"
+          />
           <span class="field-error" *ngIf="transferForm.get('fromWarehouseId')?.touched && transferForm.get('fromWarehouseId')?.invalid">
             {{ 'inventory.sourceWarehouseRequired' | translate }}
           </span>
@@ -73,20 +74,17 @@
         <!-- Destination Warehouse -->
         <div class="form-group">
           <label class="form-label">{{ 'inventory.toWarehouse' | translate }} <span class="required">*</span></label>
-          <select
-            class="form-control"
+          <app-searchable-select
             formControlName="toWarehouseId"
-            [class.is-invalid]="transferForm.get('toWarehouseId')?.touched && (transferForm.get('toWarehouseId')?.invalid || transferForm.get('fromWarehouseId')?.value === transferForm.get('toWarehouseId')?.value)"
-          >
-            <option [ngValue]="null" disabled>{{ 'inventory.selectDestinationWarehouse' | translate }}</option>
-            <option
-              *ngFor="let wh of warehouses()"
-              [ngValue]="wh.id"
-              [disabled]="wh.id === transferForm.get('fromWarehouseId')?.value"
-            >
-              {{ wh.code }} - {{ wh.name }}{{ wh.id === transferForm.get('fromWarehouseId')?.value ? (' ' + ('inventory.sourceTag' | translate)) : '' }}
-            </option>
-          </select>
+            [options]="warehouses()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [placeholder]="'inventory.selectDestinationWarehouse' | translate"
+            searchPlaceholder="Search warehouse..."
+            [clearable]="false"
+            [hasError]="!!(transferForm.get('toWarehouseId')?.touched && (transferForm.get('toWarehouseId')?.invalid || transferForm.get('fromWarehouseId')?.value === transferForm.get('toWarehouseId')?.value))"
+          />
           <span class="field-error" *ngIf="transferForm.get('toWarehouseId')?.touched && transferForm.get('toWarehouseId')?.invalid">
             {{ 'inventory.destinationWarehouseRequired' | translate }}
           </span>
@@ -131,17 +129,19 @@
           <tbody formArrayName="lines">
             <tr *ngFor="let line of linesArray.controls; let i = index" [formGroupName]="i">
               <td>
-                <select
-                  class="form-control"
+                <app-searchable-select
                   formControlName="itemId"
-                  (change)="onItemSelect(i)"
-                  [class.is-invalid]="line.get('itemId')?.touched && line.get('itemId')?.invalid"
-                >
-                  <option [ngValue]="null" disabled>{{ 'inventory.selectItemPrompt' | translate }}</option>
-                  <option *ngFor="let item of catalogItems()" [ngValue]="item.id">
-                    {{ item.sku }} - {{ item.name }} ({{ item.unit }})
-                  </option>
-                </select>
+                  [options]="catalogItems()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="sku"
+                  [placeholder]="'inventory.selectItemPrompt' | translate"
+                  searchPlaceholder="Search SKU or item..."
+                  size="sm"
+                  [clearable]="false"
+                  [hasError]="!!(line.get('itemId')?.touched && line.get('itemId')?.invalid)"
+                  (selectionChange)="onItemSelect(i)"
+                />
                 <span class="field-error" *ngIf="line.get('itemId')?.touched && line.get('itemId')?.invalid">
                   {{ 'inventory.itemRequired' | translate }}
                 </span>

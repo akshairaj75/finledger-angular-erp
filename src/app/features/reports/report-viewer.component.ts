@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select.component';
 import { ReportService } from './services/report.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { AccountService } from '../accounting/services/account.service';
@@ -30,7 +31,7 @@ import {
 @Component({
   selector: 'app-report-viewer',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   template: `
     <div class="report-viewer-page">
       <!-- Header -->
@@ -99,43 +100,66 @@ import {
           <!-- Cost Center filter (for P&L) -->
           <div class="form-group" *ngIf="reportType() === 'profit-loss'">
             <label>{{ 'reports.costCenter' | translate }}</label>
-            <select [ngModel]="selectedCostCenterId()" (ngModelChange)="selectedCostCenterId.set($event)" class="form-control">
-              <option [ngValue]="null">{{ 'reports.allCostCenters' | translate }}</option>
-              <option *ngFor="let cc of costCenters()" [ngValue]="cc.id">
-                {{ cc.code }} - {{ cc.name }}
-              </option>
-            </select>
+            <app-searchable-select
+              [ngModel]="selectedCostCenterId()"
+              (ngModelChange)="selectedCostCenterId.set($event)"
+              [options]="costCenters()"
+              valueKey="id"
+              labelKey="name"
+              subLabelKey="code"
+              [placeholder]="'reports.allCostCenters' | translate"
+              [nullOptionLabel]="'reports.allCostCenters' | translate"
+              searchPlaceholder="Search cost center..."
+            />
           </div>
 
           <!-- Account selector (for GL) -->
           <div class="form-group" *ngIf="reportType() === 'general-ledger'">
             <label>{{ 'reports.selectAccount' | translate }}</label>
-            <select [ngModel]="selectedAccountId()" (ngModelChange)="selectedAccountId.set($event)" class="form-control">
-              <option *ngFor="let acc of accounts()" [ngValue]="acc.id">
-                {{ acc.code }} - {{ acc.name }}
-              </option>
-            </select>
+            <app-searchable-select
+              [ngModel]="selectedAccountId()"
+              (ngModelChange)="selectedAccountId.set($event)"
+              [options]="accounts()"
+              valueKey="id"
+              labelKey="name"
+              subLabelKey="code"
+              [searchKeys]="['accountType']"
+              [placeholder]="'reports.selectAccount' | translate"
+              searchPlaceholder="Search code or account..."
+              [clearable]="false"
+            />
           </div>
 
           <!-- Item selector (for Stock Movement) -->
           <div class="form-group" *ngIf="reportType() === 'stock-movement'">
             <label>{{ 'reports.selectItem' | translate }}</label>
-            <select [ngModel]="selectedItemId()" (ngModelChange)="selectedItemId.set($event)" class="form-control">
-              <option *ngFor="let item of items()" [ngValue]="item.id">
-                {{ item.sku }} - {{ item.name }}
-              </option>
-            </select>
+            <app-searchable-select
+              [ngModel]="selectedItemId()"
+              (ngModelChange)="selectedItemId.set($event)"
+              [options]="items()"
+              valueKey="id"
+              labelKey="name"
+              subLabelKey="sku"
+              [placeholder]="'reports.selectItem' | translate"
+              searchPlaceholder="Search SKU or item..."
+              [clearable]="false"
+            />
           </div>
 
           <!-- Warehouse filter (for Stock Valuation) -->
           <div class="form-group" *ngIf="reportType() === 'stock-valuation'">
             <label>{{ 'reports.warehouse' | translate }}</label>
-            <select [ngModel]="selectedWarehouseId()" (ngModelChange)="selectedWarehouseId.set($event)" class="form-control">
-              <option [ngValue]="null">{{ 'reports.allWarehouses' | translate }}</option>
-              <option *ngFor="let wh of warehouses()" [ngValue]="wh.id">
-                {{ wh.name }}
-              </option>
-            </select>
+            <app-searchable-select
+              [ngModel]="selectedWarehouseId()"
+              (ngModelChange)="selectedWarehouseId.set($event)"
+              [options]="warehouses()"
+              valueKey="id"
+              labelKey="name"
+              subLabelKey="code"
+              [placeholder]="'reports.allWarehouses' | translate"
+              [nullOptionLabel]="'reports.allWarehouses' | translate"
+              searchPlaceholder="Search warehouse..."
+            />
           </div>
 
           <!-- Group By (for Expense Analysis) -->
@@ -151,10 +175,17 @@ import {
           <!-- Owner filter (for Pipeline Forecast) -->
           <div class="form-group" *ngIf="reportType() === 'pipeline-forecast'">
             <label>{{ 'reports.owner' | translate }}</label>
-            <select [ngModel]="selectedOwnerId()" (ngModelChange)="selectedOwnerId.set($event)" class="form-control">
-              <option [ngValue]="null">{{ 'reports.allOwners' | translate }}</option>
-              <option *ngFor="let u of users()" [ngValue]="u.id">{{ u.fullName }}</option>
-            </select>
+            <app-searchable-select
+              [ngModel]="selectedOwnerId()"
+              (ngModelChange)="selectedOwnerId.set($event)"
+              [options]="users()"
+              valueKey="id"
+              labelKey="fullName"
+              subLabelKey="email"
+              [placeholder]="'reports.allOwners' | translate"
+              [nullOptionLabel]="'reports.allOwners' | translate"
+              searchPlaceholder="Search owner..."
+            />
           </div>
 
           <div class="form-group align-end">

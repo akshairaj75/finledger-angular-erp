@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, concatMap, from, of, tap } from 'rxjs';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { Account, AccountType, NormalBalance } from '../../../core/models/account.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { SettingsService } from '../services/settings.service';
@@ -22,7 +23,7 @@ export interface ParsedAccountRow {
 @Component({
   selector: 'app-chart-of-accounts',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, HasPermissionDirective, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, HasPermissionDirective, TranslatePipe, SearchableSelectComponent],
   template: `
     <div class="coa-page">
       <div class="page-header">
@@ -137,10 +138,17 @@ export interface ParsedAccountRow {
 
             <div class="form-group">
               <label>{{ 'accounting.parentGroup' | translate }}</label>
-              <select formControlName="parentId">
-                <option [ngValue]="null">{{ 'accounting.rootLevel' | translate }}</option>
-                <option *ngFor="let g of groupAccounts()" [ngValue]="g.id">{{ g.code }} - {{ g.name }}</option>
-              </select>
+              <app-searchable-select
+                formControlName="parentId"
+                [options]="groupAccounts()"
+                valueKey="id"
+                labelKey="name"
+                subLabelKey="code"
+                [searchKeys]="['accountType']"
+                [placeholder]="'accounting.rootLevel' | translate"
+                [nullOptionLabel]="'accounting.rootLevel' | translate"
+                searchPlaceholder="Search parent group..."
+              />
             </div>
 
             <div class="checks-row">

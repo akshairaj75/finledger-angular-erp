@@ -31,12 +31,16 @@
         <!-- Warehouse Selection -->
         <div class="form-group">
           <label class="form-label">{{ 'inventory.warehouse' | translate }} <span class="required">*</span></label>
-          <select class="form-control" formControlName="warehouseId">
-            <option [ngValue]="null" disabled>-- {{ 'inventory.selectWarehouse' | translate }} --</option>
-            <option *ngFor="let wh of warehouses()" [ngValue]="wh.id">
-              {{ wh.code }} - {{ wh.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="warehouseId"
+            [options]="warehouses()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [placeholder]="'inventory.selectWarehouse' | translate"
+            searchPlaceholder="Search warehouse..."
+            [clearable]="false"
+          />
         </div>
 
         <!-- Reason -->
@@ -50,12 +54,17 @@
         <!-- Adjustment GL Account -->
         <div class="form-group">
           <label class="form-label">{{ 'inventory.adjustmentAccount' | translate }} <span class="required">*</span></label>
-          <select class="form-control" formControlName="adjustmentAccountId">
-            <option [ngValue]="null" disabled>-- {{ 'inventory.selectAdjustmentAccount' | translate }} --</option>
-            <option *ngFor="let acc of expenseAccounts()" [ngValue]="acc.id">
-              {{ acc.code }} - {{ acc.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="adjustmentAccountId"
+            [options]="expenseAccounts()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['accountType']"
+            [placeholder]="'inventory.selectAdjustmentAccount' | translate"
+            searchPlaceholder="Search code or account..."
+            [clearable]="false"
+          />
         </div>
       </div>
 
@@ -90,12 +99,17 @@
 
         <!-- Search Item Catalog -->
         <div class="catalog-select-wrap">
-          <select class="form-control" [ngModel]="selectedItemId()" (ngModelChange)="selectedItemId.set($event)" [ngModelOptions]="{standalone: true}">
-            <option [ngValue]="null">-- {{ 'inventory.selectItemToAdd' | translate }} --</option>
-            <option *ngFor="let item of catalogItems()" [ngValue]="item.id">
-              {{ item.sku }} - {{ item.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            [ngModel]="selectedItemId()"
+            (ngModelChange)="selectedItemId.set($event)"
+            [ngModelOptions]="{standalone: true}"
+            [options]="catalogItems()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="sku"
+            [placeholder]="'inventory.selectItemToAdd' | translate"
+            searchPlaceholder="Search SKU or item..."
+          />
           <button type="button" class="btn btn-secondary btn-sm" [disabled]="!selectedItemId()" (click)="addItemFromSelect()">
             {{ 'sales.addLine' | translate }}
           </button>

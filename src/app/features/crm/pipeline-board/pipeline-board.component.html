@@ -395,12 +395,17 @@
 
             <div class="form-group">
               <label class="form-label">Customer / Prospect</label>
-              <select formControlName="customerId" class="form-control">
-                <option [ngValue]="null">-- Select Customer (Optional) --</option>
-                <option *ngFor="let c of customers()" [ngValue]="c.id">
-                  {{ c.name }} ({{ c.code }})
-                </option>
-              </select>
+              <app-searchable-select
+                formControlName="customerId"
+                [options]="customers()"
+                valueKey="id"
+                labelKey="name"
+                subLabelKey="code"
+                [searchKeys]="['trn', 'email', 'phone']"
+                placeholder="Select Customer (Optional)"
+                nullOptionLabel="-- Select Customer (Optional) --"
+                searchPlaceholder="Search customer..."
+              />
             </div>
 
             <div class="form-group">

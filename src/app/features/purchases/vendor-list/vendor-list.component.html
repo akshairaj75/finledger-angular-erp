@@ -267,12 +267,18 @@
 
               <div class="form-group col-md-4">
                 <label for="apAccountId" class="required">AP GL Account</label>
-                <select id="apAccountId" formControlName="apAccountId" class="form-control">
-                  <option [ngValue]="null">-- Select AP Account --</option>
-                  <option *ngFor="let acc of accounts()" [ngValue]="acc.id">
-                    {{ acc.code }} - {{ acc.name }}
-                  </option>
-                </select>
+                <app-searchable-select
+                  inputId="apAccountId"
+                  formControlName="apAccountId"
+                  [options]="accounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  [hasError]="!!(vendorForm.get('apAccountId')?.touched && vendorForm.get('apAccountId')?.invalid)"
+                  placeholder="-- Select AP Account --"
+                  searchPlaceholder="Search by code or name..."
+                ></app-searchable-select>
                 <span *ngIf="vendorForm.get('apAccountId')?.touched && vendorForm.get('apAccountId')?.invalid" class="field-error">
                   Accounts Payable account is required.
                 </span>

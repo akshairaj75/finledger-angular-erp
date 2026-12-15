@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { ItemCategory, StockMovement, StockSummary, Warehouse } from '../../../core/models/inventory.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { InventoryService } from '../services/inventory.service';
@@ -11,7 +12,7 @@ import { InventoryService } from '../services/inventory.service';
 @Component({
   selector: 'app-stock-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe, SearchableSelectComponent],
   templateUrl: './stock-overview.component.html',
   styleUrls: ['./stock-overview.component.css']
 })

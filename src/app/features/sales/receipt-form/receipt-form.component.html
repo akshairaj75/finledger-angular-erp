@@ -19,17 +19,19 @@
         <!-- Customer Picker -->
         <div class="form-group col-md-6">
           <label for="customerId" class="required">{{ 'sales.customer' | translate }}</label>
-          <select
-            id="customerId"
+          <app-searchable-select
+            inputId="customerId"
             formControlName="customerId"
-            (change)="onCustomerChange($event)"
-            class="form-control"
-          >
-            <option [ngValue]="null">-- {{ 'sales.selectCustomer' | translate }} --</option>
-            <option *ngFor="let c of customers()" [value]="c.id">
-              {{ c.code }} - {{ c.name }}
-            </option>
-          </select>
+            [options]="customers()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['trn', 'email', 'phone']"
+            [hasError]="!!(receiptForm.get('customerId')?.touched && receiptForm.get('customerId')?.invalid)"
+            [placeholder]="'-- ' + ('sales.selectCustomer' | translate) + ' --'"
+            searchPlaceholder="Search by name, code, or TRN..."
+            (selectionChange)="onCustomerPicked($event)"
+          ></app-searchable-select>
           <span *ngIf="receiptForm.get('customerId')?.touched && receiptForm.get('customerId')?.invalid" class="field-error">
             {{ 'sales.selectCustomer' | translate }}
           </span>
@@ -75,12 +77,18 @@
         <!-- Deposit Bank Account -->
         <div class="form-group col-md-4">
           <label for="bankAccountId" class="required">{{ 'sales.depositAccount' | translate }}</label>
-          <select id="bankAccountId" formControlName="bankAccountId" class="form-control">
-            <option [ngValue]="null">-- {{ 'banking.selectBankAccount' | translate }} --</option>
-            <option *ngFor="let b of bankAccounts()" [value]="b.id">
-              {{ b.name }} ({{ b.accountNumber }}) - {{ b.currencyCode }}
-            </option>
-          </select>
+          <app-searchable-select
+            inputId="bankAccountId"
+            formControlName="bankAccountId"
+            [options]="bankAccounts()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="currencyCode"
+            [searchKeys]="['accountNumber', 'bankName', 'accountKind']"
+            [hasError]="!!(receiptForm.get('bankAccountId')?.touched && receiptForm.get('bankAccountId')?.invalid)"
+            [placeholder]="'-- ' + ('banking.selectBankAccount' | translate) + ' --'"
+            searchPlaceholder="Search bank / cash account..."
+          ></app-searchable-select>
           <span *ngIf="receiptForm.get('bankAccountId')?.touched && receiptForm.get('bankAccountId')?.invalid" class="field-error">
             {{ 'banking.selectBankAccount' | translate }}
           </span>

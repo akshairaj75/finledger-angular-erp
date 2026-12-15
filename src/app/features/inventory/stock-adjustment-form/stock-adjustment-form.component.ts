@@ -13,6 +13,7 @@ import {
 } from '../../../core/models/inventory.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { AccountService } from '../../accounting/services/account.service';
 import { InventoryService } from '../services/inventory.service';
 
@@ -37,7 +38,7 @@ export interface JournalPreviewLine {
 @Component({
   selector: 'app-stock-adjustment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './stock-adjustment-form.component.html',
   styleUrls: ['./stock-adjustment-form.component.css']
 })

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { BankAccount } from '../../../core/models/bank-account.model';
 import {
   Attachment,
@@ -26,7 +27,7 @@ export type ExpenseTab = 'all' | 'mine' | 'approvals' | 'reimburse';
 @Component({
   selector: 'app-expense-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe, SearchableSelectComponent],
   templateUrl: './expense-list.component.html',
   styleUrls: ['./expense-list.component.css']
 })

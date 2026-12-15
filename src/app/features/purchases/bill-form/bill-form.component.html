@@ -19,17 +19,19 @@
         <!-- Vendor Picker -->
         <div class="form-group col-md-6">
           <label for="vendorId" class="required">{{ 'purchases.vendor' | translate }}</label>
-          <select
-            id="vendorId"
+          <app-searchable-select
+            inputId="vendorId"
             formControlName="vendorId"
-            (change)="onVendorSelect($event)"
-            class="form-control"
-          >
-            <option [ngValue]="null">-- {{ 'purchases.selectVendor' | translate }} --</option>
-            <option *ngFor="let v of vendors()" [value]="v.id">
-              {{ v.code }} - {{ v.name }}
-            </option>
-          </select>
+            [options]="vendors()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['trn', 'email', 'phone']"
+            [hasError]="!!(billForm.get('vendorId')?.touched && billForm.get('vendorId')?.invalid)"
+            [placeholder]="'-- ' + ('purchases.selectVendor' | translate) + ' --'"
+            searchPlaceholder="Search by name, code, or TRN..."
+            (selectionChange)="onVendorPicked($event)"
+          ></app-searchable-select>
           <span *ngIf="billForm.get('vendorId')?.touched && billForm.get('vendorId')?.invalid" class="field-error">
             {{ 'purchases.selectVendor' | translate }}
           </span>
@@ -131,12 +133,17 @@
         <!-- Destination Warehouse -->
         <div class="form-group col-md-3">
           <label for="warehouseId">{{ 'inventory.destinationWarehouse' | translate }}</label>
-          <select id="warehouseId" formControlName="warehouseId" class="form-control">
-            <option [ngValue]="null">{{ 'inventory.defaultWarehouse' | translate }}</option>
-            <option *ngFor="let wh of warehouses()" [ngValue]="wh.id">
-              {{ wh.code }} - {{ wh.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            inputId="warehouseId"
+            formControlName="warehouseId"
+            [options]="warehouses()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [nullOptionLabel]="'inventory.defaultWarehouse' | translate"
+            [placeholder]="'inventory.defaultWarehouse' | translate"
+            searchPlaceholder="Search warehouse..."
+          ></app-searchable-select>
         </div>
       </div>
     </div>
@@ -169,16 +176,19 @@
             <tr *ngFor="let line of linesArray.controls; let i = index" [formGroupName]="i">
               <td class="text-muted">{{ i + 1 }}</td>
               <td>
-                <select
-                  formControlName="itemId"
-                  (change)="onItemSelect(i, $event)"
-                  class="form-control mb-1 text-sm"
-                >
-                  <option [ngValue]="null">-- {{ 'inventory.selectCatalogItem' | translate }} --</option>
-                  <option *ngFor="let it of catalogItems()" [ngValue]="it.id">
-                    {{ it.sku }} - {{ it.name }}
-                  </option>
-                </select>
+                <div class="mb-1">
+                  <app-searchable-select
+                    formControlName="itemId"
+                    [options]="catalogItems()"
+                    valueKey="id"
+                    labelKey="name"
+                    subLabelKey="sku"
+                    size="sm"
+                    [placeholder]="'-- ' + ('inventory.selectCatalogItem' | translate) + ' --'"
+                    searchPlaceholder="Search by SKU or name..."
+                    (selectionChange)="onItemPicked(i, $event)"
+                  ></app-searchable-select>
+                </div>
                 <input
                   type="text"
                   formControlName="description"
@@ -187,12 +197,19 @@
                 />
               </td>
               <td>
-                <select formControlName="accountId" class="form-control form-control-sm">
-                  <option [ngValue]="null">-- {{ 'purchases.selectExpenseAccount' | translate }} --</option>
-                  <option *ngFor="let acc of accounts()" [value]="acc.id">
-                    {{ acc.code }} - {{ acc.name }}
-                  </option>
-                </select>
+                <app-searchable-select
+                  formControlName="accountId"
+                  [options]="accounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  size="sm"
+                  [clearable]="false"
+                  [hasError]="!!(line.get('accountId')?.touched && line.get('accountId')?.invalid)"
+                  [placeholder]="'-- ' + ('purchases.selectExpenseAccount' | translate) + ' --'"
+                  searchPlaceholder="Search by code or name..."
+                ></app-searchable-select>
               </td>
               <td>
                 <input

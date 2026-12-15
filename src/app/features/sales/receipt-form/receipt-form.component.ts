@@ -7,6 +7,7 @@ import { Customer } from '../../../core/models/customer.model';
 import { OpenInvoice } from '../../../core/models/invoice.model';
 import { PaymentMethod, ReceiptAllocationRequest, ReceiptRequest } from '../../../core/models/receipt.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { BankAccountService } from '../services/bank-account.service';
 import { CustomerService } from '../services/customer.service';
@@ -19,7 +20,7 @@ interface EditableOpenInvoice extends OpenInvoice {
 @Component({
   selector: 'app-receipt-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './receipt-form.component.html',
   styleUrls: ['./receipt-form.component.css']
 })
@@ -96,10 +97,7 @@ export class ReceiptFormComponent implements OnInit {
     });
   }
 
-  onCustomerChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const custId = Number(target.value);
-    const customer = this.customers().find(c => c.id === custId) || null;
+  onCustomerPicked(customer: Customer | null): void {
     this.selectedCustomer.set(customer);
     this.openInvoices.set([]);
 
@@ -107,6 +105,13 @@ export class ReceiptFormComponent implements OnInit {
       this.receiptForm.patchValue({ currencyCode: customer.currencyCode || 'AED' });
       this.loadOpenInvoices(customer.id);
     }
+  }
+
+  onCustomerChange(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const custId = Number(target.value);
+    const customer = this.customers().find(c => c.id === custId) || null;
+    this.onCustomerPicked(customer);
   }
 
   private loadOpenInvoices(customerId: number): void {

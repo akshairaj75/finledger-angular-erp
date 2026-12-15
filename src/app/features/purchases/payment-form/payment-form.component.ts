@@ -8,6 +8,7 @@ import { PaymentAllocationRequest, PaymentRequest } from '../../../core/models/p
 import { PaymentMethod } from '../../../core/models/receipt.model';
 import { Vendor } from '../../../core/models/vendor.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { BankAccountService } from '../../sales/services/bank-account.service';
 import { PaymentService } from '../services/payment.service';
@@ -20,7 +21,7 @@ interface EditableOpenBill extends OpenBill {
 @Component({
   selector: 'app-payment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './payment-form.component.html',
   styleUrls: ['./payment-form.component.css']
 })
@@ -97,10 +98,7 @@ export class PaymentFormComponent implements OnInit {
     });
   }
 
-  onVendorChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const vendorId = Number(target.value);
-    const vendor = this.vendors().find(v => v.id === vendorId) || null;
+  onVendorPicked(vendor: Vendor | null): void {
     this.selectedVendor.set(vendor);
     this.openBills.set([]);
 
@@ -108,6 +106,13 @@ export class PaymentFormComponent implements OnInit {
       this.paymentForm.patchValue({ currencyCode: vendor.currencyCode || 'AED' });
       this.loadOpenBills(vendor.id);
     }
+  }
+
+  onVendorChange(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const vendorId = Number(target.value);
+    const vendor = this.vendors().find(v => v.id === vendorId) || null;
+    this.onVendorPicked(vendor);
   }
 
   private loadOpenBills(vendorId: number): void {

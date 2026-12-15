@@ -7,6 +7,7 @@ import { Customer, CustomerQuery, CustomerRequest } from '../../../core/models/c
 import { OpenInvoice } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import {
   ParsedApiError,
@@ -19,7 +20,7 @@ import { CustomerService } from '../services/customer.service';
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './customer-list.component.html',
   styleUrls: ['./customer-list.component.css']
 })

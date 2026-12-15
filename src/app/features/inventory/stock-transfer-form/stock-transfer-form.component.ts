@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import {
   Item,
   StockBalance,
@@ -30,7 +31,7 @@ export interface TransferLineSummary {
 @Component({
   selector: 'app-stock-transfer-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './stock-transfer-form.component.html',
   styleUrls: ['./stock-transfer-form.component.css']
 })

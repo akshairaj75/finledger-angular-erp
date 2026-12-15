@@ -1,4 +1,8 @@
 /* Global Styles for FinLedger ERP */
+.cdk-overlay-container {
+  z-index: 2000;
+}
+
 :root {
   --primary: #2563eb;
   --primary-hover: #1d4ed8;

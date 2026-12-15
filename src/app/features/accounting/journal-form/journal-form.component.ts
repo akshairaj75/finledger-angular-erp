@@ -8,6 +8,7 @@ import { CostCenter } from '../../../core/models/cost-center.model';
 import { CreateJournalEntryRequest, JournalLineRequest, JournalSourceType } from '../../../core/models/journal.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
 import { AccountService } from '../services/account.service';
 import { CostCenterService } from '../services/cost-center.service';
@@ -17,7 +18,7 @@ import { balancedLinesValidator } from '../validators/balanced-lines.validator';
 @Component({
   selector: 'app-journal-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './journal-form.component.html',
   styleUrls: ['./journal-form.component.css']
 })

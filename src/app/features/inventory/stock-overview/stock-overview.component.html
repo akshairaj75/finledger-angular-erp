@@ -74,18 +74,31 @@
 
       <!-- Warehouse Filter -->
       <div class="filter-select-wrap">
-        <select class="form-control" [ngModel]="selectedWarehouseId()" (ngModelChange)="selectedWarehouseId.set($event); onFilterChange()">
-          <option [ngValue]="null">{{ 'reports.allWarehouses' | translate }}</option>
-          <option *ngFor="let wh of warehouses()" [ngValue]="wh.id">{{ wh.code }} - {{ wh.name }}</option>
-        </select>
+        <app-searchable-select
+          [ngModel]="selectedWarehouseId()"
+          (ngModelChange)="selectedWarehouseId.set($event); onFilterChange()"
+          [options]="warehouses()"
+          valueKey="id"
+          labelKey="name"
+          subLabelKey="code"
+          [placeholder]="'reports.allWarehouses' | translate"
+          [nullOptionLabel]="'reports.allWarehouses' | translate"
+          searchPlaceholder="Search warehouse..."
+        />
       </div>
 
       <!-- Category Filter -->
       <div class="filter-select-wrap">
-        <select class="form-control" [ngModel]="selectedCategoryId()" (ngModelChange)="selectedCategoryId.set($event); onFilterChange()">
-          <option [ngValue]="null">{{ 'inventory.allCategories' | translate }}</option>
-          <option *ngFor="let cat of categories()" [ngValue]="cat.id">{{ cat.name }}</option>
-        </select>
+        <app-searchable-select
+          [ngModel]="selectedCategoryId()"
+          (ngModelChange)="selectedCategoryId.set($event); onFilterChange()"
+          [options]="categories()"
+          valueKey="id"
+          labelKey="name"
+          [placeholder]="'inventory.allCategories' | translate"
+          [nullOptionLabel]="'inventory.allCategories' | translate"
+          searchPlaceholder="Search category..."
+        />
       </div>
 
       <!-- Status Pills -->

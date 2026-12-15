@@ -105,22 +105,30 @@
       <div class="form-grid">
         <div class="form-group">
           <label class="form-label required">{{ 'sales.customer' | translate }}</label>
-          <select formControlName="customerId" class="form-control">
-            <option [ngValue]="null">-- {{ 'sales.selectCustomer' | translate }} --</option>
-            <option *ngFor="let c of customers()" [ngValue]="c.id">
-              {{ c.name }} ({{ c.code }})
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="customerId"
+            [options]="customers()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['trn', 'email', 'phone']"
+            [placeholder]="'sales.selectCustomer' | translate"
+            searchPlaceholder="Search customer..."
+          />
         </div>
 
         <div class="form-group">
           <label class="form-label">{{ 'crm.linkedOpportunity' | translate }}</label>
-          <select formControlName="opportunityId" class="form-control">
-            <option [ngValue]="null">-- No Opportunity Linked --</option>
-            <option *ngFor="let opp of opportunities()" [ngValue]="opp.id">
-              {{ opp.opportunityNo }} - {{ opp.title }}
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="opportunityId"
+            [options]="opportunities()"
+            valueKey="id"
+            labelKey="title"
+            subLabelKey="opportunityNo"
+            placeholder="No Opportunity Linked"
+            nullOptionLabel="-- No Opportunity Linked --"
+            searchPlaceholder="Search opportunity..."
+          />
         </div>
 
         <div class="form-group">
@@ -171,16 +179,18 @@
             >
               <td class="text-muted">{{ i + 1 }}</td>
               <td>
-                <select
+                <app-searchable-select
                   formControlName="itemId"
-                  (change)="onItemSelect(i, line.get('itemId')?.value)"
-                  class="form-control form-control-sm"
-                >
-                  <option [ngValue]="null">Custom / Non-Inventory</option>
-                  <option *ngFor="let it of items()" [ngValue]="it.id">
-                    {{ it.sku }} - {{ it.name }}
-                  </option>
-                </select>
+                  [options]="items()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="sku"
+                  placeholder="Custom / Non-Inventory"
+                  nullOptionLabel="Custom / Non-Inventory"
+                  searchPlaceholder="Search SKU or item..."
+                  size="sm"
+                  (selectionChange)="onItemSelect(i, $event?.id ?? null)"
+                />
               </td>
               <td>
                 <input

@@ -97,31 +97,34 @@
             <!-- When EMPLOYEE: Select Employee -->
             <div class="form-group" *ngIf="expenseForm.get('paidBy')?.value === 'EMPLOYEE'">
               <label class="form-label">{{ 'expenses.employeeClaimant' | translate }} <span class="required">*</span></label>
-              <select
+              <app-searchable-select
                 formControlName="employeeUserId"
-                class="form-control"
-                [class.is-invalid]="expenseForm.get('employeeUserId')?.invalid && expenseForm.get('employeeUserId')?.touched"
-              >
-                <option [ngValue]="null" disabled>{{ 'expenses.selectEmployee' | translate }}</option>
-                <option *ngFor="let emp of employees()" [ngValue]="emp.id">
-                  {{ emp.fullName }} ({{ emp.email }})
-                </option>
-              </select>
+                [options]="employees()"
+                valueKey="id"
+                labelKey="fullName"
+                subLabelKey="email"
+                [placeholder]="'expenses.selectEmployee' | translate"
+                searchPlaceholder="Search employee..."
+                [clearable]="false"
+                [hasError]="!!(expenseForm.get('employeeUserId')?.invalid && expenseForm.get('employeeUserId')?.touched)"
+              />
             </div>
 
             <!-- When COMPANY: Select Bank / Cash / Card Account -->
             <div class="form-group" *ngIf="expenseForm.get('paidBy')?.value === 'COMPANY'">
               <label class="form-label">{{ 'expenses.paidFromAccount' | translate }} <span class="required">*</span></label>
-              <select
+              <app-searchable-select
                 formControlName="bankAccountId"
-                class="form-control"
-                [class.is-invalid]="expenseForm.get('bankAccountId')?.invalid && expenseForm.get('bankAccountId')?.touched"
-              >
-                <option [ngValue]="null" disabled>{{ 'expenses.selectAccount' | translate }}</option>
-                <option *ngFor="let b of bankAccounts()" [ngValue]="b.id">
-                  {{ b.name }} ({{ b.currencyCode }}) [{{ b.accountKind }}]
-                </option>
-              </select>
+                [options]="bankAccounts()"
+                valueKey="id"
+                labelKey="name"
+                subLabelKey="currencyCode"
+                [searchKeys]="['accountKind', 'accountNumber', 'bankName']"
+                [placeholder]="'expenses.selectAccount' | translate"
+                searchPlaceholder="Search account..."
+                [clearable]="false"
+                [hasError]="!!(expenseForm.get('bankAccountId')?.invalid && expenseForm.get('bankAccountId')?.touched)"
+              />
             </div>
 
             <!-- Payee / Vendor Free text (optional) -->
@@ -187,17 +190,18 @@
                 >
                   <!-- Category -->
                   <td>
-                    <select
+                    <app-searchable-select
                       formControlName="categoryId"
-                      class="form-control form-control-sm"
-                      [class.is-invalid]="line.get('categoryId')?.invalid && (line.get('categoryId')?.touched || line.get('categoryId')?.dirty)"
-                      (change)="onCategoryChange(i)"
-                    >
-                      <option [ngValue]="null" disabled>{{ 'expenses.category' | translate }}</option>
-                      <option *ngFor="let cat of categories()" [ngValue]="cat.id">
-                        {{ cat.name }} (Max: {{ cat.limitPerClaim ? (currencyCode() + ' ' + (cat.limitPerClaim | number:'1.2-2')) : ('expenses.noLimit' | translate) }})
-                      </option>
-                    </select>
+                      [options]="categories()"
+                      valueKey="id"
+                      labelKey="name"
+                      [placeholder]="'expenses.category' | translate"
+                      searchPlaceholder="Search category..."
+                      size="sm"
+                      [clearable]="false"
+                      [hasError]="!!(line.get('categoryId')?.invalid && (line.get('categoryId')?.touched || line.get('categoryId')?.dirty))"
+                      (selectionChange)="onCategoryChange(i)"
+                    />
                   </td>
 
                   <!-- Description -->
@@ -217,27 +221,35 @@
 
                   <!-- Cost Center -->
                   <td>
-                    <select formControlName="costCenterId" class="form-control form-control-sm">
-                      <option [ngValue]="null">{{ 'reports.none' | translate }}</option>
-                      <option *ngFor="let cc of costCenters()" [ngValue]="cc.id">
-                        {{ cc.name }}
-                      </option>
-                    </select>
+                    <app-searchable-select
+                      formControlName="costCenterId"
+                      [options]="costCenters()"
+                      valueKey="id"
+                      labelKey="name"
+                      subLabelKey="code"
+                      [placeholder]="'reports.none' | translate"
+                      [nullOptionLabel]="'reports.none' | translate"
+                      searchPlaceholder="Search cost center..."
+                      size="sm"
+                    />
                   </td>
 
                   <!-- Billable Customer -->
                   <td>
                     <div class="customer-picker">
-                      <select
+                      <app-searchable-select
                         formControlName="customerId"
-                        class="form-control form-control-sm"
-                        (change)="onCustomerChange(i)"
-                      >
-                        <option [ngValue]="null">{{ 'expenses.nonBillable' | translate }}</option>
-                        <option *ngFor="let c of customers()" [ngValue]="c.id">
-                          {{ c.name }}
-                        </option>
-                      </select>
+                        [options]="customers()"
+                        valueKey="id"
+                        labelKey="name"
+                        subLabelKey="code"
+                        [searchKeys]="['trn', 'email', 'phone']"
+                        [placeholder]="'expenses.nonBillable' | translate"
+                        [nullOptionLabel]="'expenses.nonBillable' | translate"
+                        searchPlaceholder="Search customer..."
+                        size="sm"
+                        (selectionChange)="onCustomerChange(i)"
+                      />
                       <label class="billable-checkbox" *ngIf="line.get('customerId')?.value">
                         <input type="checkbox" formControlName="isBillable" /> {{ 'expenses.billable' | translate }}
                       </label>

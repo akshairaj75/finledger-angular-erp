@@ -50,10 +50,15 @@
 
         <div class="form-group">
           <label>{{ 'common.category' | translate }}</label>
-          <select formControlName="categoryId">
-            <option [ngValue]="null">-- {{ 'inventory.selectCategory' | translate }} --</option>
-            <option *ngFor="let c of categories()" [ngValue]="c.id">{{ c.name }}</option>
-          </select>
+          <app-searchable-select
+            formControlName="categoryId"
+            [options]="categories()"
+            valueKey="id"
+            labelKey="name"
+            [placeholder]="'inventory.selectCategory' | translate"
+            [nullOptionLabel]="'inventory.selectCategory' | translate"
+            searchPlaceholder="Search category..."
+          />
         </div>
       </div>
 
@@ -145,32 +150,47 @@
       <div class="form-grid-3 mt-3">
         <div class="form-group">
           <label>Inventory Asset Account</label>
-          <select formControlName="inventoryAccountId">
-            <option [ngValue]="null">Default (1300 Inventory)</option>
-            <option *ngFor="let a of inventoryAccounts()" [ngValue]="a.id">
-              {{ a.code }} - {{ a.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="inventoryAccountId"
+            [options]="inventoryAccounts()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['accountType']"
+            placeholder="Default (1300 Inventory)"
+            nullOptionLabel="Default (1300 Inventory)"
+            searchPlaceholder="Search code or account..."
+          />
         </div>
 
         <div class="form-group">
           <label>COGS Expense Account</label>
-          <select formControlName="cogsAccountId">
-            <option [ngValue]="null">Default (5000 Cost of Goods Sold)</option>
-            <option *ngFor="let a of cogsAccounts()" [ngValue]="a.id">
-              {{ a.code }} - {{ a.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="cogsAccountId"
+            [options]="cogsAccounts()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['accountType']"
+            placeholder="Default (5000 Cost of Goods Sold)"
+            nullOptionLabel="Default (5000 Cost of Goods Sold)"
+            searchPlaceholder="Search code or account..."
+          />
         </div>
 
         <div class="form-group">
           <label>Sales Revenue Account</label>
-          <select formControlName="incomeAccountId">
-            <option [ngValue]="null">Default (4000 Sales Revenue)</option>
-            <option *ngFor="let a of incomeAccounts()" [ngValue]="a.id">
-              {{ a.code }} - {{ a.name }}
-            </option>
-          </select>
+          <app-searchable-select
+            formControlName="incomeAccountId"
+            [options]="incomeAccounts()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="code"
+            [searchKeys]="['accountType']"
+            placeholder="Default (4000 Sales Revenue)"
+            nullOptionLabel="Default (4000 Sales Revenue)"
+            searchPlaceholder="Search code or account..."
+          />
         </div>
       </div>
     </div>

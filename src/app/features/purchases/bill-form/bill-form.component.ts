@@ -8,6 +8,7 @@ import { Item, Warehouse } from '../../../core/models/inventory.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { Vendor } from '../../../core/models/vendor.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
 import { AccountService } from '../../accounting/services/account.service';
@@ -20,7 +21,7 @@ import { VendorService } from '../services/vendor.service';
 @Component({
   selector: 'app-bill-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './bill-form.component.html',
   styleUrls: ['./bill-form.component.css']
 })
@@ -160,12 +161,8 @@ export class BillFormComponent implements OnInit {
     });
   }
 
-  onItemSelect(index: number, event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const itemId = Number(target.value);
-    const item = this.catalogItems().find(i => i.id === itemId);
+  onItemPicked(index: number, item: Item | null): void {
     const lineGroup = this.linesArray.at(index) as FormGroup;
-
     if (item) {
       lineGroup.patchValue({
         description: item.name,
@@ -173,9 +170,15 @@ export class BillFormComponent implements OnInit {
         taxRateId: item.taxRateId ?? lineGroup.get('taxRateId')?.value,
         accountId: item.inventoryAccountId ?? item.cogsAccountId ?? lineGroup.get('accountId')?.value
       });
-
       this.fetchItemStock(item.id);
     }
+  }
+
+  onItemSelect(index: number, event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const itemId = Number(target.value);
+    const item = this.catalogItems().find(i => i.id === itemId) || null;
+    this.onItemPicked(index, item);
   }
 
   private fetchItemStock(itemId: number): void {
@@ -239,10 +242,7 @@ export class BillFormComponent implements OnInit {
     }
   }
 
-  onVendorSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const vendorId = Number(target.value);
-    const vendor = this.vendors().find(v => v.id === vendorId) || null;
+  onVendorPicked(vendor: Vendor | null): void {
     this.selectedVendor.set(vendor);
 
     if (vendor) {
@@ -256,6 +256,13 @@ export class BillFormComponent implements OnInit {
         currencyCode: vendor.currencyCode || 'AED'
       });
     }
+  }
+
+  onVendorSelect(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const vendorId = Number(target.value);
+    const vendor = this.vendors().find(v => v.id === vendorId) || null;
+    this.onVendorPicked(vendor);
   }
 
   onBillDateOrTermsChange(): void {

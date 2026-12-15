@@ -20,12 +20,19 @@
     <div class="filter-grid">
       <div class="form-group flex-2">
         <label for="accountSelect">{{ 'accounting.selectAccount' | translate }} *</label>
-        <select id="accountSelect" [ngModel]="selectedAccountId()" (ngModelChange)="selectedAccountId.set($event); fetchReport()" class="form-control">
-          <option [ngValue]="null" disabled>{{ 'accounting.selectAccountPrompt' | translate }}</option>
-          <option *ngFor="let acc of accounts()" [ngValue]="acc.id">
-            {{ acc.code }} - {{ acc.name }} ({{ acc.accountType }}, {{ acc.normalBalance }})
-          </option>
-        </select>
+        <app-searchable-select
+          inputId="accountSelect"
+          [ngModel]="selectedAccountId()"
+          (ngModelChange)="selectedAccountId.set($event); fetchReport()"
+          [options]="accounts()"
+          valueKey="id"
+          labelKey="name"
+          subLabelKey="code"
+          [searchKeys]="['accountType', 'normalBalance']"
+          [clearable]="false"
+          [placeholder]="'accounting.selectAccountPrompt' | translate"
+          searchPlaceholder="Search by code or name..."
+        ></app-searchable-select>
       </div>
 
       <div class="form-group">

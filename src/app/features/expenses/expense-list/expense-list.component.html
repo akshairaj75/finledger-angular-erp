@@ -386,11 +386,18 @@
 
         <div class="form-group mb-3">
           <label class="form-label">Payment Bank / Cash Account <span class="required">*</span></label>
-          <select [ngModel]="selectedBankAccountId()" (ngModelChange)="selectedBankAccountId.set($event)" class="form-control">
-            <option *ngFor="let acc of bankAccounts()" [ngValue]="acc.id">
-              {{ acc.name }} ({{ acc.currencyCode }}) [{{ acc.accountKind }}]
-            </option>
-          </select>
+          <app-searchable-select
+            [ngModel]="selectedBankAccountId()"
+            (ngModelChange)="selectedBankAccountId.set($event)"
+            [options]="bankAccounts()"
+            valueKey="id"
+            labelKey="name"
+            subLabelKey="currencyCode"
+            [searchKeys]="['accountKind', 'accountNumber', 'bankName']"
+            placeholder="Select bank / cash account..."
+            searchPlaceholder="Search account..."
+            [clearable]="false"
+          />
         </div>
 
         <div class="form-group">

@@ -74,23 +74,36 @@
             <tr *ngFor="let line of lines.controls; let i = index" [formGroupName]="i">
               <td class="text-center font-mono">{{ i + 1 }}</td>
               <td>
-                <select formControlName="accountId" class="form-control">
-                  <option [ngValue]="null" disabled>-- {{ 'accounting.selectAccount' | translate }} --</option>
-                  <option *ngFor="let acc of accounts()" [value]="acc.id">
-                    {{ acc.code }} - {{ acc.name }} ({{ acc.accountType }})
-                  </option>
-                </select>
+                <app-searchable-select
+                  formControlName="accountId"
+                  [options]="accounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  size="sm"
+                  [clearable]="false"
+                  [hasError]="!!(line.get('accountId')?.touched && line.get('accountId')?.invalid)"
+                  [placeholder]="'-- ' + ('accounting.selectAccount' | translate) + ' --'"
+                  searchPlaceholder="Search by code or name..."
+                ></app-searchable-select>
                 <span *ngIf="line.get('accountId')?.touched && line.get('accountId')?.invalid" class="field-error">
                   {{ 'common.account' | translate }} {{ 'common.required' | translate }}
                 </span>
               </td>
               <td>
-                <select formControlName="costCenterId" class="form-control">
-                  <option [ngValue]="null">-- {{ 'common.all' | translate }} --</option>
-                  <option *ngFor="let cc of costCenters()" [value]="cc.id">
-                    {{ cc.code }} - {{ cc.name }}
-                  </option>
-                </select>
+                <app-searchable-select
+                  formControlName="costCenterId"
+                  [options]="costCenters()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  size="sm"
+                  [clearable]="true"
+                  [nullOptionLabel]="'-- ' + ('common.all' | translate) + ' --'"
+                  [placeholder]="'-- ' + ('common.all' | translate) + ' --'"
+                  searchPlaceholder="Search cost center..."
+                ></app-searchable-select>
               </td>
               <td>
                 <input

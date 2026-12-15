@@ -354,12 +354,18 @@
 
               <div class="form-group col-md-4">
                 <label for="arAccountId" class="required">AR GL Account</label>
-                <select id="arAccountId" formControlName="arAccountId" class="form-control">
-                  <option [ngValue]="null">-- Select AR Account --</option>
-                  <option *ngFor="let acc of accounts()" [ngValue]="acc.id">
-                    {{ acc.code }} - {{ acc.name }}
-                  </option>
-                </select>
+                <app-searchable-select
+                  inputId="arAccountId"
+                  formControlName="arAccountId"
+                  [options]="accounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  [hasError]="!!(!getServerError('arAccountId') && customerForm.get('arAccountId')?.touched && customerForm.get('arAccountId')?.invalid)"
+                  placeholder="-- Select AR Account --"
+                  searchPlaceholder="Search by code or name..."
+                ></app-searchable-select>
                 <span *ngIf="getServerError('arAccountId') as serverErr" class="field-error">
                   {{ serverErr }}
                 </span>

@@ -8,6 +8,7 @@ import { Item, Warehouse } from '../../../core/models/inventory.model';
 import { InvoiceDocType, InvoiceLineRequest, InvoiceRequest, ZatcaInvoiceType } from '../../../core/models/invoice.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
 import { AccountService } from '../../accounting/services/account.service';
@@ -20,7 +21,7 @@ import { InvoiceCalculationSummary, LineCalculationResult, LineTotalsCalculator 
 @Component({
   selector: 'app-invoice-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './invoice-form.component.html',
   styleUrls: ['./invoice-form.component.css']
 })
@@ -164,11 +165,8 @@ export class InvoiceFormComponent implements OnInit {
     });
   }
 
-  onItemSelect(index: number, _event?: Event): void {
+  onItemPicked(index: number, item: Item | null): void {
     const lineGroup = this.linesArray.at(index) as FormGroup;
-    const itemId = Number(lineGroup.get('itemId')?.value);
-    const item = this.catalogItems().find(i => i.id === itemId);
-
     if (item) {
       lineGroup.patchValue({
         description: item.name,
@@ -176,9 +174,15 @@ export class InvoiceFormComponent implements OnInit {
         taxRateId: item.taxRateId ?? lineGroup.get('taxRateId')?.value,
         accountId: item.incomeAccountId ?? lineGroup.get('accountId')?.value
       });
-
       this.fetchItemStock(item.id);
     }
+  }
+
+  onItemSelect(index: number, _event?: Event): void {
+    const lineGroup = this.linesArray.at(index) as FormGroup;
+    const itemId = Number(lineGroup.get('itemId')?.value);
+    const item = this.catalogItems().find(i => i.id === itemId) || null;
+    this.onItemPicked(index, item);
   }
 
   private fetchItemStock(itemId: number): void {
@@ -261,10 +265,7 @@ export class InvoiceFormComponent implements OnInit {
     }
   }
 
-  onCustomerSelect(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    const custId = Number(target.value);
-    const customer = this.customers().find(c => c.id === custId) || null;
+  onCustomerPicked(customer: Customer | null): void {
     this.selectedCustomer.set(customer);
 
     if (customer) {
@@ -283,6 +284,13 @@ export class InvoiceFormComponent implements OnInit {
     } else {
       this.billableExpenses.set([]);
     }
+  }
+
+  onCustomerSelect(event: Event): void {
+    const target = event.target as HTMLSelectElement;
+    const custId = Number(target.value);
+    const customer = this.customers().find(c => c.id === custId) || null;
+    this.onCustomerPicked(customer);
   }
 
   loadBillableExpenses(customerId: number): void {

@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { BankingService } from '../services/banking.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { BankAccount } from '../../../core/models/bank-account.model';
@@ -15,7 +16,7 @@ import {
 @Component({
   selector: 'app-reconciliation',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, SearchableSelectComponent],
   template: `
     <div class="reconciliation-page">
       <!-- Page Header -->
@@ -50,12 +51,18 @@ import {
         <div class="setup-grid">
           <div class="form-group">
             <label>Bank Account</label>
-            <select [ngModel]="selectedAccountId()" (ngModelChange)="selectedAccountId.set($event); onAccountChange()" class="form-control">
-              <option [ngValue]="null" disabled>Select Bank Account...</option>
-              <option *ngFor="let acc of bankAccounts()" [ngValue]="acc.id">
-                {{ acc.name }} ({{ acc.currencyCode }})
-              </option>
-            </select>
+            <app-searchable-select
+              [ngModel]="selectedAccountId()"
+              (ngModelChange)="selectedAccountId.set($event); onAccountChange()"
+              [options]="bankAccounts()"
+              valueKey="id"
+              labelKey="name"
+              subLabelKey="currencyCode"
+              [searchKeys]="['accountNumber', 'bankName', 'accountKind']"
+              placeholder="Select Bank Account..."
+              searchPlaceholder="Search bank account..."
+              [clearable]="false"
+            />
           </div>
 
           <div class="form-group">
@@ -314,11 +321,18 @@ import {
           <div class="modal-body">
             <div class="form-group">
               <label>Target Bank Account</label>
-              <select [ngModel]="uploadAccountId()" (ngModelChange)="uploadAccountId.set($event)" class="form-control">
-                <option *ngFor="let acc of bankAccounts()" [ngValue]="acc.id">
-                  {{ acc.name }} ({{ acc.currencyCode }})
-                </option>
-              </select>
+              <app-searchable-select
+                [ngModel]="uploadAccountId()"
+                (ngModelChange)="uploadAccountId.set($event)"
+                [options]="bankAccounts()"
+                valueKey="id"
+                labelKey="name"
+                subLabelKey="currencyCode"
+                [searchKeys]="['accountNumber', 'bankName', 'accountKind']"
+                placeholder="Select Bank Account..."
+                searchPlaceholder="Search bank account..."
+                [clearable]="false"
+              />
             </div>
             <div class="form-group">
               <label>Statement Cut-Off Date (optional)</label>

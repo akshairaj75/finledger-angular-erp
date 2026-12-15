@@ -1,0 +1,114 @@
+<div
+  class="ss-wrapper"
+  [class.ss-sm]="size === 'sm'"
+  [class.ss-disabled]="disabled"
+  [class.ss-error]="hasError"
+  [class.ss-open]="isOpen()"
+  cdkOverlayOrigin
+  #triggerOrigin="cdkOverlayOrigin"
+>
+  <button
+    #triggerBtn
+    type="button"
+    class="ss-trigger"
+    [attr.id]="inputId || null"
+    [disabled]="disabled"
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="listbox"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <span class="ss-value-area">
+      <ng-container *ngIf="selectedOption() as sel; else placeholderTpl">
+        <span *ngIf="getSubLabel(sel) as sub" class="ss-sub-pill">{{ sub }}</span>
+        <span class="ss-label">{{ getLabel(sel) }}</span>
+      </ng-container>
+      <ng-template #placeholderTpl>
+        <span class="ss-placeholder">{{ placeholder }}</span>
+      </ng-template>
+    </span>
+
+    <span class="ss-actions">
+      <span
+        *ngIf="clearable && hasValue() && !disabled"
+        class="ss-clear"
+        role="button"
+        title="Clear"
+        (click)="clearSelection($event)"
+      >
+        &times;
+      </span>
+      <span class="ss-chevron" [class.ss-chevron-open]="isOpen()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </span>
+    </span>
+  </button>
+</div>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="triggerOrigin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="overlayPositions"
+  [cdkConnectedOverlayScrollStrategy]="scrollStrategy"
+  [cdkConnectedOverlayHasBackdrop]="true"
+  cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
+  (backdropClick)="close()"
+  (detach)="close()"
+>
+  <div
+    class="ss-panel"
+    [style.width.px]="panelWidth()"
+    role="listbox"
+  >
+    <div class="ss-search-box">
+      <svg class="ss-search-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        #searchInput
+        type="text"
+        class="ss-search-input"
+        [placeholder]="searchPlaceholder"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchInput($event)"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </div>
+
+    <div #optionsList class="ss-options">
+      <button
+        *ngIf="nullOptionLabel && !searchQuery().trim()"
+        type="button"
+        class="ss-option ss-option-null"
+        [class.ss-selected]="!hasValue()"
+        (click)="selectNull()"
+      >
+        <span class="ss-opt-label">{{ nullOptionLabel }}</span>
+      </button>
+
+      <button
+        *ngFor="let opt of filteredOptions(); let i = index; trackBy: trackByOption"
+        type="button"
+        class="ss-option"
+        role="option"
+        [attr.data-option-index]="i"
+        [attr.aria-selected]="isSelected(opt)"
+        [class.ss-highlighted]="highlightedIndex() === i"
+        [class.ss-selected]="isSelected(opt)"
+        (mouseenter)="highlightedIndex.set(i)"
+        (click)="selectOption(opt)"
+      >
+        <span *ngIf="getSubLabel(opt) as sub" class="ss-opt-sub">{{ sub }}</span>
+        <span class="ss-opt-label">{{ getLabel(opt) }}</span>
+      </button>
+
+      <div *ngIf="filteredOptions().length === 0" class="ss-empty">
+        {{ emptyText }}
+      </div>
+    </div>
+  </div>
+</ng-template>

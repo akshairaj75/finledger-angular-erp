@@ -7,6 +7,7 @@ import { ExpenseCategory } from '../../../core/models/expense.model';
 import { Warehouse } from '../../../core/models/inventory.model';
 import { TaxRate, TaxType } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import {
   AuditLogItem,
@@ -22,7 +23,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
 @Component({
   selector: 'app-master-setup',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslatePipe, SearchableSelectComponent],
   template: `
     <div class="setup-page">
       <div class="page-header">
@@ -76,9 +77,17 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
                 </select>
               </label>
               <label>{{ 'settings.linkedGlAccount' | translate }} *
-                <select formControlName="glAccountId">
-                  <option *ngFor="let a of assetAccounts()" [ngValue]="a.id">{{ a.code }} - {{ a.name }}</option>
-                </select>
+                <app-searchable-select
+                  formControlName="glAccountId"
+                  [options]="assetAccounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  placeholder="Select GL account..."
+                  searchPlaceholder="Search code or account..."
+                  [clearable]="false"
+                />
               </label>
               <button type="submit" class="btn-primary" [disabled]="bankForm.invalid">{{ 'settings.addBankAccount' | translate }}</button>
             </form>
@@ -144,14 +153,28 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
             <h3>{{ 'settings.recordExchangeRate' | translate }}</h3>
             <form [formGroup]="fxForm" (ngSubmit)="saveFx()" class="stack-form">
               <label>{{ 'settings.fromCurrency' | translate }} *
-                <select formControlName="fromCurrency">
-                  <option *ngFor="let c of currencies()" [value]="c.code">{{ c.code }} - {{ c.name }}</option>
-                </select>
+                <app-searchable-select
+                  formControlName="fromCurrency"
+                  [options]="currencies()"
+                  valueKey="code"
+                  labelKey="name"
+                  subLabelKey="code"
+                  placeholder="Select currency..."
+                  searchPlaceholder="Search currency..."
+                  [clearable]="false"
+                />
               </label>
               <label>{{ 'settings.toCurrency' | translate }} *
-                <select formControlName="toCurrency">
-                  <option *ngFor="let c of currencies()" [value]="c.code">{{ c.code }} - {{ c.name }}</option>
-                </select>
+                <app-searchable-select
+                  formControlName="toCurrency"
+                  [options]="currencies()"
+                  valueKey="code"
+                  labelKey="name"
+                  subLabelKey="code"
+                  placeholder="Select currency..."
+                  searchPlaceholder="Search currency..."
+                  [clearable]="false"
+                />
               </label>
               <label>{{ 'settings.effectiveDate' | translate }} * <input type="date" formControlName="rateDate" /></label>
               <label>{{ 'settings.rate' | translate }} * <input type="number" step="0.0001" formControlName="rate" /></label>
@@ -183,9 +206,17 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
             <form [formGroup]="catForm" (ngSubmit)="saveCategory()" class="stack-form">
               <label>{{ 'settings.categoryName' | translate }} * <input type="text" formControlName="name" [placeholder]="'settings.categoryNamePlaceholder' | translate" /></label>
               <label>{{ 'settings.expenseGlAccount' | translate }} *
-                <select formControlName="accountId">
-                  <option *ngFor="let a of expenseAccounts()" [ngValue]="a.id">{{ a.code }} - {{ a.name }}</option>
-                </select>
+                <app-searchable-select
+                  formControlName="accountId"
+                  [options]="expenseAccounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  placeholder="Select expense GL account..."
+                  searchPlaceholder="Search code or account..."
+                  [clearable]="false"
+                />
               </label>
               <label>{{ 'settings.perClaimLimit' | translate }} ({{ 'common.optional' | translate }}) <input type="number" formControlName="limitPerClaim" /></label>
               <label class="inline-check"><input type="checkbox" formControlName="receiptRequired" /> {{ 'settings.requireReceiptUpload' | translate }}</label>
