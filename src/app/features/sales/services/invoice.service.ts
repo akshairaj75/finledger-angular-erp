@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Invoice, InvoiceQuery, InvoiceRequest, ReturnableInvoiceLine } from '../../../core/models/invoice.model';
+import { CreditNoteRefund, Invoice, InvoiceQuery, InvoiceRequest, RefundCreditNoteRequest, ReturnableInvoiceLine } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 
 @Injectable({
@@ -33,6 +33,14 @@ export class InvoiceService {
 
   getReturnableLines(id: number): Observable<ReturnableInvoiceLine[]> {
     return this.http.get<ReturnableInvoiceLine[]>(`${this.base}/${id}/returnable-lines`);
+  }
+
+  refundCreditNote(id: number, request: RefundCreditNoteRequest): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.base}/${id}/refund`, request);
+  }
+
+  getCreditNoteRefunds(id: number): Observable<CreditNoteRefund[]> {
+    return this.http.get<CreditNoteRefund[]>(`${this.base}/${id}/refunds`);
   }
 
   createInvoice(request: InvoiceRequest): Observable<Invoice> {

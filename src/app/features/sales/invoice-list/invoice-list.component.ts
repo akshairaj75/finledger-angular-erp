@@ -4,9 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { Invoice, InvoiceQuery, InvoiceStatus, ZatcaStatus } from '../../../core/models/invoice.model';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { BankAccount } from '../../../core/models/bank-account.model';
+import { CreditNoteRefund, Invoice, InvoiceQuery, InvoiceStatus, RefundPaymentMethod, ZatcaStatus } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { BankAccountService } from '../services/bank-account.service';
 import { InvoiceService } from '../services/invoice.service';
 
 interface SummaryCards {
@@ -19,12 +22,13 @@ interface SummaryCards {
 @Component({
   selector: 'app-invoice-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe, SearchableSelectComponent],
   templateUrl: './invoice-list.component.html',
   styleUrls: ['./invoice-list.component.css']
 })
 export class InvoiceListComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
+  private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -72,6 +76,20 @@ export class InvoiceListComponent implements OnInit {
   zatcaSubmittingId = signal<number | null>(null);
   zatcaXmlLoadingId = signal<number | null>(null);
   zatcaErrorInvoice = signal<Invoice | null>(null);
+
+  // Refund Credit Note Modal
+  bankAccounts = signal<BankAccount[]>([]);
+  showRefundModal = signal(false);
+  refundTarget = signal<Invoice | null>(null);
+  refundBankAccountId = signal<number | null>(null);
+  refundDate = signal(new Date().toISOString().substring(0, 10));
+  refundAmount = signal<number>(0);
+  refundPaymentMethod = signal<RefundPaymentMethod>('BANK_TRANSFER');
+  refundReference = signal('');
+  refundNotes = signal('');
+  refunding = signal(false);
+  creditNoteRefunds = signal<CreditNoteRefund[]>([]);
+  readonly refundPaymentMethods: RefundPaymentMethod[] = ['BANK_TRANSFER', 'CASH', 'CARD', 'CHEQUE'];
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
@@ -255,12 +273,85 @@ export class InvoiceListComponent implements OnInit {
 
   viewDetails(invoice: Invoice): void {
     this.selectedInvoice.set(invoice);
+    this.creditNoteRefunds.set([]);
     this.showDetailModal.set(true);
+    if (invoice.docType === 'CREDIT_NOTE' && invoice.status !== 'DRAFT') {
+      this.invoiceService.getCreditNoteRefunds(invoice.id).subscribe({
+        next: list => this.creditNoteRefunds.set(list),
+        error: () => this.creditNoteRefunds.set([])
+      });
+    }
   }
 
   closeDetailModal(): void {
     this.showDetailModal.set(false);
     this.selectedInvoice.set(null);
+    this.creditNoteRefunds.set([]);
+  }
+
+  openRefundModal(cn: Invoice, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.refundTarget.set(cn);
+    this.refundDate.set(new Date().toISOString().substring(0, 10));
+    this.refundAmount.set(Number(cn.balanceDue || 0));
+    this.refundPaymentMethod.set('BANK_TRANSFER');
+    this.refundReference.set('');
+    this.refundNotes.set('');
+    this.refundBankAccountId.set(null);
+    this.showRefundModal.set(true);
+    if (this.bankAccounts().length === 0) {
+      this.bankAccountService.getBankAccounts().subscribe({
+        next: list => {
+          this.bankAccounts.set(list);
+          if (list.length > 0 && !this.refundBankAccountId()) {
+            this.refundBankAccountId.set(list[0].id);
+          }
+        }
+      });
+    } else if (!this.refundBankAccountId()) {
+      this.refundBankAccountId.set(this.bankAccounts()[0].id);
+    }
+  }
+
+  closeRefundModal(): void {
+    this.showRefundModal.set(false);
+    this.refundTarget.set(null);
+  }
+
+  confirmRefund(): void {
+    const target = this.refundTarget();
+    const bankAccountId = this.refundBankAccountId();
+    const amount = Number(this.refundAmount());
+    if (!target || !bankAccountId || amount <= 0) return;
+
+    this.refunding.set(true);
+    this.invoiceService.refundCreditNote(target.id, {
+      bankAccountId,
+      refundDate: this.refundDate(),
+      amount,
+      paymentMethod: this.refundPaymentMethod(),
+      reference: this.refundReference().trim() || undefined,
+      notes: this.refundNotes().trim() || undefined
+    }).subscribe({
+      next: updated => {
+        this.refunding.set(false);
+        this.notificationService.success(
+          `Refund of ${amount.toFixed(2)} ${updated.currencyCode} recorded for ${updated.invoiceNo}.`
+        );
+        this.closeRefundModal();
+        this.loadInvoices();
+        const sel = this.selectedInvoice();
+        if (sel && sel.id === updated.id) {
+          this.selectedInvoice.set(updated);
+          this.invoiceService.getCreditNoteRefunds(updated.id).subscribe({
+            next: list => this.creditNoteRefunds.set(list)
+          });
+        }
+      },
+      error: () => {
+        this.refunding.set(false);
+      }
+    });
   }
 
   getStatusClass(status: InvoiceStatus): string {

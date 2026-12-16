@@ -127,3 +127,27 @@ export interface OpenInvoice {
   amountPaid: number;
   balanceDue: number;
 }
+
+export type RefundPaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'CARD' | 'CHEQUE';
+
+export interface RefundCreditNoteRequest {
+  bankAccountId: number;
+  refundDate: string;
+  amount: number;
+  paymentMethod: RefundPaymentMethod;
+  reference?: string;
+  notes?: string;
+}
+
+export interface CreditNoteRefund {
+  id: number;
+  creditNoteId: number;
+  bankAccountId: number;
+  bankAccountName?: string;
+  journalEntryId: number;
+  refundDate: string;
+  amount: number;
+  paymentMethod: RefundPaymentMethod;
+  reference?: string;
+  notes?: string;
+}
