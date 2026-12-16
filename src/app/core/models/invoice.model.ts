@@ -139,6 +139,24 @@ export interface RefundCreditNoteRequest {
   notes?: string;
 }
 
+export interface ApplyCreditNoteRequest {
+  invoiceId: number;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
+}
+
+export interface CreditNoteApplication {
+  id: number;
+  creditNoteId: number;
+  creditNoteNo: string;
+  invoiceId: number;
+  invoiceNo: string;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
+}
+
 export interface CreditNoteRefund {
   id: number;
   creditNoteId: number;
@@ -149,5 +167,23 @@ export interface CreditNoteRefund {
   amount: number;
   paymentMethod: RefundPaymentMethod;
   reference?: string;
+  notes?: string;
+}
+
+export interface ApplyCreditNoteRequest {
+  invoiceId: number;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
+}
+
+export interface CreditNoteApplication {
+  id: number;
+  creditNoteId: number;
+  creditNoteNo: string;
+  invoiceId: number;
+  invoiceNo: string;
+  appliedDate: string;
+  amount: number;
   notes?: string;
 }

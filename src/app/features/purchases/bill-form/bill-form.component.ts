@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Account } from '../../../core/models/account.model';
-import { BillDocType, BillLineRequest, BillRequest } from '../../../core/models/bill.model';
+import { Bill, BillDocType, BillLineRequest, BillRequest, ReturnableBillLine } from '../../../core/models/bill.model';
 import { Item, Warehouse } from '../../../core/models/inventory.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { Vendor } from '../../../core/models/vendor.model';
@@ -28,6 +28,7 @@ import { VendorService } from '../services/vendor.service';
 export class BillFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private vendorService = inject(VendorService);
   private billService = inject(BillService);
   private taxRateService = inject(TaxRateService);
@@ -48,6 +49,10 @@ export class BillFormComponent implements OnInit {
   loadingData = signal(true);
   saving = signal(false);
 
+  // Purchase Return / Debit Note linkage
+  originalBill = signal<Bill | null>(null);
+  returnableLineMeta = signal<Map<number, ReturnableBillLine>>(new Map());
+
   totals = signal<InvoiceCalculationSummary>({
     subtotal: 0,
     discountTotal: 0,
@@ -58,6 +63,10 @@ export class BillFormComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.loadDependencies();
+    const debitNoteFor = this.route.snapshot.queryParamMap.get('debitNoteFor');
+    if (debitNoteFor && !Number.isNaN(Number(debitNoteFor))) {
+      this.loadOriginalBillForReturn(Number(debitNoteFor));
+    }
   }
 
   private initForm(): void {
@@ -75,6 +84,8 @@ export class BillFormComponent implements OnInit {
       currencyCode: ['AED', [Validators.required]],
       exchangeRate: [1.0, [Validators.required, Validators.min(0.000001)]],
       notes: ['Supplier bill received and verified for payment.'],
+      returnReason: [''],
+      returnInventory: [true],
       lines: this.fb.array([])
     });
 
@@ -326,9 +337,10 @@ export class BillFormComponent implements OnInit {
       return null;
     }
 
-    const formVal = this.billForm.value;
+    const formVal = this.billForm.getRawValue();
     const lines: BillLineRequest[] = formVal.lines.map((l: any, idx: number) => ({
       lineNo: idx + 1,
+      originalBillLineId: l.originalBillLineId ? Number(l.originalBillLineId) : undefined,
       itemId: l.itemId ? Number(l.itemId) : undefined,
       warehouseId: formVal.warehouseId ? Number(formVal.warehouseId) : undefined,
       description: l.description.trim(),
@@ -338,6 +350,7 @@ export class BillFormComponent implements OnInit {
       accountId: Number(l.accountId)
     }));
 
+    const orig = this.originalBill();
     return {
       docType: formVal.docType,
       vendorInvoiceNo: formVal.vendorInvoiceNo?.trim() || undefined,
@@ -347,8 +360,87 @@ export class BillFormComponent implements OnInit {
       currencyCode: formVal.currencyCode,
       exchangeRate: Number(formVal.exchangeRate) || 1.0,
       notes: formVal.notes?.trim() || undefined,
+      originalBillId: orig ? orig.id : undefined,
+      returnReason: formVal.docType === 'DEBIT_NOTE' ? (formVal.returnReason?.trim() || undefined) : undefined,
+      returnInventory: formVal.docType === 'DEBIT_NOTE' ? Boolean(formVal.returnInventory) : undefined,
       lines
     };
+  }
+
+  private loadOriginalBillForReturn(billId: number): void {
+    this.billService.getBillById(billId).subscribe({
+      next: orig => {
+        if (orig.docType !== 'BILL' || orig.status === 'DRAFT' || orig.status === 'VOID') {
+          this.notificationService.error('Debit notes can only be issued against an approved purchase bill.');
+          this.router.navigate(['/purchases/bills']);
+          return;
+        }
+        this.originalBill.set(orig);
+        this.billForm.patchValue({
+          docType: 'DEBIT_NOTE',
+          vendorId: orig.vendorId,
+          vendorInvoiceNo: '',
+          currencyCode: orig.currencyCode,
+          exchangeRate: orig.exchangeRate || 1.0,
+          notes: `Debit Note / Purchase Return for Bill #${orig.billNo}`,
+          returnReason: '',
+          returnInventory: true
+        });
+        this.billForm.get('vendorInvoiceNo')?.clearValidators();
+        this.billForm.get('vendorInvoiceNo')?.updateValueAndValidity();
+        this.billForm.get('returnReason')?.setValidators([Validators.required, Validators.minLength(3)]);
+        this.billForm.get('returnReason')?.updateValueAndValidity();
+        this.billForm.get('docType')?.disable();
+        this.billForm.get('vendorId')?.disable();
+        this.billForm.get('currencyCode')?.disable();
+
+        const v = this.vendors().find(item => item.id === orig.vendorId);
+        if (v) this.selectedVendor.set(v);
+
+        this.billService.getReturnableLines(billId).subscribe({
+          next: rLines => {
+            const metaMap = new Map<number, ReturnableBillLine>();
+            const available = rLines.filter(rl => Number(rl.remainingQty) > 0);
+            if (available.length === 0) {
+              this.notificationService.warning(`Bill #${orig.billNo} has already been fully returned.`);
+              return;
+            }
+            this.linesArray.clear();
+            for (const rl of available) {
+              metaMap.set(rl.originalBillLineId, rl);
+              const group = this.fb.group({
+                originalBillLineId: [rl.originalBillLineId],
+                itemId: [rl.itemId ?? null],
+                description: [rl.description, [Validators.required]],
+                accountId: [rl.accountId, [Validators.required]],
+                quantity: [rl.remainingQty, [Validators.required, Validators.min(0.0001), Validators.max(rl.remainingQty)]],
+                unitPrice: [rl.unitPrice, [Validators.required, Validators.min(0)]],
+                taxRateId: [rl.taxRateId ?? null]
+              });
+              this.linesArray.push(group);
+              if (rl.warehouseId && !this.billForm.get('warehouseId')?.value) {
+                this.billForm.patchValue({ warehouseId: rl.warehouseId });
+              }
+            }
+            this.returnableLineMeta.set(metaMap);
+            this.recalculateAllTotals();
+          },
+          error: () => {
+            this.notificationService.error('Failed to load returnable lines for original bill.');
+          }
+        });
+      },
+      error: () => {
+        this.notificationService.error('Original bill not found.');
+        this.router.navigate(['/purchases/bills']);
+      }
+    });
+  }
+
+  getReturnableMeta(index: number): ReturnableBillLine | null {
+    const lineId = this.linesArray.at(index)?.get('originalBillLineId')?.value;
+    if (!lineId) return null;
+    return this.returnableLineMeta().get(Number(lineId)) ?? null;
   }
 
   saveDraft(): void {

@@ -6,7 +6,7 @@ import { HasPermissionDirective } from '../../../core/directives/has-permission.
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { BankAccount } from '../../../core/models/bank-account.model';
-import { CreditNoteRefund, Invoice, InvoiceQuery, InvoiceStatus, RefundPaymentMethod, ZatcaStatus } from '../../../core/models/invoice.model';
+import { ApplyCreditNoteRequest, CreditNoteApplication, CreditNoteRefund, Invoice, InvoiceQuery, InvoiceStatus, RefundPaymentMethod, ZatcaStatus } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { BankAccountService } from '../services/bank-account.service';
@@ -91,6 +91,17 @@ export class InvoiceListComponent implements OnInit {
   creditNoteRefunds = signal<CreditNoteRefund[]>([]);
   readonly refundPaymentMethods: RefundPaymentMethod[] = ['BANK_TRANSFER', 'CASH', 'CARD', 'CHEQUE'];
 
+  // Apply Credit Note to Invoice Modal
+  showApplyModal = signal(false);
+  applyTargetCn = signal<Invoice | null>(null);
+  openCustomerInvoices = signal<Invoice[]>([]);
+  applyInvoiceId = signal<number | null>(null);
+  applyDate = signal(new Date().toISOString().substring(0, 10));
+  applyAmount = signal<number>(0);
+  applyNotes = signal('');
+  applying = signal(false);
+  creditNoteApplications = signal<CreditNoteApplication[]>([]);
+
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.searchQuery.set(params['q'] || '');
@@ -135,20 +146,25 @@ export class InvoiceListComponent implements OnInit {
     let paidThisMonthTotal = 0;
 
     for (const inv of invoices) {
+      const isCn = inv.docType === 'CREDIT_NOTE';
       if (inv.status === 'DRAFT') {
         draftCount++;
       }
       if (inv.status !== 'VOID' && inv.status !== 'PAID') {
-        unpaidTotal += inv.balanceDue || 0;
+        const bal = inv.balanceDue || 0;
+        unpaidTotal += isCn ? -bal : bal;
       }
-      const isPastDue = inv.dueDate && inv.dueDate < today && (inv.balanceDue || 0) > 0;
-      if (inv.status === 'OVERDUE' || isPastDue) {
-        overdueTotal += inv.balanceDue || 0;
-      }
-      if (inv.invoiceDate && inv.invoiceDate.startsWith(currentYearMonth)) {
-        paidThisMonthTotal += inv.amountPaid || 0;
+      if (!isCn) {
+        const isPastDue = inv.dueDate && inv.dueDate < today && (inv.balanceDue || 0) > 0;
+        if (inv.status === 'OVERDUE' || isPastDue) {
+          overdueTotal += inv.balanceDue || 0;
+        }
+        if (inv.invoiceDate && inv.invoiceDate.startsWith(currentYearMonth)) {
+          paidThisMonthTotal += inv.amountPaid || 0;
+        }
       }
     }
+    unpaidTotal = Math.max(0, unpaidTotal);
 
     this.summary.set({
       draftCount,
@@ -274,11 +290,18 @@ export class InvoiceListComponent implements OnInit {
   viewDetails(invoice: Invoice): void {
     this.selectedInvoice.set(invoice);
     this.creditNoteRefunds.set([]);
+    this.creditNoteApplications.set([]);
     this.showDetailModal.set(true);
     if (invoice.docType === 'CREDIT_NOTE' && invoice.status !== 'DRAFT') {
       this.invoiceService.getCreditNoteRefunds(invoice.id).subscribe({
         next: list => this.creditNoteRefunds.set(list),
         error: () => this.creditNoteRefunds.set([])
+      });
+    }
+    if (invoice.status !== 'DRAFT') {
+      this.invoiceService.getCreditNoteApplications(invoice.id).subscribe({
+        next: list => this.creditNoteApplications.set(list),
+        error: () => this.creditNoteApplications.set([])
       });
     }
   }
@@ -287,6 +310,103 @@ export class InvoiceListComponent implements OnInit {
     this.showDetailModal.set(false);
     this.selectedInvoice.set(null);
     this.creditNoteRefunds.set([]);
+    this.creditNoteApplications.set([]);
+  }
+
+  openApplyModal(cn: Invoice, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.applyTargetCn.set(cn);
+    this.applyInvoiceId.set(null);
+    this.applyDate.set(new Date().toISOString().substring(0, 10));
+    this.applyAmount.set(Number(cn.balanceDue || 0));
+    this.applyNotes.set('');
+    this.openCustomerInvoices.set([]);
+    this.showApplyModal.set(true);
+
+    this.invoiceService.getInvoices({ customerId: cn.customerId, docType: 'INVOICE', size: 100 }).subscribe({
+      next: page => {
+        const openInvs = page.content.filter(
+          inv => inv.status !== 'DRAFT' && inv.status !== 'VOID' && inv.status !== 'PAID' && (inv.balanceDue || 0) > 0
+        );
+        this.openCustomerInvoices.set(openInvs);
+        const preferred = cn.originalInvoiceId
+          ? openInvs.find(i => i.id === cn.originalInvoiceId)
+          : openInvs[0];
+        if (preferred) {
+          this.applyInvoiceId.set(preferred.id);
+          this.applyAmount.set(Math.min(Number(cn.balanceDue || 0), Number(preferred.balanceDue || 0)));
+        }
+      }
+    });
+  }
+
+  onApplyInvoicePicked(inv: Invoice | null): void {
+    const cn = this.applyTargetCn();
+    if (cn && inv) {
+      this.applyAmount.set(Math.min(Number(cn.balanceDue || 0), Number(inv.balanceDue || 0)));
+    }
+  }
+
+  getApplyMaxAmount(): number {
+    const cn = this.applyTargetCn();
+    const invId = this.applyInvoiceId();
+    const inv = this.openCustomerInvoices().find(i => i.id === invId);
+    if (!cn || !inv) return Number(cn?.balanceDue || 0);
+    return Math.min(Number(cn.balanceDue || 0), Number(inv.balanceDue || 0));
+  }
+
+  closeApplyModal(): void {
+    this.showApplyModal.set(false);
+    this.applyTargetCn.set(null);
+  }
+
+  confirmApply(): void {
+    const cn = this.applyTargetCn();
+    const invoiceId = this.applyInvoiceId();
+    const amount = Number(this.applyAmount());
+    if (!cn || !invoiceId || amount <= 0) return;
+
+    this.applying.set(true);
+    this.invoiceService.applyCreditNote(cn.id, {
+      invoiceId,
+      appliedDate: this.applyDate(),
+      amount,
+      notes: this.applyNotes().trim() || undefined
+    }).subscribe({
+      next: updated => {
+        this.applying.set(false);
+        this.notificationService.success(
+          `Applied ${amount.toFixed(2)} ${updated.currencyCode} from ${updated.invoiceNo} to invoice.`
+        );
+        this.closeApplyModal();
+        this.loadInvoices();
+        const sel = this.selectedInvoice();
+        if (sel && sel.id === updated.id) {
+          this.selectedInvoice.set(updated);
+          this.invoiceService.getCreditNoteApplications(updated.id).subscribe({
+            next: list => this.creditNoteApplications.set(list)
+          });
+        }
+      },
+      error: () => {
+        this.applying.set(false);
+      }
+    });
+  }
+
+  unapplyCreditNote(app: CreditNoteApplication): void {
+    const sel = this.selectedInvoice();
+    if (!sel) return;
+    this.invoiceService.unapplyCreditNote(sel.id, app.id).subscribe({
+      next: updated => {
+        this.notificationService.success(`Unapplied ${app.amount.toFixed(2)} (${app.creditNoteNo} ↔ ${app.invoiceNo}).`);
+        this.selectedInvoice.set(updated);
+        this.loadInvoices();
+        this.invoiceService.getCreditNoteApplications(updated.id).subscribe({
+          next: list => this.creditNoteApplications.set(list)
+        });
+      }
+    });
   }
 
   openRefundModal(cn: Invoice, event?: Event): void {

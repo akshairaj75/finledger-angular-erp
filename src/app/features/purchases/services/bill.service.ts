@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { Bill, BillQuery, BillRequest } from '../../../core/models/bill.model';
+import { ApplyDebitNoteRequest, Bill, BillQuery, BillRequest, DebitNoteApplication, DebitNoteRefund, RefundDebitNoteRequest, ReturnableBillLine } from '../../../core/models/bill.model';
 import { Page } from '../../../core/models/page.model';
 
 @Injectable({
@@ -45,6 +45,30 @@ export class BillService {
   voidBill(id: number, reason?: string): Observable<Bill> {
     const params = new HttpParams().set('reason', reason || 'Voided by user');
     return this.http.post<Bill>(`${this.base}/${id}/void`, {}, { params });
+  }
+
+  getReturnableLines(id: number): Observable<ReturnableBillLine[]> {
+    return this.http.get<ReturnableBillLine[]>(`${this.base}/${id}/returnable-lines`);
+  }
+
+  refundDebitNote(id: number, request: RefundDebitNoteRequest): Observable<Bill> {
+    return this.http.post<Bill>(`${this.base}/${id}/refund`, request);
+  }
+
+  getDebitNoteRefunds(id: number): Observable<DebitNoteRefund[]> {
+    return this.http.get<DebitNoteRefund[]>(`${this.base}/${id}/refunds`);
+  }
+
+  applyDebitNote(id: number, request: ApplyDebitNoteRequest): Observable<Bill> {
+    return this.http.post<Bill>(`${this.base}/${id}/apply`, request);
+  }
+
+  getDebitNoteApplications(id: number): Observable<DebitNoteApplication[]> {
+    return this.http.get<DebitNoteApplication[]>(`${this.base}/${id}/applications`);
+  }
+
+  unapplyDebitNote(id: number, applicationId: number): Observable<Bill> {
+    return this.http.delete<Bill>(`${this.base}/${id}/applications/${applicationId}`);
   }
 }
 

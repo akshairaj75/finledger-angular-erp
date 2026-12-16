@@ -2,11 +2,24 @@
   <!-- Page Header -->
   <div class="header-section">
     <div>
-      <h1 class="page-title">{{ 'purchases.newBill' | translate }}</h1>
-      <p class="page-subtitle">{{ 'purchases.subtitle' | translate }}</p>
+      <h1 class="page-title">{{ originalBill() ? ('Debit Note / Purchase Return — #' + originalBill()!.billNo) : ('purchases.newBill' | translate) }}</h1>
+      <p class="page-subtitle">{{ originalBill() ? 'Issue a Debit Note for full or partial returned quantities to the supplier.' : ('purchases.subtitle' | translate) }}</p>
     </div>
     <div class="header-actions">
       <a routerLink="/purchases/bills" class="btn btn-outline">{{ 'common.back' | translate }}</a>
+    </div>
+  </div>
+
+  <!-- Original Bill Banner (Debit Note / Purchase Return Mode) -->
+  <div *ngIf="originalBill() as origBill" class="form-card mb-3" style="border-left: 4px solid #2563eb; background: #eff6ff;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+      <div>
+        <strong style="color: #1e40af;">Debit Note linked to Bill #{{ origBill.billNo }}</strong>
+        <span class="ml-2 text-muted" style="font-size: 0.85rem;">
+          Vendor: {{ origBill.vendorName }}
+        </span>
+      </div>
+      <span style="font-size: 0.8rem; color: #1e3a8a;">Remove lines not being returned and adjust quantities below.</span>
     </div>
   </div>
 
@@ -58,7 +71,9 @@
 
         <!-- Vendor Invoice Number -->
         <div class="form-group col-md-3">
-          <label for="vendorInvoiceNo" class="required">{{ 'purchases.vendorInvNo' | translate }}</label>
+          <label for="vendorInvoiceNo" [class.required]="!originalBill()">
+            {{ originalBill() ? 'Supplier Credit Note # (optional)' : ('purchases.vendorInvNo' | translate) }}
+          </label>
           <input
             type="text"
             id="vendorInvoiceNo"
@@ -78,6 +93,29 @@
             <option value="BILL">{{ 'purchases.newBill' | translate }}</option>
             <option value="DEBIT_NOTE">{{ 'purchases.debitNote' | translate }}</option>
           </select>
+        </div>
+      </div>
+
+      <div class="form-row mt-2" *ngIf="billForm.get('docType')?.value === 'DEBIT_NOTE'">
+        <div class="form-group col-md-8">
+          <label for="returnReason" [class.required]="!!originalBill()">Return / Debit Note Reason</label>
+          <input
+            type="text"
+            id="returnReason"
+            formControlName="returnReason"
+            class="form-control"
+            placeholder="e.g. Returned 3 damaged units to supplier"
+            [ngClass]="{'is-invalid': billForm.get('returnReason')?.touched && billForm.get('returnReason')?.invalid}"
+          />
+          <span *ngIf="billForm.get('returnReason')?.touched && billForm.get('returnReason')?.invalid" class="field-error">
+            Return reason is required (at least 3 characters).
+          </span>
+        </div>
+        <div class="form-group col-md-4" style="display: flex; align-items: flex-end; padding-bottom: 0.5rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; margin: 0;">
+            <input type="checkbox" formControlName="returnInventory" />
+            Return inventory from warehouse
+          </label>
         </div>
       </div>
 
@@ -219,6 +257,12 @@
                   min="0.0001"
                   class="form-control form-control-sm text-right"
                 />
+                <div *ngIf="getReturnableMeta(i) as rm" class="stock-info-badge">
+                  Purchased: {{ rm.originalQty }} · Returned: {{ rm.returnedQty }} · Max: {{ rm.remainingQty }}
+                </div>
+                <small *ngIf="line.get('quantity')?.errors?.['max']" class="text-danger" style="display:block;">
+                  Cannot exceed remaining qty ({{ getReturnableMeta(i)?.remainingQty }}).
+                </small>
                 <div *ngIf="getLineStockInfo(i)" class="stock-info-badge">
                   {{ getLineStockInfo(i) }}
                 </div>

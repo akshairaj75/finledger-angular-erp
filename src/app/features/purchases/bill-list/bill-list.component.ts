@@ -4,9 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
-import { Bill, BillQuery, BillStatus } from '../../../core/models/bill.model';
+import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { BankAccount } from '../../../core/models/bank-account.model';
+import { Bill, BillQuery, BillStatus, DebitNoteApplication, DebitNoteRefund, RefundPaymentMethod } from '../../../core/models/bill.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { BankAccountService } from '../../sales/services/bank-account.service';
 import { BillService } from '../services/bill.service';
 
 interface SummaryCards {
@@ -19,12 +22,13 @@ interface SummaryCards {
 @Component({
   selector: 'app-bill-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterModule, HasPermissionDirective, TranslatePipe, SearchableSelectComponent],
   templateUrl: './bill-list.component.html',
   styleUrls: ['./bill-list.component.css']
 })
 export class BillListComponent implements OnInit {
   private billService = inject(BillService);
+  private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -68,6 +72,31 @@ export class BillListComponent implements OnInit {
 
   // Approving
   approvingId = signal<number | null>(null);
+
+  // Vendor Refund Modal (for DEBIT_NOTE)
+  bankAccounts = signal<BankAccount[]>([]);
+  showRefundModal = signal(false);
+  refundTarget = signal<Bill | null>(null);
+  refundBankAccountId = signal<number | null>(null);
+  refundDate = signal(new Date().toISOString().substring(0, 10));
+  refundAmount = signal<number>(0);
+  refundPaymentMethod = signal<RefundPaymentMethod>('BANK_TRANSFER');
+  refundReference = signal('');
+  refundNotes = signal('');
+  refunding = signal(false);
+  debitNoteRefunds = signal<DebitNoteRefund[]>([]);
+  readonly refundPaymentMethods: RefundPaymentMethod[] = ['BANK_TRANSFER', 'CASH', 'CARD', 'CHEQUE'];
+
+  // Apply Debit Note to Bill Modal
+  showApplyModal = signal(false);
+  applyTargetDn = signal<Bill | null>(null);
+  openVendorBills = signal<Bill[]>([]);
+  applyBillId = signal<number | null>(null);
+  applyDate = signal(new Date().toISOString().substring(0, 10));
+  applyAmount = signal<number>(0);
+  applyNotes = signal('');
+  applying = signal(false);
+  debitNoteApplications = signal<DebitNoteApplication[]>([]);
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
@@ -113,20 +142,25 @@ export class BillListComponent implements OnInit {
     let paidThisMonthTotal = 0;
 
     for (const b of bills) {
+      const isDn = b.docType === 'DEBIT_NOTE';
       if (b.status === 'DRAFT') {
         draftCount++;
       }
       if (b.status !== 'VOID' && b.status !== 'PAID') {
-        unpaidTotal += b.balanceDue || 0;
+        const bal = b.balanceDue || 0;
+        unpaidTotal += isDn ? -bal : bal;
       }
-      const isPastDue = b.dueDate && b.dueDate < today && (b.balanceDue || 0) > 0;
-      if (b.status === 'OVERDUE' || isPastDue) {
-        overdueTotal += b.balanceDue || 0;
-      }
-      if (b.billDate && b.billDate.startsWith(currentYearMonth)) {
-        paidThisMonthTotal += b.amountPaid || 0;
+      if (!isDn) {
+        const isPastDue = b.dueDate && b.dueDate < today && (b.balanceDue || 0) > 0;
+        if (b.status === 'OVERDUE' || isPastDue) {
+          overdueTotal += b.balanceDue || 0;
+        }
+        if (b.billDate && b.billDate.startsWith(currentYearMonth)) {
+          paidThisMonthTotal += b.amountPaid || 0;
+        }
       }
     }
+    unpaidTotal = Math.max(0, unpaidTotal);
 
     this.summary.set({
       draftCount,
@@ -230,12 +264,197 @@ export class BillListComponent implements OnInit {
 
   viewDetails(bill: Bill): void {
     this.selectedBill.set(bill);
+    this.debitNoteRefunds.set([]);
+    this.debitNoteApplications.set([]);
     this.showDetailModal.set(true);
+    if (bill.docType === 'DEBIT_NOTE' && bill.status !== 'DRAFT') {
+      this.billService.getDebitNoteRefunds(bill.id).subscribe({
+        next: list => this.debitNoteRefunds.set(list),
+        error: () => this.debitNoteRefunds.set([])
+      });
+    }
+    if (bill.status !== 'DRAFT') {
+      this.billService.getDebitNoteApplications(bill.id).subscribe({
+        next: list => this.debitNoteApplications.set(list),
+        error: () => this.debitNoteApplications.set([])
+      });
+    }
   }
 
   closeDetailModal(): void {
     this.showDetailModal.set(false);
     this.selectedBill.set(null);
+    this.debitNoteRefunds.set([]);
+    this.debitNoteApplications.set([]);
+  }
+
+  openApplyModal(dn: Bill, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.applyTargetDn.set(dn);
+    this.applyBillId.set(null);
+    this.applyDate.set(new Date().toISOString().substring(0, 10));
+    this.applyAmount.set(Number(dn.balanceDue || 0));
+    this.applyNotes.set('');
+    this.openVendorBills.set([]);
+    this.showApplyModal.set(true);
+
+    this.billService.getBills({ vendorId: dn.vendorId, size: 100 }).subscribe({
+      next: page => {
+        const openBills = page.content.filter(
+          b => b.docType === 'BILL' && b.status !== 'DRAFT' && b.status !== 'VOID' && b.status !== 'PAID' && (b.balanceDue || 0) > 0
+        );
+        this.openVendorBills.set(openBills);
+        const preferred = dn.originalBillId
+          ? openBills.find(b => b.id === dn.originalBillId)
+          : openBills[0];
+        if (preferred) {
+          this.applyBillId.set(preferred.id);
+          this.applyAmount.set(Math.min(Number(dn.balanceDue || 0), Number(preferred.balanceDue || 0)));
+        }
+      }
+    });
+  }
+
+  onApplyBillPicked(bill: Bill | null): void {
+    const dn = this.applyTargetDn();
+    if (dn && bill) {
+      this.applyAmount.set(Math.min(Number(dn.balanceDue || 0), Number(bill.balanceDue || 0)));
+    }
+  }
+
+  getApplyMaxAmount(): number {
+    const dn = this.applyTargetDn();
+    const billId = this.applyBillId();
+    const bill = this.openVendorBills().find(b => b.id === billId);
+    if (!dn || !bill) return Number(dn?.balanceDue || 0);
+    return Math.min(Number(dn.balanceDue || 0), Number(bill.balanceDue || 0));
+  }
+
+  closeApplyModal(): void {
+    this.showApplyModal.set(false);
+    this.applyTargetDn.set(null);
+  }
+
+  confirmApply(): void {
+    const dn = this.applyTargetDn();
+    const billId = this.applyBillId();
+    const amount = Number(this.applyAmount());
+    if (!dn || !billId || amount <= 0) return;
+
+    this.applying.set(true);
+    this.billService.applyDebitNote(dn.id, {
+      billId,
+      appliedDate: this.applyDate(),
+      amount,
+      notes: this.applyNotes().trim() || undefined
+    }).subscribe({
+      next: updated => {
+        this.applying.set(false);
+        this.notificationService.success(
+          `Applied ${amount.toFixed(2)} ${updated.currencyCode} from ${updated.billNo} to bill.`
+        );
+        this.closeApplyModal();
+        this.loadBills();
+        const sel = this.selectedBill();
+        if (sel && sel.id === updated.id) {
+          this.selectedBill.set(updated);
+          this.billService.getDebitNoteApplications(updated.id).subscribe({
+            next: list => this.debitNoteApplications.set(list)
+          });
+        }
+      },
+      error: () => {
+        this.applying.set(false);
+      }
+    });
+  }
+
+  unapplyDebitNote(app: DebitNoteApplication): void {
+    const sel = this.selectedBill();
+    if (!sel) return;
+    this.billService.unapplyDebitNote(sel.id, app.id).subscribe({
+      next: updated => {
+        this.notificationService.success(`Unapplied ${app.amount.toFixed(2)} (${app.debitNoteNo} ↔ ${app.billNo}).`);
+        this.selectedBill.set(updated);
+        this.loadBills();
+        this.billService.getDebitNoteApplications(updated.id).subscribe({
+          next: list => this.debitNoteApplications.set(list)
+        });
+      }
+    });
+  }
+
+  createDebitNote(bill: Bill, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.closeDetailModal();
+    this.router.navigate(['/purchases/bills/new'], {
+      queryParams: { debitNoteFor: bill.id }
+    });
+  }
+
+  openRefundModal(dn: Bill, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.refundTarget.set(dn);
+    this.refundDate.set(new Date().toISOString().substring(0, 10));
+    this.refundAmount.set(Number(dn.balanceDue || 0));
+    this.refundPaymentMethod.set('BANK_TRANSFER');
+    this.refundReference.set('');
+    this.refundNotes.set('');
+    this.refundBankAccountId.set(null);
+    this.showRefundModal.set(true);
+    if (this.bankAccounts().length === 0) {
+      this.bankAccountService.getBankAccounts().subscribe({
+        next: list => {
+          this.bankAccounts.set(list);
+          if (list.length > 0 && !this.refundBankAccountId()) {
+            this.refundBankAccountId.set(list[0].id);
+          }
+        }
+      });
+    } else if (!this.refundBankAccountId()) {
+      this.refundBankAccountId.set(this.bankAccounts()[0].id);
+    }
+  }
+
+  closeRefundModal(): void {
+    this.showRefundModal.set(false);
+    this.refundTarget.set(null);
+  }
+
+  confirmRefund(): void {
+    const target = this.refundTarget();
+    const bankAccountId = this.refundBankAccountId();
+    const amount = Number(this.refundAmount());
+    if (!target || !bankAccountId || amount <= 0) return;
+
+    this.refunding.set(true);
+    this.billService.refundDebitNote(target.id, {
+      bankAccountId,
+      refundDate: this.refundDate(),
+      amount,
+      paymentMethod: this.refundPaymentMethod(),
+      reference: this.refundReference().trim() || undefined,
+      notes: this.refundNotes().trim() || undefined
+    }).subscribe({
+      next: updated => {
+        this.refunding.set(false);
+        this.notificationService.success(
+          `Vendor refund of ${amount.toFixed(2)} ${updated.currencyCode} recorded for ${updated.billNo}.`
+        );
+        this.closeRefundModal();
+        this.loadBills();
+        const sel = this.selectedBill();
+        if (sel && sel.id === updated.id) {
+          this.selectedBill.set(updated);
+          this.billService.getDebitNoteRefunds(updated.id).subscribe({
+            next: list => this.debitNoteRefunds.set(list)
+          });
+        }
+      },
+      error: () => {
+        this.refunding.set(false);
+      }
+    });
   }
 
   getStatusClass(status: BillStatus): string {

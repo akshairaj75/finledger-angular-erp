@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { CreditNoteRefund, Invoice, InvoiceQuery, InvoiceRequest, RefundCreditNoteRequest, ReturnableInvoiceLine } from '../../../core/models/invoice.model';
+import { ApplyCreditNoteRequest, CreditNoteApplication, CreditNoteRefund, Invoice, InvoiceQuery, InvoiceRequest, RefundCreditNoteRequest, ReturnableInvoiceLine } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 
 @Injectable({
@@ -41,6 +41,18 @@ export class InvoiceService {
 
   getCreditNoteRefunds(id: number): Observable<CreditNoteRefund[]> {
     return this.http.get<CreditNoteRefund[]>(`${this.base}/${id}/refunds`);
+  }
+
+  applyCreditNote(id: number, request: ApplyCreditNoteRequest): Observable<Invoice> {
+    return this.http.post<Invoice>(`${this.base}/${id}/apply`, request);
+  }
+
+  getCreditNoteApplications(id: number): Observable<CreditNoteApplication[]> {
+    return this.http.get<CreditNoteApplication[]>(`${this.base}/${id}/applications`);
+  }
+
+  unapplyCreditNote(id: number, applicationId: number): Observable<Invoice> {
+    return this.http.delete<Invoice>(`${this.base}/${id}/applications/${applicationId}`);
   }
 
   createInvoice(request: InvoiceRequest): Observable<Invoice> {

@@ -14,6 +14,7 @@ export interface BillLine {
   accountId: number;
   warehouseId?: number;
   costCenterId?: number;
+  originalBillLineId?: number;
 }
 
 export interface Bill {
@@ -37,6 +38,10 @@ export interface Bill {
   status: BillStatus;
   notes?: string;
   journalEntryId?: number;
+  originalBillId?: number;
+  originalBillNo?: string;
+  returnReason?: string;
+  returnInventory?: boolean;
   lines: BillLine[];
 }
 
@@ -50,6 +55,7 @@ export interface BillLineRequest {
   accountId: number;
   warehouseId?: number;
   costCenterId?: number;
+  originalBillLineId?: number;
 }
 
 export interface BillRequest {
@@ -62,6 +68,9 @@ export interface BillRequest {
   exchangeRate?: number;
   notes?: string;
   lines: BillLineRequest[];
+  originalBillId?: number;
+  returnReason?: string;
+  returnInventory?: boolean;
 }
 
 export interface BillQuery {
@@ -83,5 +92,80 @@ export interface OpenBill {
   total: number;
   amountPaid: number;
   balanceDue: number;
+}
+
+export type RefundPaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'CARD' | 'CHEQUE';
+
+export interface ReturnableBillLine {
+  originalBillLineId: number;
+  lineNo: number;
+  itemId?: number;
+  accountId: number;
+  warehouseId?: number;
+  description: string;
+  originalQty: number;
+  returnedQty: number;
+  remainingQty: number;
+  unitPrice: number;
+  taxRateId?: number;
+  costCenterId?: number;
+}
+
+export interface RefundDebitNoteRequest {
+  bankAccountId: number;
+  refundDate: string;
+  amount: number;
+  paymentMethod: RefundPaymentMethod;
+  reference?: string;
+  notes?: string;
+}
+
+export interface ApplyDebitNoteRequest {
+  billId: number;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
+}
+
+export interface DebitNoteApplication {
+  id: number;
+  debitNoteId: number;
+  debitNoteNo: string;
+  billId: number;
+  billNo: string;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
+}
+
+export interface DebitNoteRefund {
+  id: number;
+  debitNoteId: number;
+  bankAccountId: number;
+  bankAccountName?: string;
+  journalEntryId: number;
+  refundDate: string;
+  amount: number;
+  paymentMethod: RefundPaymentMethod;
+  reference?: string;
+  notes?: string;
+}
+
+export interface ApplyDebitNoteRequest {
+  billId: number;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
+}
+
+export interface DebitNoteApplication {
+  id: number;
+  debitNoteId: number;
+  debitNoteNo: string;
+  billId: number;
+  billNo: string;
+  appliedDate: string;
+  amount: number;
+  notes?: string;
 }
 
