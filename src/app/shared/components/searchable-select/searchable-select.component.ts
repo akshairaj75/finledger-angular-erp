@@ -65,6 +65,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   @Input() hasError = false;
   @Input() inputId?: string;
   @Input() nullOptionLabel?: string;
+  @Input() createLabel?: string;
 
   @Input()
   set disabled(val: boolean) {
@@ -75,6 +76,7 @@ export class SearchableSelectComponent implements ControlValueAccessor {
   }
 
   @Output() selectionChange = new EventEmitter<any>();
+  @Output() createClick = new EventEmitter<string>();
 
   readonly isOpen = signal(false);
   readonly searchQuery = signal('');
@@ -249,6 +251,14 @@ export class SearchableSelectComponent implements ControlValueAccessor {
     this.onChange(null);
     this.selectionChange.emit(null);
     this.onTouched();
+  }
+
+  onCreateClick(event: MouseEvent): void {
+    event.stopPropagation();
+    event.preventDefault();
+    const query = this.searchQuery().trim();
+    this.close();
+    this.createClick.emit(query);
   }
 
   onTriggerKeydown(event: KeyboardEvent): void {

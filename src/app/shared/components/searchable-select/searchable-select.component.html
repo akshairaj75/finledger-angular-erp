@@ -110,5 +110,12 @@
         {{ emptyText }}
       </div>
     </div>
+
+    <div *ngIf="createLabel" class="ss-footer">
+      <button type="button" class="ss-create-btn" (click)="onCreateClick($event)">
+        <span>+ {{ createLabel }}</span>
+        <span *ngIf="searchQuery().trim()" class="ss-create-query">"{{ searchQuery().trim() }}"</span>
+      </button>
+    </div>
   </div>
 </ng-template>

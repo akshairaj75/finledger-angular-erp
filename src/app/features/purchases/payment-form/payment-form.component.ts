@@ -9,6 +9,7 @@ import { PaymentMethod } from '../../../core/models/receipt.model';
 import { Vendor } from '../../../core/models/vendor.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickVendorModalComponent } from '../../../shared/components/quick-vendor-modal/quick-vendor-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../../sales/services/bank-account.service';
@@ -22,7 +23,7 @@ interface EditableOpenBill extends OpenBill {
 @Component({
   selector: 'app-payment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickVendorModalComponent],
   templateUrl: './payment-form.component.html',
   styleUrls: ['./payment-form.component.css']
 })
@@ -40,6 +41,8 @@ export class PaymentFormComponent implements OnInit {
 
   vendors = signal<Vendor[]>([]);
   selectedVendor = signal<Vendor | null>(null);
+  showQuickVendorModal = signal(false);
+  quickVendorInitialName = signal('');
   bankAccounts = signal<BankAccount[]>([]);
   selectedBankAccount = signal<BankAccount | null>(null);
 
@@ -99,6 +102,17 @@ export class PaymentFormComponent implements OnInit {
         }
       }
     });
+  }
+
+  openQuickVendor(initialName: string): void {
+    this.quickVendorInitialName.set(initialName);
+    this.showQuickVendorModal.set(true);
+  }
+
+  onQuickVendorCreated(vendor: Vendor): void {
+    this.vendors.update(list => [...list, vendor]);
+    this.paymentForm.patchValue({ vendorId: vendor.id });
+    this.onVendorPicked(vendor);
   }
 
   onVendorPicked(vendor: Vendor | null): void {

@@ -22,6 +22,7 @@ import { Item } from '../../../core/models/inventory.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickCustomerModalComponent } from '../../../shared/components/quick-customer-modal/quick-customer-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -33,7 +34,7 @@ import { QuotationService } from '../services/quotation.service';
 @Component({
   selector: 'app-quotation-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickCustomerModalComponent],
   templateUrl: './quotation-form.component.html',
   styleUrls: ['./quotation-form.component.css']
 })
@@ -41,6 +42,8 @@ export class QuotationFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   baseCurrency = this.authService.baseCurrency;
+  showQuickCustomerModal = signal(false);
+  quickCustomerInitialName = signal('');
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -433,5 +436,15 @@ export class QuotationFormComponent implements OnInit {
         this.notificationService.error('Failed to download quotation PDF');
       }
     });
+  }
+
+  openQuickCustomer(initialName: string): void {
+    this.quickCustomerInitialName.set(initialName);
+    this.showQuickCustomerModal.set(true);
+  }
+
+  onQuickCustomerCreated(customer: Customer): void {
+    this.customers.update(list => [...list, customer]);
+    this.quotationForm.patchValue({ customerId: customer.id });
   }
 }

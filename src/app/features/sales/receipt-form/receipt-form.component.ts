@@ -8,6 +8,7 @@ import { OpenInvoice } from '../../../core/models/invoice.model';
 import { PaymentMethod, ReceiptAllocationRequest, ReceiptRequest } from '../../../core/models/receipt.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickCustomerModalComponent } from '../../../shared/components/quick-customer-modal/quick-customer-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../services/bank-account.service';
@@ -21,7 +22,7 @@ interface EditableOpenInvoice extends OpenInvoice {
 @Component({
   selector: 'app-receipt-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickCustomerModalComponent],
   templateUrl: './receipt-form.component.html',
   styleUrls: ['./receipt-form.component.css']
 })
@@ -39,6 +40,8 @@ export class ReceiptFormComponent implements OnInit {
 
   customers = signal<Customer[]>([]);
   selectedCustomer = signal<Customer | null>(null);
+  showQuickCustomerModal = signal(false);
+  quickCustomerInitialName = signal('');
   bankAccounts = signal<BankAccount[]>([]);
   selectedBankAccount = signal<BankAccount | null>(null);
 
@@ -98,6 +101,17 @@ export class ReceiptFormComponent implements OnInit {
         }
       }
     });
+  }
+
+  openQuickCustomer(initialName: string): void {
+    this.quickCustomerInitialName.set(initialName);
+    this.showQuickCustomerModal.set(true);
+  }
+
+  onQuickCustomerCreated(customer: Customer): void {
+    this.customers.update(list => [...list, customer]);
+    this.receiptForm.patchValue({ customerId: customer.id });
+    this.onCustomerPicked(customer);
   }
 
   onCustomerPicked(customer: Customer | null): void {

@@ -232,3 +232,38 @@
   font-size: 0.8125rem;
   color: #64748b;
 }
+
+.ss-footer {
+  border-top: 1px solid #e2e8f0;
+  padding: 0.35rem;
+  background-color: #f8fafc;
+}
+
+.ss-create-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.65rem;
+  border: none;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #2563eb;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color 0.12s ease;
+}
+
+.ss-create-btn:hover {
+  background-color: #eff6ff;
+}
+
+.ss-create-query {
+  color: #1e40af;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -9,6 +9,7 @@ import { TaxRate } from '../../../core/models/tax-rate.model';
 import { Vendor } from '../../../core/models/vendor.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickVendorModalComponent } from '../../../shared/components/quick-vendor-modal/quick-vendor-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
@@ -22,7 +23,7 @@ import { VendorService } from '../services/vendor.service';
 @Component({
   selector: 'app-bill-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickVendorModalComponent],
   templateUrl: './bill-form.component.html',
   styleUrls: ['./bill-form.component.css']
 })
@@ -43,6 +44,8 @@ export class BillFormComponent implements OnInit {
 
   vendors = signal<Vendor[]>([]);
   selectedVendor = signal<Vendor | null>(null);
+  showQuickVendorModal = signal(false);
+  quickVendorInitialName = signal('');
   taxRates = signal<TaxRate[]>([]);
   accounts = signal<Account[]>([]);
   warehouses = signal<Warehouse[]>([]);
@@ -254,6 +257,17 @@ export class BillFormComponent implements OnInit {
     } else {
       this.notificationService.warning('A bill must contain at least one line item.');
     }
+  }
+
+  openQuickVendor(initialName: string): void {
+    this.quickVendorInitialName.set(initialName);
+    this.showQuickVendorModal.set(true);
+  }
+
+  onQuickVendorCreated(vendor: Vendor): void {
+    this.vendors.update(list => [...list, vendor]);
+    this.billForm.patchValue({ vendorId: vendor.id });
+    this.onVendorPicked(vendor);
   }
 
   onVendorPicked(vendor: Vendor | null): void {

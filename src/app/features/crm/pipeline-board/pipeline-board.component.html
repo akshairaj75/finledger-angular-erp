@@ -405,6 +405,8 @@
                 placeholder="Select Customer (Optional)"
                 nullOptionLabel="-- Select Customer (Optional) --"
                 searchPlaceholder="Search customer..."
+                createLabel="New Customer"
+                (createClick)="openQuickCustomer($event)"
               />
             </div>
 
@@ -468,3 +470,11 @@
   </div>
 </div>
 
+
+
+<app-quick-customer-modal
+  [open]="showQuickCustomerModal()"
+  [initialName]="quickCustomerInitialName()"
+  (closed)="showQuickCustomerModal.set(false)"
+  (created)="onQuickCustomerCreated($event)"
+/>

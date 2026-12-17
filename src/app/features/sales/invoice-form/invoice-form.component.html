@@ -44,6 +44,8 @@
             [hasError]="!!(invoiceForm.get('customerId')?.touched && invoiceForm.get('customerId')?.invalid)"
             [placeholder]="'-- ' + ('sales.selectCustomer' | translate) + ' --'"
             searchPlaceholder="Search by name, code, or TRN..."
+            createLabel="New Customer"
+            (createClick)="openQuickCustomer($event)"
             (selectionChange)="onCustomerPicked($event)"
           ></app-searchable-select>
           <span *ngIf="invoiceForm.get('customerId')?.touched && invoiceForm.get('customerId')?.invalid" class="field-error">
@@ -474,3 +476,11 @@
     </div>
   </form>
 </div>
+
+
+<app-quick-customer-modal
+  [open]="showQuickCustomerModal()"
+  [initialName]="quickCustomerInitialName()"
+  (closed)="showQuickCustomerModal.set(false)"
+  (created)="onQuickCustomerCreated($event)"
+/>

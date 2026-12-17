@@ -9,6 +9,7 @@ import { Invoice, InvoiceDocType, InvoiceLineRequest, InvoiceRequest, Returnable
 import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickCustomerModalComponent } from '../../../shared/components/quick-customer-modal/quick-customer-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
@@ -22,7 +23,7 @@ import { InvoiceCalculationSummary, LineCalculationResult, LineTotalsCalculator 
 @Component({
   selector: 'app-invoice-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickCustomerModalComponent],
   templateUrl: './invoice-form.component.html',
   styleUrls: ['./invoice-form.component.css']
 })
@@ -43,6 +44,8 @@ export class InvoiceFormComponent implements OnInit {
 
   customers = signal<Customer[]>([]);
   selectedCustomer = signal<Customer | null>(null);
+  showQuickCustomerModal = signal(false);
+  quickCustomerInitialName = signal('');
   taxRates = signal<TaxRate[]>([]);
   accounts = signal<Account[]>([]);
   warehouses = signal<Warehouse[]>([]);
@@ -279,6 +282,17 @@ export class InvoiceFormComponent implements OnInit {
     } else {
       this.notificationService.warning('An invoice must contain at least one line item.');
     }
+  }
+
+  openQuickCustomer(initialName: string): void {
+    this.quickCustomerInitialName.set(initialName);
+    this.showQuickCustomerModal.set(true);
+  }
+
+  onQuickCustomerCreated(customer: Customer): void {
+    this.customers.update(list => [...list, customer]);
+    this.invoiceForm.patchValue({ customerId: customer.id });
+    this.onCustomerPicked(customer);
   }
 
   onCustomerPicked(customer: Customer | null): void {

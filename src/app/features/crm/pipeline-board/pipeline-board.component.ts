@@ -22,6 +22,7 @@ import {
 import { Customer } from '../../../core/models/customer.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickCustomerModalComponent } from '../../../shared/components/quick-customer-modal/quick-customer-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CustomerService } from '../../sales/services/customer.service';
@@ -49,6 +50,7 @@ export interface PendingDragMove {
     RouterModule,
     TranslatePipe,
     SearchableSelectComponent,
+    QuickCustomerModalComponent,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,
@@ -74,6 +76,8 @@ export class PipelineBoardComponent implements OnInit {
   });
   stages = signal<CrmPipelineStage[]>([]);
   customers = signal<Customer[]>([]);
+  showQuickCustomerModal = signal(false);
+  quickCustomerInitialName = signal('');
   loading = signal<boolean>(false);
 
   // View state: 'kanban' or 'list'
@@ -433,5 +437,15 @@ export class PipelineBoardComponent implements OnInit {
         this.notificationService.error(msg);
       }
     });
+  }
+
+  openQuickCustomer(initialName: string): void {
+    this.quickCustomerInitialName.set(initialName);
+    this.showQuickCustomerModal.set(true);
+  }
+
+  onQuickCustomerCreated(customer: Customer): void {
+    this.customers.update(list => [...list, customer]);
+    this.newDealForm.patchValue({ customerId: customer.id });
   }
 }

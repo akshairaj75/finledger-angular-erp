@@ -43,6 +43,8 @@
             [hasError]="!!(billForm.get('vendorId')?.touched && billForm.get('vendorId')?.invalid)"
             [placeholder]="'-- ' + ('purchases.selectVendor' | translate) + ' --'"
             searchPlaceholder="Search by name, code, or TRN..."
+            createLabel="New Vendor"
+            (createClick)="openQuickVendor($event)"
             (selectionChange)="onVendorPicked($event)"
           ></app-searchable-select>
           <span *ngIf="billForm.get('vendorId')?.touched && billForm.get('vendorId')?.invalid" class="field-error">
@@ -371,3 +373,11 @@
     </div>
   </form>
 </div>
+
+
+<app-quick-vendor-modal
+  [open]="showQuickVendorModal()"
+  [initialName]="quickVendorInitialName()"
+  (closed)="showQuickVendorModal.set(false)"
+  (created)="onQuickVendorCreated($event)"
+/>

@@ -114,6 +114,8 @@
             [searchKeys]="['trn', 'email', 'phone']"
             [placeholder]="'sales.selectCustomer' | translate"
             searchPlaceholder="Search customer..."
+            createLabel="New Customer"
+            (createClick)="openQuickCustomer($event)"
           />
         </div>
 
@@ -319,3 +321,11 @@
   </div>
 </div>
 
+
+
+<app-quick-customer-modal
+  [open]="showQuickCustomerModal()"
+  [initialName]="quickCustomerInitialName()"
+  (closed)="showQuickCustomerModal.set(false)"
+  (created)="onQuickCustomerCreated($event)"
+/>
