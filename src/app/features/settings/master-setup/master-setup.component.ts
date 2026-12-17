@@ -4,11 +4,12 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { Account } from '../../../core/models/account.model';
 import { AccountKind, BankAccount } from '../../../core/models/bank-account.model';
 import { ExpenseCategory } from '../../../core/models/expense.model';
-import { Warehouse } from '../../../core/models/inventory.model';
+import { ItemCategory, ItemCategoryRequest, Warehouse } from '../../../core/models/inventory.model';
 import { TaxRate, TaxType } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { InventoryService } from '../../inventory/services/inventory.service';
 import {
   AuditLogItem,
   CrmStageItem,
@@ -18,7 +19,7 @@ import {
 } from '../models/settings.model';
 import { SettingsService } from '../services/settings.service';
 
-type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' | 'stages' | 'series' | 'audit';
+type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categories' | 'warehouses' | 'stages' | 'series' | 'audit';
 
 @Component({
   selector: 'app-master-setup',
@@ -38,6 +39,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
         <button [class.active]="tab() === 'taxes'" (click)="tab.set('taxes')">📑 {{ 'settings.tabTaxes' | translate }}</button>
         <button [class.active]="tab() === 'currencies'" (click)="tab.set('currencies')">💱 {{ 'settings.tabCurrencies' | translate }}</button>
         <button [class.active]="tab() === 'categories'" (click)="tab.set('categories')">🧾 {{ 'settings.tabCategories' | translate }}</button>
+        <button [class.active]="tab() === 'item-categories'" (click)="tab.set('item-categories')">📦 Item Categories</button>
         <button [class.active]="tab() === 'warehouses'" (click)="tab.set('warehouses')">🏭 {{ 'settings.tabWarehouses' | translate }}</button>
         <button [class.active]="tab() === 'stages'" (click)="tab.set('stages')">🎯 {{ 'settings.tabStages' | translate }}</button>
         <button [class.active]="tab() === 'series'" (click)="tab.set('series')">🔢 {{ 'settings.tabSeries' | translate }}</button>
@@ -221,6 +223,107 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
               <label>{{ 'settings.perClaimLimit' | translate }} ({{ 'common.optional' | translate }}) <input type="number" formControlName="limitPerClaim" /></label>
               <label class="inline-check"><input type="checkbox" formControlName="receiptRequired" /> {{ 'settings.requireReceiptUpload' | translate }}</label>
               <button type="submit" class="btn-primary" [disabled]="catForm.invalid">{{ 'settings.addCategory' | translate }}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4B: ITEM CATEGORIES -->
+      <div class="tab-panel" *ngIf="tab() === 'item-categories'">
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Stock Item Categories</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>{{ 'common.name' | translate }}</th>
+                  <th>Parent</th>
+                  <th>Income GL</th>
+                  <th>Inventory GL</th>
+                  <th>COGS GL</th>
+                  <th class="text-right">{{ 'common.action' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let ic of itemCategories()">
+                  <td class="font-medium">{{ ic.name }}</td>
+                  <td>{{ ic.parentName || '-' }}</td>
+                  <td>{{ getAccountLabel(ic.incomeAccountId) }}</td>
+                  <td>{{ getAccountLabel(ic.inventoryAccountId) }}</td>
+                  <td>{{ getAccountLabel(ic.cogsAccountId) }}</td>
+                  <td class="text-right actions-cell">
+                    <button type="button" class="btn-sm btn-ghost" (click)="editItemCategory(ic)">Edit</button>
+                    <button type="button" class="btn-sm btn-danger-sm" (click)="deleteItemCategory(ic)">Delete</button>
+                  </td>
+                </tr>
+                <tr *ngIf="itemCategories().length === 0">
+                  <td colspan="6" class="text-muted">No item categories configured yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card form-card">
+            <h3>{{ editingItemCategoryId() ? 'Edit Item Category' : 'Add Item Category' }}</h3>
+            <form [formGroup]="itemCatForm" (ngSubmit)="saveItemCategory()" class="stack-form">
+              <label>Category Name * <input type="text" formControlName="name" placeholder="e.g. Air Purifiers" /></label>
+              <label>Parent Category (Optional)
+                <app-searchable-select
+                  formControlName="parentId"
+                  [options]="availableParentItemCategories()"
+                  valueKey="id"
+                  labelKey="name"
+                  placeholder="None (Top-level category)"
+                  searchPlaceholder="Search parent category..."
+                  [clearable]="true"
+                />
+              </label>
+              <label>Default Income Account (Optional)
+                <app-searchable-select
+                  formControlName="incomeAccountId"
+                  [options]="incomeAccounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  placeholder="Select income GL account..."
+                  searchPlaceholder="Search code or account..."
+                  [clearable]="true"
+                />
+              </label>
+              <label>Default Inventory Account (Optional)
+                <app-searchable-select
+                  formControlName="inventoryAccountId"
+                  [options]="assetAccounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  placeholder="Select inventory GL account..."
+                  searchPlaceholder="Search code or account..."
+                  [clearable]="true"
+                />
+              </label>
+              <label>Default COGS Account (Optional)
+                <app-searchable-select
+                  formControlName="cogsAccountId"
+                  [options]="expenseAccounts()"
+                  valueKey="id"
+                  labelKey="name"
+                  subLabelKey="code"
+                  [searchKeys]="['accountType']"
+                  placeholder="Select COGS GL account..."
+                  searchPlaceholder="Search code or account..."
+                  [clearable]="true"
+                />
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" [disabled]="itemCatForm.invalid">
+                  {{ editingItemCategoryId() ? 'Update Category' : 'Add Category' }}
+                </button>
+                <button *ngIf="editingItemCategoryId()" type="button" class="btn-sm btn-ghost" (click)="cancelItemCategoryEdit()">
+                  Cancel
+                </button>
+              </div>
             </form>
           </div>
         </div>
@@ -478,6 +581,10 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
     .stack-form label.inline-check { flex-direction: row; align-items: center; gap: 0.5rem; }
     .btn-primary { background: #2563eb; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .btn-sm { background: #2563eb; color: #fff; border: none; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+    .btn-danger-sm { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-danger-sm:hover { background: #fecaca; }
+    .actions-cell { white-space: nowrap; display: flex; justify-content: flex-end; gap: 0.4rem; }
+    .form-actions { display: flex; gap: 0.5rem; align-items: center; }
     .inline-input { padding: 0.35rem 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.84rem; }
     .inline-input.short { width: 85px; }
     .pill { padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
@@ -544,6 +651,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'warehouses' |
 })
 export class MasterSetupComponent implements OnInit {
   private settingsService = inject(SettingsService);
+  private inventoryService = inject(InventoryService);
   private notification = inject(NotificationService);
   private fb = inject(FormBuilder);
 
@@ -554,6 +662,8 @@ export class MasterSetupComponent implements OnInit {
   currencies = signal<CurrencyItem[]>([]);
   exchangeRates = signal<ExchangeRateItem[]>([]);
   categories = signal<ExpenseCategory[]>([]);
+  itemCategories = signal<ItemCategory[]>([]);
+  editingItemCategoryId = signal<number | null>(null);
   warehouses = signal<Warehouse[]>([]);
   crmStages = signal<CrmStageItem[]>([]);
   numberSeries = signal<NumberSeriesItem[]>([]);
@@ -599,6 +709,14 @@ export class MasterSetupComponent implements OnInit {
     receiptRequired: [true]
   });
 
+  itemCatForm = this.fb.group({
+    name: ['', Validators.required],
+    parentId: [null as number | null],
+    incomeAccountId: [null as number | null],
+    inventoryAccountId: [null as number | null],
+    cogsAccountId: [null as number | null]
+  });
+
   whForm = this.fb.group({
     code: ['', Validators.required],
     name: ['', Validators.required],
@@ -613,6 +731,10 @@ export class MasterSetupComponent implements OnInit {
     stageType: ['OPEN' as 'OPEN' | 'WON' | 'LOST', Validators.required]
   });
 
+  incomeAccounts = computed<Account[]>(() =>
+    this.accounts().filter(a => !a.isGroup && a.accountType === 'INCOME')
+  );
+
   assetAccounts = computed<Account[]>(() =>
     this.accounts().filter(a => !a.isGroup && a.accountType === 'ASSET')
   );
@@ -621,12 +743,18 @@ export class MasterSetupComponent implements OnInit {
     this.accounts().filter(a => !a.isGroup && a.accountType === 'EXPENSE')
   );
 
+  availableParentItemCategories = computed<ItemCategory[]>(() => {
+    const editingId = this.editingItemCategoryId();
+    return this.itemCategories().filter(c => c.id !== editingId);
+  });
+
   ngOnInit(): void {
     this.settingsService.getAccounts().subscribe(res => this.accounts.set(res.content || []));
     this.loadBanks();
     this.loadTaxes();
     this.loadCurrencies();
     this.loadCategories();
+    this.loadItemCategories();
     this.loadWarehouses();
     this.loadStages();
     this.loadNumberSeries();
@@ -645,6 +773,7 @@ export class MasterSetupComponent implements OnInit {
     this.settingsService.getExchangeRates().subscribe(r => this.exchangeRates.set(r || []));
   }
   loadCategories(): void { this.settingsService.getExpenseCategories().subscribe(r => this.categories.set(r || [])); }
+  loadItemCategories(): void { this.inventoryService.getCategories().subscribe(r => this.itemCategories.set(r || [])); }
   loadWarehouses(): void { this.settingsService.getWarehouses().subscribe(r => this.warehouses.set(r || [])); }
   loadStages(): void { this.settingsService.getCrmStages().subscribe(r => this.crmStages.set(r || [])); }
   loadNumberSeries(): void { this.settingsService.getNumberSeries().subscribe(r => this.numberSeries.set(r || [])); }
@@ -851,6 +980,72 @@ export class MasterSetupComponent implements OnInit {
       this.notification.success('Expense category created');
       this.catForm.reset({ receiptRequired: true });
       this.loadCategories();
+    });
+  }
+
+  editItemCategory(ic: ItemCategory): void {
+    this.editingItemCategoryId.set(ic.id);
+    this.itemCatForm.patchValue({
+      name: ic.name,
+      parentId: ic.parentId ?? null,
+      incomeAccountId: ic.incomeAccountId ?? null,
+      inventoryAccountId: ic.inventoryAccountId ?? null,
+      cogsAccountId: ic.cogsAccountId ?? null
+    });
+  }
+
+  cancelItemCategoryEdit(): void {
+    this.editingItemCategoryId.set(null);
+    this.itemCatForm.reset({
+      name: '',
+      parentId: null,
+      incomeAccountId: null,
+      inventoryAccountId: null,
+      cogsAccountId: null
+    });
+  }
+
+  saveItemCategory(): void {
+    if (this.itemCatForm.invalid) return;
+    const raw = this.itemCatForm.getRawValue();
+    const payload: ItemCategoryRequest = {
+      name: raw.name!.trim(),
+      parentId: raw.parentId ?? undefined,
+      incomeAccountId: raw.incomeAccountId ?? undefined,
+      inventoryAccountId: raw.inventoryAccountId ?? undefined,
+      cogsAccountId: raw.cogsAccountId ?? undefined
+    };
+
+    const editingId = this.editingItemCategoryId();
+    const req$ = editingId
+      ? this.inventoryService.updateCategory(editingId, payload)
+      : this.inventoryService.createCategory(payload);
+
+    req$.subscribe({
+      next: () => {
+        this.notification.success(editingId ? 'Item category updated' : 'Item category created');
+        this.cancelItemCategoryEdit();
+        this.loadItemCategories();
+      },
+      error: (err) => {
+        this.notification.error(err?.error?.message || 'Failed to save item category');
+      }
+    });
+  }
+
+  deleteItemCategory(ic: ItemCategory): void {
+    if (!confirm(`Delete item category "${ic.name}"?`)) return;
+    this.inventoryService.deleteCategory(ic.id).subscribe({
+      next: () => {
+        this.notification.success('Item category deleted');
+        if (this.editingItemCategoryId() === ic.id) {
+          this.cancelItemCategoryEdit();
+        }
+        this.loadItemCategories();
+      },
+      error: (err) => {
+        this.notification.error(err?.error?.message || 'Cannot delete item category (it may be in use)');
+      }
     });
   }
 

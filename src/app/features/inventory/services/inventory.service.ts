@@ -4,6 +4,7 @@ import { Observable, map } from 'rxjs';
 import {
   Item,
   ItemCategory,
+  ItemCategoryRequest,
   ItemRequest,
   ReorderSuggestion,
   StockAdjustment,
@@ -95,6 +96,18 @@ export class InventoryService {
   // 4. Categories
   getCategories(): Observable<ItemCategory[]> {
     return this.http.get<ItemCategory[]>(`${this.apiPrefix}/item-categories`);
+  }
+
+  createCategory(request: ItemCategoryRequest): Observable<ItemCategory> {
+    return this.http.post<ItemCategory>(`${this.apiPrefix}/item-categories`, request);
+  }
+
+  updateCategory(id: number, request: ItemCategoryRequest): Observable<ItemCategory> {
+    return this.http.put<ItemCategory>(`${this.apiPrefix}/item-categories/${id}`, request);
+  }
+
+  deleteCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiPrefix}/item-categories/${id}`);
   }
 
   // 5. Stock Balances

@@ -78,6 +78,15 @@ export interface ItemCategory {
   id: number;
   name: string;
   parentId?: number;
+  parentName?: string;
+  incomeAccountId?: number;
+  inventoryAccountId?: number;
+  cogsAccountId?: number;
+}
+
+export interface ItemCategoryRequest {
+  name: string;
+  parentId?: number;
   incomeAccountId?: number;
   inventoryAccountId?: number;
   cogsAccountId?: number;

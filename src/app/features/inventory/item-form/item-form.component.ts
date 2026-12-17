@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Account } from '../../../core/models/account.model';
 import {
@@ -23,7 +23,7 @@ import { InventoryService } from '../services/inventory.service';
 @Component({
   selector: 'app-item-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
   templateUrl: './item-form.component.html',
   styleUrls: ['./item-form.component.css']
 })
@@ -53,6 +53,12 @@ export class ItemFormComponent implements OnInit {
   // Movements ledger for edit mode
   movements = signal<StockMovement[]>([]);
   loadingMovements = signal(false);
+
+  // Quick Add Category Modal
+  showCategoryModal = signal(false);
+  newCategoryName = signal('');
+  newCategoryParentId = signal<number | null>(null);
+  savingCategory = signal(false);
 
   readonly itemTypes: { value: ItemType; label: string }[] = [
     { value: 'INVENTORY', label: 'Inventory (Stocked Item)' },
@@ -241,5 +247,37 @@ export class ItemFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  openCategoryModal(): void {
+    this.newCategoryName.set('');
+    this.newCategoryParentId.set(null);
+    this.showCategoryModal.set(true);
+  }
+
+  closeCategoryModal(): void {
+    this.showCategoryModal.set(false);
+  }
+
+  saveCategory(): void {
+    const name = this.newCategoryName().trim();
+    if (!name) return;
+
+    this.savingCategory.set(true);
+    this.inventoryService.createCategory({
+      name,
+      parentId: this.newCategoryParentId() ?? undefined
+    }).subscribe({
+      next: created => {
+        this.savingCategory.set(false);
+        this.categories.update(list => [...list, created]);
+        this.itemForm.patchValue({ categoryId: created.id });
+        this.notificationService.success(`Category "${created.name}" created.`);
+        this.closeCategoryModal();
+      },
+      error: () => {
+        this.savingCategory.set(false);
+      }
+    });
   }
 }
