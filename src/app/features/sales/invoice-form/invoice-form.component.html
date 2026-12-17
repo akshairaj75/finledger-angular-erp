@@ -62,7 +62,7 @@
             </div>
             <div class="info-item">
               <span class="info-label">{{ 'sales.paymentTerms' | translate }} & {{ 'sales.creditLimit' | translate }}:</span>
-              <span class="info-value">{{ cust.paymentTermsDays ?? 30 }} Days (Limit: {{ cust.creditLimit | number:'1.2-2' }} AED)</span>
+              <span class="info-value">{{ cust.paymentTermsDays ?? 30 }} Days (Limit: {{ cust.creditLimit | number:'1.2-2' }} {{ cust.currencyCode || baseCurrency() }})</span>
             </div>
           </div>
         </div>

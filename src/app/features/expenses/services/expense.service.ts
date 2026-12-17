@@ -2,6 +2,7 @@ import { HttpClient, HttpEvent, HttpParams, HttpRequest } from '@angular/common/
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import { AuthService } from '../../../core/auth/auth.service';
 import {
   ApproveExpenseRequest,
   Attachment,
@@ -22,6 +23,7 @@ import { Page } from '../../../core/models/page.model';
 })
 export class ExpenseService {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
   private base = `${environment.apiBaseUrl}/expenses`;
   private categoriesBase = `${environment.apiBaseUrl}/expense-categories`;
   private attachmentsBase = `${environment.apiBaseUrl}/attachments`;
@@ -181,7 +183,8 @@ export class ExpenseService {
   static checkCategoryPolicy(
     category: ExpenseCategory | undefined,
     lineAmount: number,
-    hasAttachment: boolean
+    hasAttachment: boolean,
+    currencyCode: string = 'AED'
   ): { hasWarning: boolean; requiresReceipt: boolean; exceedsLimit: boolean; messages: string[] } {
     const messages: string[] = [];
     let requiresReceipt = false;
@@ -199,7 +202,7 @@ export class ExpenseService {
     if (category.limitPerClaim && category.limitPerClaim > 0 && lineAmount > category.limitPerClaim) {
       exceedsLimit = true;
       messages.push(
-        `Amount AED ${lineAmount.toFixed(2)} exceeds limit of AED ${category.limitPerClaim.toFixed(2)} for "${category.name}".`
+        `Amount ${currencyCode} ${lineAmount.toFixed(2)} exceeds limit of ${currencyCode} ${category.limitPerClaim.toFixed(2)} for "${category.name}".`
       );
     }
 
@@ -216,6 +219,6 @@ export class ExpenseService {
     lineAmount: number,
     hasAttachment: boolean
   ): { hasWarning: boolean; requiresReceipt: boolean; exceedsLimit: boolean; messages: string[] } {
-    return ExpenseService.checkCategoryPolicy(category, lineAmount, hasAttachment);
+    return ExpenseService.checkCategoryPolicy(category, lineAmount, hasAttachment, this.authService.baseCurrency());
   }
 }

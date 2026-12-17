@@ -7,6 +7,7 @@ import { Account } from '../../../core/models/account.model';
 import { CostCenter } from '../../../core/models/cost-center.model';
 import { CreateJournalEntryRequest, JournalLineRequest, JournalSourceType } from '../../../core/models/journal.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
@@ -24,6 +25,7 @@ import { balancedLinesValidator } from '../validators/balanced-lines.validator';
 })
 export class JournalFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
   private journalService = inject(JournalService);
   private accountService = inject(AccountService);
   private costCenterService = inject(CostCenterService);
@@ -42,7 +44,12 @@ export class JournalFormComponent implements OnInit {
   backendFieldErrors = signal<Record<string, string>>({});
   private formRevision = signal(0);
 
-  readonly currencies = ['AED', 'SAR', 'USD', 'EUR', 'GBP'];
+  baseCurrency = this.authService.baseCurrency;
+  get currencies(): string[] {
+    const base = this.baseCurrency();
+    const list = ['AED', 'SAR', 'USD', 'EUR', 'GBP'];
+    return list.includes(base) ? list : [base, ...list];
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -74,7 +81,7 @@ export class JournalFormComponent implements OnInit {
         this.journalForm.patchValue({
           entryDate: j.entryDate,
           reference: j.reference || '',
-          currencyCode: j.currencyCode || 'AED',
+          currencyCode: j.currencyCode || this.baseCurrency(),
           exchangeRate: j.exchangeRate || 1.0,
           narration: j.narration || ''
         });
@@ -108,7 +115,7 @@ export class JournalFormComponent implements OnInit {
       {
         entryDate: [today, [Validators.required]],
         reference: [''],
-        currencyCode: ['AED', [Validators.required]],
+        currencyCode: [this.baseCurrency(), [Validators.required]],
         exchangeRate: [1.0, [Validators.required, Validators.min(0.000001)]],
         narration: [''],
         lines: this.fb.array([])

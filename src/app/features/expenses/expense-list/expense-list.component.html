@@ -19,7 +19,7 @@
       <div class="card-icon">💸</div>
       <div class="card-content">
         <span class="card-label">{{ 'expenses.postedSpend' | translate }}</span>
-        <span class="card-value">AED {{ summary().postedSpend | number:'1.2-2' }}</span>
+        <span class="card-value">{{ baseCurrency() }} {{ summary().postedSpend | number:'1.2-2' }}</span>
         <span class="card-subtext">{{ 'expenses.recognizedGl' | translate }}</span>
       </div>
     </div>
@@ -29,7 +29,7 @@
       <div class="card-icon">⏳</div>
       <div class="card-content">
         <span class="card-label">{{ 'expenses.awaitingApproval' | translate }}</span>
-        <span class="card-value">AED {{ summary().awaitingApprovalAmount | number:'1.2-2' }}</span>
+        <span class="card-value">{{ baseCurrency() }} {{ summary().awaitingApprovalAmount | number:'1.2-2' }}</span>
         <span class="card-subtext">{{ summary().awaitingApprovalCount }} {{ 'expenses.claimsPendingReview' | translate }}</span>
       </div>
     </div>
@@ -39,7 +39,7 @@
       <div class="card-icon">👥</div>
       <div class="card-content">
         <span class="card-label">{{ 'expenses.owedToEmployees' | translate }}</span>
-        <span class="card-value">AED {{ summary().owedToEmployees | number:'1.2-2' }}</span>
+        <span class="card-value">{{ baseCurrency() }} {{ summary().owedToEmployees | number:'1.2-2' }}</span>
         <span class="card-subtext">{{ summary().owedToEmployeesCount }} {{ 'expenses.approvedClaims' | translate }}</span>
       </div>
     </div>
@@ -50,7 +50,7 @@
       <div class="card-content">
         <span class="card-label">{{ 'expenses.topExpenseCategory' | translate }}</span>
         <span class="card-value category-name">{{ summary().topCategoryName }}</span>
-        <span class="card-subtext">AED {{ summary().topCategoryAmount | number:'1.2-2' }} {{ 'expenses.total' | translate }}</span>
+        <span class="card-subtext">{{ baseCurrency() }} {{ summary().topCategoryAmount | number:'1.2-2' }} {{ 'expenses.total' | translate }}</span>
       </div>
     </div>
   </div>
@@ -169,7 +169,7 @@
           <th class="th-receipt text-center" title="Paperclip / Receipt Status">📎 {{ 'expenses.receipt' | translate }}</th>
           <th class="text-right">{{ 'expenses.netAmount' | translate }}</th>
           <th class="text-right">{{ 'common.vat' | translate }}</th>
-          <th class="text-right">{{ 'common.total' | translate }} (AED)</th>
+          <th class="text-right">{{ 'common.total' | translate }} ({{ baseCurrency() }})</th>
           <th class="text-center">{{ 'common.status' | translate }}</th>
           <th class="text-center">{{ 'common.actions' | translate }}</th>
         </tr>
@@ -500,7 +500,7 @@
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="5" class="text-right font-bold">Claim Total (AED):</td>
+                <td colspan="5" class="text-right font-bold">Claim Total ({{ baseCurrency() }}):</td>
                 <td class="text-right font-bold">{{ se.subtotal | number:'1.2-2' }}</td>
                 <td class="text-right font-bold">{{ se.taxTotal | number:'1.2-2' }}</td>
                 <td class="text-right font-bold total-highlight">{{ se.total | number:'1.2-2' }}</td>

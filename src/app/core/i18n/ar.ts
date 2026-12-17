@@ -396,7 +396,7 @@ export const ar: TranslationDictionary = {
     financialOverview: 'نظرة مالية عامة',
     issued: 'تاريخ الإصدار',
     due: 'تاريخ الاستحقاق',
-    overAllocatedWarning: 'إجمالي المبلغ المخصص ({allocated} د.إ) يتجاوز إجمالي مبلغ السند ({total} د.إ). يرجى تعديل مبالغ التوزيع.'
+    overAllocatedWarning: 'إجمالي المبلغ المخصص ({allocated} {currency}) يتجاوز إجمالي مبلغ السند ({total} {currency}). يرجى تعديل مبالغ التوزيع.'
   },
   accounting: {
     journalsTitle: 'قيود اليومية',
@@ -609,7 +609,7 @@ export const ar: TranslationDictionary = {
     standardRatedExpenses: 'المصروفات الخاضعة للنسبة الأساسية (5%)',
     totalInputVat: 'إجمالي ضريبة المدخلات القابلة للاسترداد',
     netVatDue: 'صافي ضريبة القيمة المضافة المستحقة للسداد / (للاسترداد)',
-    forThePeriod: 'عن الفترة من {from} إلى {to} (درهم)',
+    forThePeriod: 'عن الفترة من {from} إلى {to} ({currency})',
     currentPeriod: 'الفترة الحالية',
     comparativePeriod: 'فترة المقارنة',
     percentChange: 'نسبة التغير %',
@@ -637,12 +637,12 @@ export const ar: TranslationDictionary = {
     percentOfTotal: 'نسبة من الإجمالي %',
     grandTotalExpenses: 'إجمالي المصروفات التشغيلية الكلي',
     tbBalanced: '✓ متوازن (إجمالي المدين = إجمالي الدائن)',
-    tbOutBalance: '⚠ غير متوازن (الفرق: {diff} درهم)',
+    tbOutBalance: '⚠ غير متوازن (الفرق: {diff} {currency})',
     noPostedJournals: 'لا توجد قيود يومية مرحلة لهذه الفترة.',
     netMovement: 'صافي الحركة',
     openingBalanceAsOf: 'الرصيد الافتتاحي كما في {date}',
     totalActivityClosing: 'إجمالي الحركة والرصيد الختامي',
-    outstandingArAsOf: 'مستحقات العملاء القائمة كما في {date} (درهم)',
+    outstandingArAsOf: 'مستحقات العملاء القائمة كما في {date} ({currency})',
     currentDays: 'حالي (≤ 0 يوم)',
     overdue1To60: 'متأخر 1-60 يوم',
     overdueOver60: 'متأخر أكثر من 60 يوم',
@@ -655,7 +655,7 @@ export const ar: TranslationDictionary = {
     totalDue: 'إجمالي المستحق',
     noOutstandingInvoices: 'لا توجد فواتير مبيعات مستحقة كما في {date}.',
     totalReceivables: 'إجمالي الذمم المدينة',
-    outstandingApAsOf: 'مستحقات الموردين القائمة كما في {date} (درهم)',
+    outstandingApAsOf: 'مستحقات الموردين القائمة كما في {date} ({currency})',
     grandTotalAp: 'إجمالي الذمم الدائنة',
     noOutstandingBills: 'لا توجد فواتير موردين مستحقة كما في {date}.',
     totalPayables: 'إجمالي الذمم الدائنة'

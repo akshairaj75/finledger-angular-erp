@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
+import { AuthService } from '../../core/auth/auth.service';
 import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select.component';
 import { ReportService } from './services/report.service';
 import { NotificationService } from '../../core/services/notification.service';
@@ -202,7 +203,7 @@ import {
         <div *ngIf="reportType() === 'profit-loss' && profitLossData() as pl" class="report-content">
           <div class="report-heading">
             <h3>{{ 'reports.profitLossTitle' | translate }}</h3>
-            <p>{{ 'reports.forThePeriod' | translate:{ from: pl.fromDate, to: pl.toDate } }}</p>
+            <p>{{ 'reports.forThePeriod' | translate:{ from: pl.fromDate, to: pl.toDate, currency: baseCurrency() } }}</p>
           </div>
 
           <table class="report-table">
@@ -574,7 +575,7 @@ import {
                   {{ 'reports.tbBalanced' | translate }}
                 </span>
                 <span *ngIf="!tb.isBalanced" class="balance-badge badge-danger" style="display: inline-block; margin-top: 0;">
-                  {{ 'reports.tbOutBalance' | translate:{ diff: ((tb.totalDebit - tb.totalCredit) | number:'1.2-2') } }}
+                  {{ 'reports.tbOutBalance' | translate:{ diff: ((tb.totalDebit - tb.totalCredit) | number:'1.2-2'), currency: baseCurrency() } }}
                 </span>
               </div>
             </div>
@@ -688,7 +689,7 @@ import {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3>{{ 'reports.arAgeingTitle' | translate }}</h3>
-                <p>{{ 'reports.outstandingArAsOf' | translate:{ date: (ar.asOfDate | date:'dd-MMM-yyyy') } }}</p>
+                <p>{{ 'reports.outstandingArAsOf' | translate:{ date: (ar.asOfDate | date:'dd-MMM-yyyy'), currency: baseCurrency() } }}</p>
               </div>
               <div class="gl-summary-cards">
                 <div class="gl-card">
@@ -759,7 +760,7 @@ import {
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
               <div>
                 <h3>{{ 'reports.apAgeingTitle' | translate }}</h3>
-                <p>{{ 'reports.outstandingApAsOf' | translate:{ date: (ap.asOfDate | date:'dd-MMM-yyyy') } }}</p>
+                <p>{{ 'reports.outstandingApAsOf' | translate:{ date: (ap.asOfDate | date:'dd-MMM-yyyy'), currency: baseCurrency() } }}</p>
               </div>
               <div class="gl-summary-cards">
                 <div class="gl-card">
@@ -1173,6 +1174,7 @@ import {
 export class ReportViewerComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private authService = inject(AuthService);
   private reportService = inject(ReportService);
   private accountService = inject(AccountService);
   private costCenterService = inject(CostCenterService);
@@ -1212,7 +1214,7 @@ export class ReportViewerComponent implements OnInit {
   selectedItemId = signal<number | null>(null);
   expenseGroupBy = signal<string>('category');
   selectedOwnerId = signal<number | null>(null);
-  baseCurrency = signal<string>('AED');
+  baseCurrency = this.authService.baseCurrency;
 
   // Catalogs
   accounts = signal<Account[]>([]);
@@ -1291,10 +1293,6 @@ export class ReportViewerComponent implements OnInit {
   }
 
   loadCatalogs(): void {
-    this.settingsService.getCurrentCompany().subscribe({
-      next: (c) => { if (c?.baseCurrency) this.baseCurrency.set(c.baseCurrency); },
-      error: () => {}
-    });
     this.settingsService.getUsers(0, 100).subscribe({
       next: (res) => this.users.set(res?.content || []),
       error: () => {}

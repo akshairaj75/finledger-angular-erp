@@ -396,7 +396,7 @@ export const ml: TranslationDictionary = {
     financialOverview: 'സാമ്പത്തിക അവലോകനം',
     issued: 'നൽകിയ തീയതി',
     due: 'അവസാന തീയതി',
-    overAllocatedWarning: 'ആകെ വകയിരുത്തിയ തുക ({allocated} AED) ആകെ വൗച്ചർ തുകയേക്കാൾ ({total} AED) കൂടുതലാണ്. ദയവായി തുക ക്രമീകരിക്കുക.'
+    overAllocatedWarning: 'ആകെ വകയിരുത്തിയ തുക ({allocated} {currency}) ആകെ വൗച്ചർ തുകയേക്കാൾ ({total} {currency}) കൂടുതലാണ്. ദയവായി തുക ക്രമീകരിക്കുക.'
   },
   accounting: {
     journalsTitle: 'ജേണൽ എൻട്രികൾ',
@@ -609,7 +609,7 @@ export const ml: TranslationDictionary = {
     standardRatedExpenses: 'സ്റ്റാൻഡേർഡ് റേറ്റ് ചെലവുകൾ (5%)',
     totalInputVat: 'ആകെ തിരികെ ലഭിക്കേണ്ട ഇൻപുട്ട് വാറ്റ്',
     netVatDue: 'അടയ്ക്കേണ്ട / (തിരികെ ലഭിക്കേണ്ട) അറ്റ വാറ്റ്',
-    forThePeriod: '{from} മുതൽ {to} വരെയുള്ള കാലയളവിലേക്ക് (AED)',
+    forThePeriod: '{from} മുതൽ {to} വരെയുള്ള കാലയളവിലേക്ക് ({currency})',
     currentPeriod: 'നിലവിലെ കാലയളവ്',
     comparativePeriod: 'താരതമ്യ കാലയളവ്',
     percentChange: 'മാറ്റം %',
@@ -637,12 +637,12 @@ export const ml: TranslationDictionary = {
     percentOfTotal: 'ആകെത്തുകയുടെ %',
     grandTotalExpenses: 'ആകെ പ്രവർത്തന ചെലവുകൾ',
     tbBalanced: '✓ തുലനാവസ്ഥയിൽ (ആകെ ഡെബിറ്റ് = ആകെ ക്രെഡിറ്റ്)',
-    tbOutBalance: '⚠ തുലനാവസ്ഥയിലല്ല (വ്യത്യാസം: {diff} AED)',
+    tbOutBalance: '⚠ തുലനാവസ്ഥയിലല്ല (വ്യത്യാസം: {diff} {currency})',
     noPostedJournals: 'ഈ കാലയളവിൽ പോസ്റ്റ് ചെയ്ത ജേണൽ എൻട്രികളൊന്നുമില്ല.',
     netMovement: 'അറ്റ നീക്കം',
     openingBalanceAsOf: '{date} വരെയുള്ള പ്രാരംഭ ബാലൻസ്',
     totalActivityClosing: 'ആകെ ഇടപാടുകളും അന്തിമ ബാലൻസും',
-    outstandingArAsOf: '{date} വരെ കസ്റ്റമേഴ്സിൽ നിന്ന് ലഭിക്കാനുള്ള തുക (AED)',
+    outstandingArAsOf: '{date} വരെ കസ്റ്റമേഴ്സിൽ നിന്ന് ലഭിക്കാനുള്ള തുക ({currency})',
     currentDays: 'നിലവിലുള്ളത് (≤ 0 ദിവസം)',
     overdue1To60: '1-60 ദിവസം വൈകിയത്',
     overdueOver60: '60 ദിവസത്തിലധികം വൈകിയത്',
@@ -655,7 +655,7 @@ export const ml: TranslationDictionary = {
     totalDue: 'ആകെ ബാക്കി',
     noOutstandingInvoices: '{date} വരെ അടയ്ക്കാത്ത സെയിൽസ് ഇൻവോയ്‌സുകളൊന്നുമില്ല.',
     totalReceivables: 'ആകെ ലഭിക്കാനുള്ളത്',
-    outstandingApAsOf: '{date} വരെ വെണ്ടർമാർക്ക് നൽകാനുള്ള തുക (AED)',
+    outstandingApAsOf: '{date} വരെ വെണ്ടർമാർക്ക് നൽകാനുള്ള തുക ({currency})',
     grandTotalAp: 'ആകെ നൽകാനുള്ള തുക (AP)',
     noOutstandingBills: '{date} വരെ അടയ്ക്കാത്ത വെണ്ടർ ബില്ലുകളൊന്നുമില്ല.',
     totalPayables: 'ആകെ നൽകാനുള്ളത്'

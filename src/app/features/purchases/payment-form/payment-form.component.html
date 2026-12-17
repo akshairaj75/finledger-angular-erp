@@ -184,8 +184,8 @@
               <th>{{ 'purchases.vendorInvNo' | translate }}</th>
               <th>{{ 'purchases.billDate' | translate }}</th>
               <th>{{ 'common.dueDate' | translate }}</th>
-              <th class="text-right">{{ 'common.total' | translate }} (AED)</th>
-              <th class="text-right">{{ 'purchases.balanceDue' | translate }} (AED)</th>
+              <th class="text-right">{{ 'common.total' | translate }} ({{ paymentForm.get('currencyCode')?.value || baseCurrency() }})</th>
+              <th class="text-right">{{ 'purchases.balanceDue' | translate }} ({{ paymentForm.get('currencyCode')?.value || baseCurrency() }})</th>
               <th class="text-right" style="width: 170px;">{{ 'purchases.payAmount' | translate }}</th>
               <th class="text-center" style="width: 110px;">{{ 'common.action' | translate }}</th>
             </tr>
@@ -251,7 +251,7 @@
                 <span class="account-name">2000 Accounts Payable - {{ selectedVendor()?.name || ('purchases.vendor' | translate) }}</span>
               </div>
               <div class="amount-side font-mono font-bold">
-                {{ paymentAmount() | number:'1.2-2' }} AED
+                {{ paymentAmount() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}
               </div>
             </div>
 
@@ -261,7 +261,7 @@
                 <span class="account-name">{{ selectedBankAccount()?.name || ('purchases.selectedBankAccount' | translate) }}</span>
               </div>
               <div class="amount-side font-mono font-bold">
-                {{ paymentAmount() | number:'1.2-2' }} AED
+                {{ paymentAmount() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}
               </div>
             </div>
 
@@ -275,17 +275,17 @@
         <div class="totals-panel">
           <div class="totals-row">
             <span class="totals-label">{{ 'purchases.totalDisbursed' | translate }}:</span>
-            <span class="totals-amount font-bold">{{ paymentAmount() | number:'1.2-2' }} AED</span>
+            <span class="totals-amount font-bold">{{ paymentAmount() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
 
           <div class="totals-row">
             <span class="totals-label">{{ 'purchases.appliedToBills' | translate }}:</span>
-            <span class="totals-amount text-success font-medium">{{ totalAllocated() | number:'1.2-2' }} AED</span>
+            <span class="totals-amount text-success font-medium">{{ totalAllocated() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
 
           <div class="totals-row totals-unapplied" [ngClass]="{'has-advance': unappliedAmount() > 0}">
             <span class="totals-label">{{ 'sales.unallocatedAmount' | translate }}:</span>
-            <span class="totals-amount font-bold">{{ unappliedAmount() | number:'1.2-2' }} AED</span>
+            <span class="totals-amount font-bold">{{ unappliedAmount() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
           <p *ngIf="unappliedAmount() > 0" class="advance-subtext">
             * {{ 'purchases.unappliedAdvanceNote' | translate }}

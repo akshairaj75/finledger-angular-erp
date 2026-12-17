@@ -12,6 +12,7 @@ import {
   Warehouse
 } from '../../../core/models/inventory.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { AccountService } from '../../accounting/services/account.service';
@@ -44,6 +45,8 @@ export interface JournalPreviewLine {
 })
 export class StockAdjustmentFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private inventoryService = inject(InventoryService);
   private accountService = inject(AccountService);

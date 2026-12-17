@@ -9,6 +9,7 @@ import { BankAccount } from '../../../core/models/bank-account.model';
 import { Bill, BillQuery, BillStatus, DebitNoteApplication, DebitNoteRefund, RefundPaymentMethod } from '../../../core/models/bill.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../../sales/services/bank-account.service';
 import { BillService } from '../services/bill.service';
 
@@ -28,6 +29,8 @@ interface SummaryCards {
 })
 export class BillListComponent implements OnInit {
   private billService = inject(BillService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);

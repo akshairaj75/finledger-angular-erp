@@ -33,6 +33,7 @@ export type ExpenseTab = 'all' | 'mine' | 'approvals' | 'reimburse';
 })
 export class ExpenseListComponent implements OnInit {
   private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private expenseService = inject(ExpenseService);
   private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
@@ -434,7 +435,7 @@ export class ExpenseListComponent implements OnInit {
         this.reimbursing.set(false);
         this.showReimburseModal.set(false);
         this.notificationService.success(
-          `Reimbursed ${res.processedCount} claims (Total: AED ${res.totalAmount.toFixed(2)}) via entry ${res.journalEntryNo || 'JV'}.`
+          `Reimbursed ${res.processedCount} claims (Total: ${this.baseCurrency()} ${res.totalAmount.toFixed(2)}) via entry ${res.journalEntryNo || 'JV'}.`
         );
         this.selectedIds.set(new Set());
         this.loadExpenses();

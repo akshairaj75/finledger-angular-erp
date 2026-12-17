@@ -24,7 +24,7 @@
       <div class="kpi-icon-wrap bg-blue">💰</div>
       <div class="kpi-content">
         <span class="kpi-label">{{ 'inventory.totalStockValue' | translate }}</span>
-        <span class="kpi-value">{{ kpis().totalStockValue | currency:'AED ':'symbol':'1.2-2' }}</span>
+        <span class="kpi-value">{{ kpis().totalStockValue | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}</span>
         <span class="kpi-sub">{{ 'inventory.acrossAllWarehouses' | translate }}</span>
       </div>
     </div>
@@ -198,10 +198,10 @@
               {{ item.reorderLevel | number:'1.0-2' }}
             </td>
             <td class="text-right">
-              {{ item.avgCost | currency:'AED ':'symbol':'1.2-4' }}
+              {{ item.avgCost | currency:(baseCurrency() + ' '):'symbol':'1.2-4' }}
             </td>
             <td class="text-right font-medium">
-              {{ item.totalStockValue | currency:'AED ':'symbol':'1.2-2' }}
+              {{ item.totalStockValue | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}
             </td>
             <td class="text-center">
               <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">
@@ -275,7 +275,7 @@
       </div>
       <div class="balance-summary">
         <span>Current On-Hand: <strong>{{ sel.totalOnHand }} {{ sel.unit }}</strong></span>
-        <span>Avg Cost: <strong>{{ sel.avgCost | currency:'AED ' }}</strong></span>
+        <span>Avg Cost: <strong>{{ sel.avgCost | currency:(baseCurrency() + ' ') }}</strong></span>
       </div>
     </div>
 
@@ -316,8 +316,8 @@
             <td class="text-right font-medium" [class.text-green]="m.quantity > 0" [class.text-red]="m.quantity < 0">
               {{ m.quantity > 0 ? '+' : '' }}{{ m.quantity | number:'1.0-2' }}
             </td>
-            <td class="text-right">{{ m.unitCost | currency:'AED ':'symbol':'1.2-4' }}</td>
-            <td class="text-right">{{ m.totalCost | currency:'AED ':'symbol':'1.2-2' }}</td>
+            <td class="text-right">{{ m.unitCost | currency:(baseCurrency() + ' '):'symbol':'1.2-4' }}</td>
+            <td class="text-right">{{ m.totalCost | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}</td>
             <td class="text-right font-bold running-balance">
               {{ m.balanceQty | number:'1.0-2' }}
             </td>

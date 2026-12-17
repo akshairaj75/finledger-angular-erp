@@ -9,6 +9,7 @@ import { Vendor, VendorQuery, VendorRequest } from '../../../core/models/vendor.
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { AccountService } from '../../accounting/services/account.service';
 import { VendorService } from '../services/vendor.service';
 
@@ -21,6 +22,8 @@ import { VendorService } from '../services/vendor.service';
 })
 export class VendorListComponent implements OnInit {
   private vendorService = inject(VendorService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private accountService = inject(AccountService);
   private notificationService = inject(NotificationService);
   private fb = inject(FormBuilder);
@@ -65,7 +68,7 @@ export class VendorListComponent implements OnInit {
       email: ['', [Validators.email]],
       phone: [''],
       address: [''],
-      currencyCode: ['AED', [Validators.required, Validators.maxLength(3)]],
+      currencyCode: [this.baseCurrency(), [Validators.required, Validators.maxLength(3)]],
       paymentTermsDays: [30, [Validators.required, Validators.min(0)]],
       bankIban: ['', [Validators.maxLength(34)]],
       apAccountId: [null, [Validators.required]],
@@ -128,7 +131,7 @@ export class VendorListComponent implements OnInit {
       email: '',
       phone: '',
       address: '',
-      currencyCode: 'AED',
+      currencyCode: this.baseCurrency(),
       paymentTermsDays: 30,
       bankIban: '',
       apAccountId: apAcc ? apAcc.id : null,
@@ -147,7 +150,7 @@ export class VendorListComponent implements OnInit {
       email: vendor.email || '',
       phone: vendor.phone || '',
       address: vendor.address || '',
-      currencyCode: vendor.currencyCode || 'AED',
+      currencyCode: vendor.currencyCode || this.baseCurrency(),
       paymentTermsDays: vendor.paymentTermsDays ?? 30,
       bankIban: vendor.bankIban || '',
       apAccountId: vendor.apAccountId,

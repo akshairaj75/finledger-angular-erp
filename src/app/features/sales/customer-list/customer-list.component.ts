@@ -9,6 +9,7 @@ import { Page } from '../../../core/models/page.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import {
   ParsedApiError,
   applyServerFieldErrors,
@@ -26,6 +27,8 @@ import { CustomerService } from '../services/customer.service';
 })
 export class CustomerListComponent implements OnInit {
   private customerService = inject(CustomerService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private accountService = inject(AccountService);
   private notificationService = inject(NotificationService);
   private fb = inject(FormBuilder);
@@ -82,7 +85,7 @@ export class CustomerListComponent implements OnInit {
       city: [''],
       postalCode: [''],
       countryCode: ['AE', [Validators.required, Validators.maxLength(2)]],
-      currencyCode: ['AED', [Validators.required, Validators.maxLength(3)]],
+      currencyCode: [this.baseCurrency(), [Validators.required, Validators.maxLength(3)]],
       paymentTermsDays: [30, [Validators.required, Validators.min(0)]],
       creditLimit: [50000, [Validators.min(0)]],
       arAccountId: [null, [Validators.required]],
@@ -155,7 +158,7 @@ export class CustomerListComponent implements OnInit {
       city: '',
       postalCode: '',
       countryCode: 'AE',
-      currencyCode: 'AED',
+      currencyCode: this.baseCurrency(),
       paymentTermsDays: 30,
       creditLimit: 50000,
       arAccountId: arAcc ? arAcc.id : null,
@@ -181,7 +184,7 @@ export class CustomerListComponent implements OnInit {
       city: customer.city || '',
       postalCode: customer.postalCode || '',
       countryCode: customer.countryCode || 'AE',
-      currencyCode: customer.currencyCode || 'AED',
+      currencyCode: customer.currencyCode || this.baseCurrency(),
       paymentTermsDays: customer.paymentTermsDays ?? 30,
       creditLimit: customer.creditLimit ?? 0,
       arAccountId: customer.arAccountId,

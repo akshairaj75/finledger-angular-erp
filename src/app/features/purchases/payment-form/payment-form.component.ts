@@ -10,6 +10,7 @@ import { Vendor } from '../../../core/models/vendor.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../../sales/services/bank-account.service';
 import { PaymentService } from '../services/payment.service';
 import { VendorService } from '../services/vendor.service';
@@ -27,6 +28,8 @@ interface EditableOpenBill extends OpenBill {
 })
 export class PaymentFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private vendorService = inject(VendorService);
   private paymentService = inject(PaymentService);
@@ -61,7 +64,7 @@ export class PaymentFormComponent implements OnInit {
       bankAccountId: [null, [Validators.required]],
       paymentMethod: ['BANK_TRANSFER' as PaymentMethod, [Validators.required]],
       reference: [''],
-      currencyCode: ['AED', [Validators.required]],
+      currencyCode: [this.baseCurrency(), [Validators.required]],
       amount: [null, [Validators.required, Validators.min(0.01)]]
     });
 
@@ -103,7 +106,7 @@ export class PaymentFormComponent implements OnInit {
     this.openBills.set([]);
 
     if (vendor) {
-      this.paymentForm.patchValue({ currencyCode: vendor.currencyCode || 'AED' });
+      this.paymentForm.patchValue({ currencyCode: vendor.currencyCode || this.baseCurrency() });
       this.loadOpenBills(vendor.id);
     }
   }
@@ -174,7 +177,7 @@ export class PaymentFormComponent implements OnInit {
     if (val > bill.balanceDue) {
       val = bill.balanceDue;
       input.value = val.toString();
-      this.notificationService.warning(`Cannot allocate more than bill balance due (${bill.balanceDue} AED)`);
+      this.notificationService.warning(`Cannot allocate more than bill balance due (${bill.balanceDue} ${this.paymentForm.get('currencyCode')?.value || this.baseCurrency()})`);
     }
     const rounded = Math.round(val * 100) / 100;
     this.openBills.update(list =>
@@ -204,7 +207,7 @@ export class PaymentFormComponent implements OnInit {
 
     if (this.isOverAllocated()) {
       this.notificationService.error(
-        `Total allocated (${this.totalAllocated()} AED) cannot exceed the total payment amount (${this.paymentAmount()} AED).`
+        `Total allocated (${this.totalAllocated()} ${this.paymentForm.get('currencyCode')?.value || this.baseCurrency()}) cannot exceed the total payment amount (${this.paymentAmount()} ${this.paymentForm.get('currencyCode')?.value || this.baseCurrency()}).`
       );
       return;
     }

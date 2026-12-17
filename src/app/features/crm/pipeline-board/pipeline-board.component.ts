@@ -23,6 +23,7 @@ import { Customer } from '../../../core/models/customer.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { CustomerService } from '../../sales/services/customer.service';
 import { LeadService } from '../services/lead.service';
 import { OpportunityService } from '../services/opportunity.service';
@@ -58,6 +59,8 @@ export interface PendingDragMove {
 })
 export class PipelineBoardComponent implements OnInit {
   private opportunityService = inject(OpportunityService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private leadService = inject(LeadService);
   private customerService = inject(CustomerService);
   private notificationService = inject(NotificationService);
@@ -149,7 +152,7 @@ export class PipelineBoardComponent implements OnInit {
       customerId: [null],
       stageId: [null, [Validators.required]],
       expectedValue: [10000, [Validators.required, Validators.min(0)]],
-      currencyCode: ['AED', [Validators.required]],
+      currencyCode: [this.baseCurrency(), [Validators.required]],
       probabilityPct: [20, [Validators.min(0), Validators.max(100)]],
       expectedCloseDate: [dateStr, [Validators.required]]
     });

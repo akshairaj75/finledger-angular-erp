@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../core/directives/has-permission.directive';
+import { AuthService } from '../../core/auth/auth.service';
 import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { DashboardSummary } from '../../core/models/report.model';
 import { NotificationService } from '../../core/services/notification.service';
@@ -45,7 +46,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-blue">💰</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'dashboard.totalRevenue' | translate }}</span>
-              <span class="kpi-value">{{ s.totalRevenueYtd | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.totalRevenueYtd | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <span class="kpi-hint text-success">↑ {{ 'reports.revenue' | translate }}</span>
             </div>
           </div>
@@ -54,7 +55,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-red">📉</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'dashboard.operatingExpenses' | translate }}</span>
-              <span class="kpi-value">{{ s.totalExpensesYtd | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.totalExpensesYtd | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <span class="kpi-hint text-muted">{{ 'reports.operatingExpenses' | translate }}</span>
             </div>
           </div>
@@ -63,7 +64,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-amber">🧾</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'sales.balanceDue' | translate }}</span>
-              <span class="kpi-value">{{ s.accountsReceivable | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.accountsReceivable | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <a routerLink="/reports/ar-ageing" class="kpi-hint link-hint">{{ 'sales.invoices' | translate }} →</a>
             </div>
           </div>
@@ -72,7 +73,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-green">🏦</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'dashboard.cashAtBank' | translate }}</span>
-              <span class="kpi-value">{{ s.cashAndBank | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.cashAndBank | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <a routerLink="/banking/reconciliation" class="kpi-hint link-hint">{{ 'banking.reconTitle' | translate }} →</a>
             </div>
           </div>
@@ -81,7 +82,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-purple">📥</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'purchases.balanceDue' | translate }}</span>
-              <span class="kpi-value">{{ s.accountsPayable | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.accountsPayable | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <a routerLink="/reports/ap-ageing" class="kpi-hint link-hint">{{ 'purchases.bills' | translate }} →</a>
             </div>
           </div>
@@ -97,7 +98,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-indigo">🎯</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'dashboard.openCrmPipeline' | translate }}</span>
-              <span class="kpi-value">{{ s.openPipelineValue | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.openPipelineValue | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <span class="kpi-hint font-weight-bold">{{ s.openPipelineCount }} {{ 'dashboard.activeOpportunities' | translate }}</span>
             </div>
           </div>
@@ -106,7 +107,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-teal">📦</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'dashboard.inventoryValuation' | translate }}</span>
-              <span class="kpi-value">{{ s.totalInventoryValue | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.totalInventoryValue | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <span class="kpi-hint" [ngClass]="s.lowStockItemCount > 0 ? 'text-danger' : 'text-success'">
                 {{ s.lowStockItemCount > 0 ? ('⚠ ' + s.lowStockItemCount + ' ' + ('dashboard.itemsBelowReorder' | translate)) : ('✓ ' + ('dashboard.stockHealthy' | translate)) }}
               </span>
@@ -117,7 +118,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="kpi-icon-box bg-orange">⏳</div>
             <div class="kpi-meta">
               <span class="kpi-label">{{ 'dashboard.awaitingExpenseApproval' | translate }}</span>
-              <span class="kpi-value">{{ s.expensesAwaitingApprovalAmount | number:'1.2-2' }} <span class="currency">AED</span></span>
+              <span class="kpi-value">{{ s.expensesAwaitingApprovalAmount | number:'1.2-2' }} <span class="currency">{{ baseCurrency() }}</span></span>
               <span class="kpi-hint text-warning font-weight-bold">{{ s.expensesAwaitingApprovalCount }} {{ 'dashboard.pendingClaims' | translate }}</span>
             </div>
           </div>
@@ -148,13 +149,13 @@ import { ReportService } from '../reports/services/report.service';
                     <div
                       class="bar bar-revenue"
                       [style.height.%]="getBarHeight(m.revenue)"
-                      [title]="'Revenue: ' + (m.revenue | number:'1.2-2') + ' AED'"
+                      [title]="'Revenue: ' + (m.revenue | number:'1.2-2') + ' ' + baseCurrency()"
                     ></div>
                     <!-- Expense bar -->
                     <div
                       class="bar bar-expense"
                       [style.height.%]="getBarHeight(m.expenses)"
-                      [title]="'Expenses: ' + (m.expenses | number:'1.2-2') + ' AED'"
+                      [title]="'Expenses: ' + (m.expenses | number:'1.2-2') + ' ' + baseCurrency()"
                     ></div>
                   </div>
                   <div class="month-label">{{ m.month }}</div>
@@ -176,7 +177,7 @@ import { ReportService } from '../reports/services/report.service';
             <div class="ageing-content">
               <div class="ageing-total">
                 <span class="total-label">{{ 'dashboard.totalOutstandingAr' | translate }}</span>
-                <span class="total-val">{{ s.receivablesAgeing.total | number:'1.2-2' }} AED</span>
+                <span class="total-val">{{ s.receivablesAgeing.total | number:'1.2-2' }} {{ baseCurrency() }}</span>
               </div>
               <div class="ageing-buckets">
                 <div class="bucket-row">
@@ -217,7 +218,7 @@ import { ReportService } from '../reports/services/report.service';
                   <th>{{ 'common.type' | translate }}</th>
                   <th>{{ 'common.reference' | translate }}</th>
                   <th>{{ 'common.description' | translate }}</th>
-                  <th class="text-right">{{ 'common.amount' | translate }} (AED)</th>
+                  <th class="text-right">{{ 'common.amount' | translate }} ({{ baseCurrency() }})</th>
                   <th>{{ 'common.status' | translate }}</th>
                 </tr>
               </thead>
@@ -673,8 +674,11 @@ import { ReportService } from '../reports/services/report.service';
   `]
 })
 export class DashboardComponent implements OnInit {
+  private authService = inject(AuthService);
   private reportService = inject(ReportService);
   private notificationService = inject(NotificationService);
+
+  baseCurrency = this.authService.baseCurrency;
 
   summary = signal<DashboardSummary | null>(null);
   loading = signal(false);

@@ -178,14 +178,14 @@
                 </span>
               </td>
               <td class="text-right text-muted">
-                {{ line.get('unitCost')?.value | currency:'AED ':'symbol':'1.2-4' }}
+                {{ line.get('unitCost')?.value | currency:(baseCurrency() + ' '):'symbol':'1.2-4' }}
               </td>
               <td class="text-right font-bold">
                 <span
                   [class.text-red]="getValueImpact(i) < 0"
                   [class.text-green]="getValueImpact(i) > 0"
                 >
-                  {{ getValueImpact(i) | currency:'AED ':'symbol':'1.2-2' }}
+                  {{ getValueImpact(i) | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}
                 </span>
               </td>
               <td class="text-center">
@@ -212,11 +212,11 @@
         <div class="summary-rows">
           <div class="summary-row">
             <span>{{ 'inventory.totalShortage' | translate }}:</span>
-            <span class="text-red font-bold">- {{ totalShortageValue() | currency:'AED ':'symbol':'1.2-2' }}</span>
+            <span class="text-red font-bold">- {{ totalShortageValue() | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}</span>
           </div>
           <div class="summary-row">
             <span>{{ 'inventory.totalSurplus' | translate }}:</span>
-            <span class="text-green font-bold">+ {{ totalSurplusValue() | currency:'AED ':'symbol':'1.2-2' }}</span>
+            <span class="text-green font-bold">+ {{ totalSurplusValue() | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}</span>
           </div>
           <div class="summary-row summary-total">
             <span>{{ 'inventory.netImpact' | translate }}:</span>
@@ -225,7 +225,7 @@
               [class.text-red]="netValueImpact() < 0"
               [class.text-green]="netValueImpact() > 0"
             >
-              {{ netValueImpact() | currency:'AED ':'symbol':'1.2-2' }}
+              {{ netValueImpact() | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}
             </span>
           </div>
         </div>
@@ -239,8 +239,8 @@
             <thead>
               <tr>
                 <th>{{ 'accounting.account' | translate }}</th>
-                <th class="text-right">{{ 'accounting.debit' | translate }} (AED)</th>
-                <th class="text-right">{{ 'accounting.credit' | translate }} (AED)</th>
+                <th class="text-right">{{ 'accounting.debit' | translate }} ({{ baseCurrency() }})</th>
+                <th class="text-right">{{ 'accounting.credit' | translate }} ({{ baseCurrency() }})</th>
               </tr>
             </thead>
             <tbody>

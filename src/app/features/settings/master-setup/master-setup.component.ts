@@ -9,6 +9,7 @@ import { TaxRate, TaxType } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
 import {
   AuditLogItem,
@@ -651,6 +652,8 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
 })
 export class MasterSetupComponent implements OnInit {
   private settingsService = inject(SettingsService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private inventoryService = inject(InventoryService);
   private notification = inject(NotificationService);
   private fb = inject(FormBuilder);
@@ -683,7 +686,7 @@ export class MasterSetupComponent implements OnInit {
     name: ['', Validators.required],
     bankName: [''],
     iban: [''],
-    currencyCode: ['AED', Validators.required],
+    currencyCode: [this.baseCurrency(), Validators.required],
     accountKind: ['BANK' as AccountKind, Validators.required],
     glAccountId: [null as number | null, Validators.required]
   });
@@ -697,7 +700,7 @@ export class MasterSetupComponent implements OnInit {
 
   fxForm = this.fb.group({
     fromCurrency: ['USD', Validators.required],
-    toCurrency: ['AED', Validators.required],
+    toCurrency: [this.baseCurrency(), Validators.required],
     rateDate: [new Date().toISOString().substring(0, 10), Validators.required],
     rate: [3.6725, Validators.required]
   });
@@ -932,7 +935,7 @@ export class MasterSetupComponent implements OnInit {
       isActive: true
     }).subscribe(() => {
       this.notification.success('Bank account added');
-      this.bankForm.reset({ currencyCode: 'AED', accountKind: 'BANK' });
+      this.bankForm.reset({ currencyCode: this.baseCurrency(), accountKind: 'BANK' });
       this.loadBanks();
     });
   }

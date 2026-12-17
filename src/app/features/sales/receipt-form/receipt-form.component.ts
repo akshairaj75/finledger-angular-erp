@@ -9,6 +9,7 @@ import { PaymentMethod, ReceiptAllocationRequest, ReceiptRequest } from '../../.
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../services/bank-account.service';
 import { CustomerService } from '../services/customer.service';
 import { ReceiptService } from '../services/receipt.service';
@@ -26,6 +27,8 @@ interface EditableOpenInvoice extends OpenInvoice {
 })
 export class ReceiptFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private customerService = inject(CustomerService);
   private receiptService = inject(ReceiptService);
@@ -60,7 +63,7 @@ export class ReceiptFormComponent implements OnInit {
       bankAccountId: [null, [Validators.required]],
       paymentMethod: ['BANK_TRANSFER' as PaymentMethod, [Validators.required]],
       reference: [''],
-      currencyCode: ['AED', [Validators.required]],
+      currencyCode: [this.baseCurrency(), [Validators.required]],
       amount: [null, [Validators.required, Validators.min(0.01)]]
     });
 
@@ -102,7 +105,7 @@ export class ReceiptFormComponent implements OnInit {
     this.openInvoices.set([]);
 
     if (customer) {
-      this.receiptForm.patchValue({ currencyCode: customer.currencyCode || 'AED' });
+      this.receiptForm.patchValue({ currencyCode: customer.currencyCode || this.baseCurrency() });
       this.loadOpenInvoices(customer.id);
     }
   }
@@ -173,7 +176,7 @@ export class ReceiptFormComponent implements OnInit {
     if (val > inv.balanceDue) {
       val = inv.balanceDue;
       input.value = val.toString();
-      this.notificationService.warning(`Cannot allocate more than invoice balance due (${inv.balanceDue} AED)`);
+      this.notificationService.warning(`Cannot allocate more than invoice balance due (${inv.balanceDue} ${this.receiptForm.get('currencyCode')?.value || this.baseCurrency()})`);
     }
     const rounded = Math.round(val * 100) / 100;
     this.openInvoices.update(list =>
@@ -203,7 +206,7 @@ export class ReceiptFormComponent implements OnInit {
 
     if (this.isOverAllocated()) {
       this.notificationService.error(
-        `Total allocated (${this.totalAllocated()} AED) cannot exceed the received amount (${this.receivedAmount()} AED).`
+        `Total allocated (${this.totalAllocated()} ${this.receiptForm.get('currencyCode')?.value || this.baseCurrency()}) cannot exceed the received amount (${this.receivedAmount()} ${this.receiptForm.get('currencyCode')?.value || this.baseCurrency()}).`
       );
       return;
     }

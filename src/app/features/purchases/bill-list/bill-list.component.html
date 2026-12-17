@@ -28,7 +28,7 @@
       <div class="card-icon">⏳</div>
       <div class="card-content">
         <span class="card-label">{{ 'purchases.unpaidPayables' | translate }}</span>
-        <span class="card-value">{{ summary().unpaidTotal | number:'1.2-2' }} AED</span>
+        <span class="card-value">{{ summary().unpaidTotal | number:'1.2-2' }} {{ baseCurrency() }}</span>
         <span class="card-subtext">{{ 'purchases.openVendorBalances' | translate }}</span>
       </div>
     </div>
@@ -37,7 +37,7 @@
       <div class="card-icon">⚠️</div>
       <div class="card-content">
         <span class="card-label">{{ 'purchases.overdueBills' | translate }}</span>
-        <span class="card-value">{{ summary().overdueTotal | number:'1.2-2' }} AED</span>
+        <span class="card-value">{{ summary().overdueTotal | number:'1.2-2' }} {{ baseCurrency() }}</span>
         <span class="card-subtext">{{ 'purchases.pastDueTerms' | translate }}</span>
       </div>
     </div>
@@ -46,7 +46,7 @@
       <div class="card-icon">💳</div>
       <div class="card-content">
         <span class="card-label">{{ 'purchases.paidThisMonth' | translate }}</span>
-        <span class="card-value">{{ summary().paidThisMonthTotal | number:'1.2-2' }} AED</span>
+        <span class="card-value">{{ summary().paidThisMonthTotal | number:'1.2-2' }} {{ baseCurrency() }}</span>
         <span class="card-subtext">{{ 'purchases.monthlyDisbursements' | translate }}</span>
       </div>
     </div>

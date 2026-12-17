@@ -23,6 +23,7 @@ import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
 import { CustomerService } from '../../sales/services/customer.service';
 import { TaxRateService } from '../../sales/services/tax-rate.service';
@@ -38,6 +39,8 @@ import { QuotationService } from '../services/quotation.service';
 })
 export class QuotationFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -129,7 +132,7 @@ export class QuotationFormComponent implements OnInit {
       customerId: [null],
       opportunityId: [null],
       leadId: [null],
-      currencyCode: ['AED', [Validators.required]],
+      currencyCode: [this.baseCurrency(), [Validators.required]],
       lines: this.fb.array([])
     });
 
@@ -240,7 +243,7 @@ export class QuotationFormComponent implements OnInit {
           customerId: q.customerId,
           opportunityId: q.opportunityId,
           leadId: q.leadId,
-          currencyCode: q.currencyCode || 'AED'
+          currencyCode: q.currencyCode || this.baseCurrency()
         });
 
         // Populate lines
@@ -312,7 +315,7 @@ export class QuotationFormComponent implements OnInit {
       leadId: formVal.leadId ? Number(formVal.leadId) : undefined,
       quoteDate: formVal.quoteDate,
       validUntil: formVal.validUntil,
-      currencyCode: formVal.currencyCode || 'AED',
+      currencyCode: formVal.currencyCode || this.baseCurrency(),
       lines
     };
 

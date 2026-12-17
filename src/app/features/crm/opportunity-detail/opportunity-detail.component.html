@@ -73,7 +73,7 @@
       <div class="header-deal-metrics">
         <div class="deal-metric-box">
           <span class="metric-label">Expected Value</span>
-          <span class="metric-value">{{ opp.expectedValue | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+          <span class="metric-value">{{ opp.expectedValue | currency:(opp.currencyCode || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
         </div>
         <div class="deal-metric-box">
           <span class="metric-label">Probability</span>
@@ -121,11 +121,11 @@
           <div class="info-list">
             <div class="info-row">
               <span class="info-label">Expected Value:</span>
-              <span class="info-val font-bold">{{ opp.expectedValue | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+              <span class="info-val font-bold">{{ opp.expectedValue | currency:(opp.currencyCode || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
             </div>
             <div class="info-row">
               <span class="info-label">Currency:</span>
-              <span class="info-val">{{ opp.currencyCode || 'AED' }}</span>
+              <span class="info-val">{{ opp.currencyCode || baseCurrency() }}</span>
             </div>
             <div class="info-row">
               <span class="info-label">Win Probability:</span>
@@ -202,7 +202,7 @@
               </div>
               <div class="quote-meta">
                 <span>Date: {{ q.quoteDate | date:'dd-MMM-yyyy' }}</span>
-                <span class="font-bold">{{ q.total | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+                <span class="font-bold">{{ q.total | currency:(opp.currencyCode || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
               </div>
               <!-- Convert to invoice if accepted -->
               <div class="quote-actions mt-2" *ngIf="q.status === 'ACCEPTED' && !q.invoiceId">

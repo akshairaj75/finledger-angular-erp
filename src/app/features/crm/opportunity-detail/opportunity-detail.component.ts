@@ -11,6 +11,7 @@ import {
   Quotation
 } from '../../../core/models/crm.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { CrmActivityService } from '../services/crm-activity.service';
 import { LeadService } from '../services/lead.service';
 import { OpportunityService } from '../services/opportunity.service';
@@ -25,6 +26,8 @@ import { QuotationService } from '../services/quotation.service';
 })
 export class OpportunityDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private opportunityService = inject(OpportunityService);
   private activityService = inject(CrmActivityService);

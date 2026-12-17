@@ -46,6 +46,7 @@ export class AuthService {
 
   public readonly currentUser = this.currentUserSignal.asReadonly();
   public readonly currentCompany = this.currentCompanySignal.asReadonly();
+  public readonly baseCurrency = computed<string>(() => this.currentCompanySignal()?.baseCurrency || 'AED');
   public readonly permissions = this.permissionsSignal.asReadonly();
   public readonly isAuthenticated = computed(() => !!this.currentUserSignal());
 

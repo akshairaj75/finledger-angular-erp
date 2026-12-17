@@ -394,7 +394,7 @@ export const en = {
     financialOverview: 'Financial Overview',
     issued: 'Issued',
     due: 'Due',
-    overAllocatedWarning: 'Total allocated amount ({allocated} AED) exceeds total disbursement amount ({total} AED). Please adjust line allocations.'
+    overAllocatedWarning: 'Total allocated amount ({allocated} {currency}) exceeds total disbursement amount ({total} {currency}). Please adjust line allocations.'
   },
   accounting: {
     journalsTitle: 'Journal Entries',
@@ -607,7 +607,7 @@ export const en = {
     standardRatedExpenses: 'Standard Rated Expenses (5%)',
     totalInputVat: 'Total Recoverable Input Tax',
     netVatDue: 'Net VAT Payable / (Refundable)',
-    forThePeriod: 'For the period {from} to {to} (AED)',
+    forThePeriod: 'For the period {from} to {to} ({currency})',
     currentPeriod: 'Current Period',
     comparativePeriod: 'Comparative Period',
     percentChange: '% Change',
@@ -635,12 +635,12 @@ export const en = {
     percentOfTotal: '% of Total',
     grandTotalExpenses: 'GRAND TOTAL OPERATING EXPENSES',
     tbBalanced: '✓ Balanced (Total Debits = Total Credits)',
-    tbOutBalance: '⚠ Out of Balance (Difference: {diff} AED)',
+    tbOutBalance: '⚠ Out of Balance (Difference: {diff} {currency})',
     noPostedJournals: 'No posted journal entries found for this period.',
     netMovement: 'Net Movement',
     openingBalanceAsOf: 'Opening Balance as of {date}',
     totalActivityClosing: 'TOTAL ACTIVITY & CLOSING BALANCE',
-    outstandingArAsOf: 'Outstanding customer receivables as of {date} (AED)',
+    outstandingArAsOf: 'Outstanding customer receivables as of {date} ({currency})',
     currentDays: 'Current (≤0 Days)',
     overdue1To60: 'Overdue 1-60 Days',
     overdueOver60: 'Overdue >60 Days',
@@ -653,7 +653,7 @@ export const en = {
     totalDue: 'Total Due',
     noOutstandingInvoices: 'No outstanding customer invoices found as of {date}.',
     totalReceivables: 'TOTAL RECEIVABLES',
-    outstandingApAsOf: 'Outstanding vendor payables as of {date} (AED)',
+    outstandingApAsOf: 'Outstanding vendor payables as of {date} ({currency})',
     grandTotalAp: 'Grand Total AP',
     noOutstandingBills: 'No outstanding vendor bills found as of {date}.',
     totalPayables: 'TOTAL PAYABLES'

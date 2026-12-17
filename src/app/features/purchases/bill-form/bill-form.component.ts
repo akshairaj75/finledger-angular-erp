@@ -10,6 +10,7 @@ import { Vendor } from '../../../core/models/vendor.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
 import { AccountService } from '../../accounting/services/account.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -27,6 +28,8 @@ import { VendorService } from '../services/vendor.service';
 })
 export class BillFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private vendorService = inject(VendorService);
@@ -81,7 +84,7 @@ export class BillFormComponent implements OnInit {
       billDate: [today, [Validators.required]],
       paymentTermsDays: [30, [Validators.required, Validators.min(0)]],
       dueDate: [defaultDueDate, [Validators.required]],
-      currencyCode: ['AED', [Validators.required]],
+      currencyCode: [this.baseCurrency(), [Validators.required]],
       exchangeRate: [1.0, [Validators.required, Validators.min(0.000001)]],
       notes: ['Supplier bill received and verified for payment.'],
       returnReason: [''],
@@ -264,7 +267,7 @@ export class BillFormComponent implements OnInit {
       this.billForm.patchValue({
         paymentTermsDays: terms,
         dueDate: computedDueDate,
-        currencyCode: vendor.currencyCode || 'AED'
+        currencyCode: vendor.currencyCode || this.baseCurrency()
       });
     }
   }

@@ -178,9 +178,9 @@
               <th>{{ 'sales.invoiceNumber' | translate }}</th>
               <th>{{ 'sales.issueDate' | translate }}</th>
               <th>{{ 'common.dueDate' | translate }}</th>
-              <th class="text-right">{{ 'common.total' | translate }} (AED)</th>
-              <th class="text-right">{{ 'sales.balanceDue' | translate }} (AED)</th>
-              <th class="text-right" style="width: 200px">{{ 'sales.allocate' | translate }} {{ 'common.amount' | translate }} (AED)</th>
+              <th class="text-right">{{ 'common.total' | translate }} ({{ receiptForm.get('currencyCode')?.value || baseCurrency() }})</th>
+              <th class="text-right">{{ 'sales.balanceDue' | translate }} ({{ receiptForm.get('currencyCode')?.value || baseCurrency() }})</th>
+              <th class="text-right" style="width: 200px">{{ 'sales.allocate' | translate }} {{ 'common.amount' | translate }} ({{ receiptForm.get('currencyCode')?.value || baseCurrency() }})</th>
               <th class="text-center" style="width: 120px">{{ 'common.action' | translate }}</th>
             </tr>
           </thead>
@@ -224,7 +224,7 @@
 
       <!-- Allocation Warning -->
       <div *ngIf="isOverAllocated()" class="alert-box alert-danger mt-3">
-        ⚠️ Total allocated amount ({{ totalAllocated() | number:'1.2-2' }} AED) exceeds total received amount ({{ receivedAmount() | number:'1.2-2' }} AED). Please adjust line allocations.
+        ⚠️ Total allocated amount ({{ totalAllocated() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}) exceeds total received amount ({{ receivedAmount() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}). Please adjust line allocations.
       </div>
 
       <!-- Summary & Auto Journal Preview Grid -->
@@ -242,7 +242,7 @@
                 <span class="account-name">{{ selectedBankAccount()?.name || 'Selected Bank Account' }}</span>
               </div>
               <div class="amount-side font-mono font-bold">
-                {{ receivedAmount() | number:'1.2-2' }} AED
+                {{ receivedAmount() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}
               </div>
             </div>
 
@@ -252,7 +252,7 @@
                 <span class="account-name">1200 Accounts Receivable - {{ selectedCustomer()?.name || 'Customer' }}</span>
               </div>
               <div class="amount-side font-mono font-bold">
-                {{ receivedAmount() | number:'1.2-2' }} AED
+                {{ receivedAmount() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}
               </div>
             </div>
 
@@ -266,17 +266,17 @@
         <div class="totals-panel">
           <div class="totals-row">
             <span class="totals-label">{{ 'sales.totalReceived' | translate }}:</span>
-            <span class="totals-amount font-bold">{{ receivedAmount() | number:'1.2-2' }} AED</span>
+            <span class="totals-amount font-bold">{{ receivedAmount() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
 
           <div class="totals-row">
             <span class="totals-label">{{ 'sales.appliedToInvoices' | translate }}:</span>
-            <span class="totals-amount text-success font-medium">{{ totalAllocated() | number:'1.2-2' }} AED</span>
+            <span class="totals-amount text-success font-medium">{{ totalAllocated() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
 
           <div class="totals-row totals-unapplied" [ngClass]="{'has-advance': unappliedAmount() > 0}">
             <span class="totals-label">{{ 'sales.unallocatedAmount' | translate }}:</span>
-            <span class="totals-amount font-bold">{{ unappliedAmount() | number:'1.2-2' }} AED</span>
+            <span class="totals-amount font-bold">{{ unappliedAmount() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
           <p *ngIf="unappliedAmount() > 0" class="advance-subtext">
             * {{ 'sales.unappliedCreditNote' | translate }}

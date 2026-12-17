@@ -44,7 +44,7 @@
       <div class="kpi-icon">💼</div>
       <div class="kpi-details">
         <span class="kpi-label">Open Pipeline</span>
-        <span class="kpi-value">{{ openPipelineValue() | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+        <span class="kpi-value">{{ openPipelineValue() | currency:baseCurrency():'symbol-narrow':'1.2-2' }}</span>
         <span class="kpi-hint">Active deals in negotiation</span>
       </div>
     </div>
@@ -53,7 +53,7 @@
       <div class="kpi-icon">🎯</div>
       <div class="kpi-details">
         <span class="kpi-label">Weighted Forecast</span>
-        <span class="kpi-value">{{ weightedForecastValue() | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+        <span class="kpi-value">{{ weightedForecastValue() | currency:baseCurrency():'symbol-narrow':'1.2-2' }}</span>
         <span class="kpi-hint">Probability-adjusted revenue</span>
       </div>
     </div>
@@ -62,7 +62,7 @@
       <div class="kpi-icon">🏆</div>
       <div class="kpi-details">
         <span class="kpi-label">Won This Quarter</span>
-        <span class="kpi-value">{{ wonThisQuarterValue() | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+        <span class="kpi-value">{{ wonThisQuarterValue() | currency:baseCurrency():'symbol-narrow':'1.2-2' }}</span>
         <span class="kpi-hint">Closed revenue booked</span>
       </div>
     </div>
@@ -99,7 +99,7 @@
           </div>
           <div class="column-meta-row">
             <span class="deal-count">{{ col.count }} {{ col.count === 1 ? 'deal' : 'deals' }}</span>
-            <span class="deal-total">{{ col.totalValue | currency:'AED':'symbol-narrow':'1.0-0' }}</span>
+            <span class="deal-total">{{ col.totalValue | currency:baseCurrency():'symbol-narrow':'1.0-0' }}</span>
           </div>
         </div>
 
@@ -136,7 +136,7 @@
             </div>
 
             <div class="deal-value-row">
-              <span class="deal-value">{{ opp.expectedValue | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+              <span class="deal-value">{{ opp.expectedValue | currency:baseCurrency():'symbol-narrow':'1.2-2' }}</span>
             </div>
 
             <div class="card-footer">
@@ -218,7 +218,7 @@
                 <span class="stage-pill">{{ opp.stageName || '—' }}</span>
               </td>
               <td>{{ opp.probabilityPct }}%</td>
-              <td class="font-bold">{{ opp.expectedValue | currency:'AED':'symbol-narrow':'1.2-2' }}</td>
+              <td class="font-bold">{{ opp.expectedValue | currency:baseCurrency():'symbol-narrow':'1.2-2' }}</td>
               <td>{{ opp.expectedCloseDate ? (opp.expectedCloseDate | date:'dd-MMM-yyyy') : '—' }}</td>
               <td>{{ opp.ownerUserName || 'Unassigned' }}</td>
               <td class="text-right">
@@ -251,7 +251,7 @@
           <span class="text-success font-bold">WON</span>?
         </p>
         <p class="text-muted text-sm">
-          Value: {{ pendingMove()?.opportunity?.expectedValue | currency:'AED':'symbol-narrow':'1.2-2' }}
+          Value: {{ pendingMove()?.opportunity?.expectedValue | currency:baseCurrency():'symbol-narrow':'1.2-2' }}
         </p>
       </div>
       <div class="modal-footer">
@@ -431,7 +431,7 @@
                   min="0"
                   step="1000"
                 />
-                <span class="currency-tag">AED</span>
+                <span class="currency-tag">{{ newDealForm.get('currencyCode')?.value || baseCurrency() }}</span>
               </div>
             </div>
 

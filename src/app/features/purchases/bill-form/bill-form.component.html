@@ -206,7 +206,7 @@
               <th style="width: 12%;">{{ 'common.unitPrice' | translate }} *</th>
               <th style="width: 12%;">{{ 'common.tax' | translate }}</th>
               <th style="width: 8%;" class="text-right">{{ 'common.vat' | translate }}</th>
-              <th style="width: 10%;" class="text-right">{{ 'common.total' | translate }} (AED)</th>
+              <th style="width: 10%;" class="text-right">{{ 'common.total' | translate }} ({{ billForm.get('currencyCode')?.value || baseCurrency() }})</th>
               <th style="width: 40px;"></th>
             </tr>
           </thead>
@@ -328,15 +328,15 @@
         <div class="summary-breakdown mt-2">
           <div class="summary-row">
             <span class="summary-label">{{ 'common.subtotal' | translate }}:</span>
-            <span class="summary-val font-mono">{{ totals().subtotal | number:'1.2-2' }} {{ billForm.get('currencyCode')?.value || 'AED' }}</span>
+            <span class="summary-val font-mono">{{ totals().subtotal | number:'1.2-2' }} {{ billForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
           <div class="summary-row">
             <span class="summary-label">{{ 'purchases.totalTax' | translate }}:</span>
-            <span class="summary-val font-mono">{{ totals().taxTotal | number:'1.2-2' }} {{ billForm.get('currencyCode')?.value || 'AED' }}</span>
+            <span class="summary-val font-mono">{{ totals().taxTotal | number:'1.2-2' }} {{ billForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
           <div class="summary-row summary-grand">
             <span class="summary-label">{{ 'purchases.grandTotal' | translate }}:</span>
-            <span class="summary-val font-mono">{{ totals().total | number:'1.2-2' }} {{ billForm.get('currencyCode')?.value || 'AED' }}</span>
+            <span class="summary-val font-mono">{{ totals().total | number:'1.2-2' }} {{ billForm.get('currencyCode')?.value || baseCurrency() }}</span>
           </div>
         </div>
       </div>

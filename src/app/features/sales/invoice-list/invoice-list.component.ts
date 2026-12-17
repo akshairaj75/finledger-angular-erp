@@ -9,6 +9,7 @@ import { BankAccount } from '../../../core/models/bank-account.model';
 import { ApplyCreditNoteRequest, CreditNoteApplication, CreditNoteRefund, Invoice, InvoiceQuery, InvoiceStatus, RefundPaymentMethod, ZatcaStatus } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../services/bank-account.service';
 import { InvoiceService } from '../services/invoice.service';
 
@@ -28,6 +29,8 @@ interface SummaryCards {
 })
 export class InvoiceListComponent implements OnInit {
   private invoiceService = inject(InvoiceService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);

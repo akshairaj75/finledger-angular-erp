@@ -165,10 +165,10 @@
               <th style="width: 250px;">{{ 'sales.item' | translate }}</th>
               <th>{{ 'common.description' | translate }}</th>
               <th style="width: 90px;">{{ 'common.quantity' | translate }}</th>
-              <th style="width: 120px;">{{ 'common.unitPrice' | translate }} (AED)</th>
+              <th style="width: 120px;">{{ 'common.unitPrice' | translate }} ({{ quotationForm.get('currencyCode')?.value || baseCurrency() }})</th>
               <th style="width: 90px;">{{ 'common.discount' | translate }} %</th>
               <th style="width: 110px;">{{ 'common.vat' | translate }}</th>
-              <th style="width: 130px;" class="text-right">{{ 'common.lineTotal' | translate }} (AED)</th>
+              <th style="width: 130px;" class="text-right">{{ 'common.lineTotal' | translate }} ({{ quotationForm.get('currencyCode')?.value || baseCurrency() }})</th>
               <th style="width: 50px;"></th>
             </tr>
           </thead>
@@ -236,7 +236,7 @@
                 </select>
               </td>
               <td class="text-right font-bold">
-                {{ calculateLineNet(line) | currency:'AED':'symbol-narrow':'1.2-2' }}
+                {{ calculateLineNet(line) | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}
               </td>
               <td class="text-center">
                 <button
@@ -258,16 +258,16 @@
         <div class="totals-box">
           <div class="totals-row">
             <span class="totals-label">Subtotal (Net):</span>
-            <span class="totals-value">{{ subtotal() | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+            <span class="totals-value">{{ subtotal() | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
           </div>
           <div class="totals-row">
             <span class="totals-label">VAT / Tax (5%):</span>
-            <span class="totals-value">{{ taxTotal() | currency:'AED':'symbol-narrow':'1.2-2' }}</span>
+            <span class="totals-value">{{ taxTotal() | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
           </div>
           <div class="totals-row grand-total-row">
             <span class="totals-label font-bold">Grand Total:</span>
             <span class="totals-value font-bold total-highlight">
-              {{ grandTotal() | currency:'AED':'symbol-narrow':'1.2-2' }}
+              {{ grandTotal() | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}
             </span>
           </div>
         </div>
@@ -306,7 +306,7 @@
                 {{ q.status }}
               </span>
             </td>
-            <td class="font-bold">{{ q.total | currency:'AED':'symbol-narrow':'1.2-2' }}</td>
+            <td class="font-bold">{{ q.total | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}</td>
             <td class="text-right">
               <a [routerLink]="['/crm/quotations', q.id]" class="btn btn-xs btn-outline">
                 Open →

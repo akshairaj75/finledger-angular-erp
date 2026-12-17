@@ -396,7 +396,7 @@ export const hi: TranslationDictionary = {
     financialOverview: 'वित्तीय अवलोकन',
     issued: 'जारी तिथि',
     due: 'देय तिथि',
-    overAllocatedWarning: 'कुल आवंटित राशि ({allocated} AED) कुल वाउचर राशि ({total} AED) से अधिक है। कृपया आवंटन समायोजित करें।'
+    overAllocatedWarning: 'कुल आवंटित राशि ({allocated} {currency}) कुल वाउचर राशि ({total} {currency}) से अधिक है। कृपया आवंटन समायोजित करें।'
   },
   accounting: {
     journalsTitle: 'जर्नल प्रविष्टियाँ',
@@ -609,7 +609,7 @@ export const hi: TranslationDictionary = {
     standardRatedExpenses: 'मानक दर व्यय (5%)',
     totalInputVat: 'कुल वसूली योग्य इनपुट वैट',
     netVatDue: 'शुद्ध देय / (वसूली योग्य) वैट',
-    forThePeriod: '{from} से {to} की अवधि के लिए (AED)',
+    forThePeriod: '{from} से {to} की अवधि के लिए ({currency})',
     currentPeriod: 'वर्तमान अवधि',
     comparativePeriod: 'तुलनात्मक अवधि',
     percentChange: 'परिवर्तन %',
@@ -637,12 +637,12 @@ export const hi: TranslationDictionary = {
     percentOfTotal: 'कुल का %',
     grandTotalExpenses: 'कुल परिचालन व्यय योग',
     tbBalanced: '✓ संतुलित (कुल डेबिट = कुल क्रेडिट)',
-    tbOutBalance: '⚠ असंतुलित (अंतर: {diff} AED)',
+    tbOutBalance: '⚠ असंतुलित (अंतर: {diff} {currency})',
     noPostedJournals: 'इस अवधि के लिए कोई पोस्ट की गई जर्नल प्रविष्टि नहीं है।',
     netMovement: 'शुद्ध गतिविधि',
     openingBalanceAsOf: '{date} तक प्रारंभिक शेष',
     totalActivityClosing: 'कुल गतिविधि और अंतिम शेष',
-    outstandingArAsOf: '{date} तक बकाया ग्राहक प्राप्य राशि (AED)',
+    outstandingArAsOf: '{date} तक बकाया ग्राहक प्राप्य राशि ({currency})',
     currentDays: 'वर्तमान (≤ 0 दिन)',
     overdue1To60: '1-60 दिन अतिदेय',
     overdueOver60: '60 दिनों से अधिक अतिदेय',
@@ -655,7 +655,7 @@ export const hi: TranslationDictionary = {
     totalDue: 'कुल देय',
     noOutstandingInvoices: '{date} तक कोई बकाया बिक्री चालान नहीं है।',
     totalReceivables: 'कुल प्राप्य राशि',
-    outstandingApAsOf: '{date} तक बकाया वेंडर देय राशि (AED)',
+    outstandingApAsOf: '{date} तक बकाया वेंडर देय राशि ({currency})',
     grandTotalAp: 'कुल देय खाते (AP)',
     noOutstandingBills: '{date} तक कोई बकाया वेंडर बिल नहीं है।',
     totalPayables: 'कुल देय राशि'

@@ -7,6 +7,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { ItemCategory, StockMovement, StockSummary, Warehouse } from '../../../core/models/inventory.model';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { InventoryService } from '../services/inventory.service';
 
 @Component({
@@ -18,6 +19,8 @@ import { InventoryService } from '../services/inventory.service';
 })
 export class StockOverviewComponent implements OnInit {
   private inventoryService = inject(InventoryService);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private notificationService = inject(NotificationService);
 
   stockList = signal<StockSummary[]>([]);

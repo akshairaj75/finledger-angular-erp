@@ -10,6 +10,7 @@ import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { NotificationService } from '../../../core/services/notification.service';
+import { AuthService } from '../../../core/auth/auth.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
 import { AccountService } from '../../accounting/services/account.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
@@ -27,6 +28,8 @@ import { InvoiceCalculationSummary, LineCalculationResult, LineTotalsCalculator 
 })
 export class InvoiceFormComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private customerService = inject(CustomerService);
@@ -84,7 +87,7 @@ export class InvoiceFormComponent implements OnInit {
       invoiceDate: [today, [Validators.required]],
       paymentTermsDays: [30, [Validators.required, Validators.min(0)]],
       dueDate: [defaultDueDate, [Validators.required]],
-      currencyCode: ['AED', [Validators.required]],
+      currencyCode: [this.baseCurrency(), [Validators.required]],
       exchangeRate: [1.0, [Validators.required, Validators.min(0.000001)]],
       notes: ['Thank you for your business. Payment is due within agreed terms.'],
       returnReason: [''],
@@ -290,7 +293,7 @@ export class InvoiceFormComponent implements OnInit {
         zatcaInvoiceType: customer.trn?.trim() ? 'STANDARD' : 'SIMPLIFIED',
         paymentTermsDays: terms,
         dueDate: computedDueDate,
-        currencyCode: customer.currencyCode || 'AED'
+        currencyCode: customer.currencyCode || this.baseCurrency()
       });
 
       this.loadBillableExpenses(customer.id);

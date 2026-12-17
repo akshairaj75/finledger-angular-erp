@@ -28,7 +28,7 @@
       <div class="card-icon">⏳</div>
       <div class="card-content">
         <span class="card-label">Unpaid Receivables</span>
-        <span class="card-value">{{ summary().unpaidTotal | number:'1.2-2' }} AED</span>
+        <span class="card-value">{{ summary().unpaidTotal | number:'1.2-2' }} {{ baseCurrency() }}</span>
         <span class="card-subtext">Open customer balances</span>
       </div>
     </div>
@@ -37,7 +37,7 @@
       <div class="card-icon">⚠️</div>
       <div class="card-content">
         <span class="card-label">Overdue Balance</span>
-        <span class="card-value">{{ summary().overdueTotal | number:'1.2-2' }} AED</span>
+        <span class="card-value">{{ summary().overdueTotal | number:'1.2-2' }} {{ baseCurrency() }}</span>
         <span class="card-subtext">Past due payment terms</span>
       </div>
     </div>
@@ -46,7 +46,7 @@
       <div class="card-icon">💰</div>
       <div class="card-content">
         <span class="card-label">Paid This Month</span>
-        <span class="card-value">{{ summary().paidThisMonthTotal | number:'1.2-2' }} AED</span>
+        <span class="card-value">{{ summary().paidThisMonthTotal | number:'1.2-2' }} {{ baseCurrency() }}</span>
         <span class="card-subtext">Current month collections</span>
       </div>
     </div>
