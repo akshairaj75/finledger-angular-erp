@@ -180,7 +180,7 @@ export class StockTransferFormComponent implements OnInit {
       if (itemId) {
         const bal = balances.get(itemId);
         g.patchValue({
-          availableQty: bal ? bal.qtyOnHand : 0,
+          availableQty: bal ? (bal.qtyAvailable ?? bal.qtyOnHand) : 0,
           unitCost: bal && bal.avgCost > 0 ? bal.avgCost : (this.findCatalogItem(itemId)?.purchasePrice || 0)
         }, { emitEvent: false });
       } else {
@@ -222,7 +222,7 @@ export class StockTransferFormComponent implements OnInit {
 
     if (item) {
       const bal = this.sourceBalances().get(itemId);
-      const avail = bal ? bal.qtyOnHand : 0;
+      const avail = bal ? (bal.qtyAvailable ?? bal.qtyOnHand) : 0;
       const cost = bal && bal.avgCost > 0 ? bal.avgCost : item.purchasePrice;
 
       group.patchValue({

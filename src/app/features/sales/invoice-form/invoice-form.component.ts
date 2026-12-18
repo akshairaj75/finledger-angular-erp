@@ -230,7 +230,7 @@ export class InvoiceFormComponent implements OnInit {
         next: bal => {
           this.stockBalances.update(prev => {
             const next = new Map(prev);
-            next.set(`${itemId}_${whId}`, bal?.qtyOnHand ?? 0);
+            next.set(`${itemId}_${whId}`, bal ? (bal.qtyAvailable ?? bal.qtyOnHand ?? 0) : 0);
             return next;
           });
         },

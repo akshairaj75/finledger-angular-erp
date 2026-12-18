@@ -61,6 +61,18 @@
         <span>✓ {{ 'crm.acceptQuote' | translate }}</span>
       </button>
 
+      <!-- Reject Action -->
+      <button
+        type="button"
+        class="btn btn-outline"
+        *ngIf="quoteId() && (currentQuotation()?.status === 'DRAFT' || currentQuotation()?.status === 'SENT' || currentQuotation()?.status === 'ACCEPTED')"
+        [disabled]="actionInProgress()"
+        (click)="rejectQuotation()"
+        title="Reject quotation and release any reserved stock"
+      >
+        <span>✕ Reject</span>
+      </button>
+
       <!-- Convert to Invoice Action (Section 3.2, 4.3, 4.4) -->
       <button
         type="button"
@@ -92,7 +104,7 @@
     <span>
       🎉 This quotation has been converted to <strong>Sales Invoice {{ currentQuotation()?.invoiceNo || ('#' + currentQuotation()?.invoiceId) }}</strong>.
     </span>
-    <a routerLink="/sales/invoices" class="btn btn-xs btn-primary ml-3">
+    <a routerLink="/sales/invoices" [queryParams]="{ q: currentQuotation()?.invoiceNo }" class="btn btn-xs btn-primary ml-3">
       View in Sales →
     </a>
   </div>

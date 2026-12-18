@@ -392,9 +392,28 @@ export class QuotationFormComponent implements OnInit {
           `Quotation ${q.quotationNo} ACCEPTED! Inventory reservation applied.`
         );
       },
-      error: () => {
+      error: (err) => {
         this.actionInProgress.set(false);
-        this.notificationService.error('Failed to accept quotation');
+        this.notificationService.error(err?.error?.message || 'Failed to accept quotation');
+      }
+    });
+  }
+
+  rejectQuotation(): void {
+    const id = this.quoteId();
+    if (!id) return;
+    if (!confirm('Reject this quotation? Any reserved stock will be released.')) return;
+    this.actionInProgress.set(true);
+
+    this.quotationService.rejectQuotation(id).subscribe({
+      next: q => {
+        this.actionInProgress.set(false);
+        this.currentQuotation.set(q);
+        this.notificationService.success(`Quotation ${q.quotationNo} rejected and any reserved stock released.`);
+      },
+      error: (err) => {
+        this.actionInProgress.set(false);
+        this.notificationService.error(err?.error?.message || 'Failed to reject quotation');
       }
     });
   }
