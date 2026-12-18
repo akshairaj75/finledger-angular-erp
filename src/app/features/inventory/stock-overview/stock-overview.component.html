@@ -150,6 +150,8 @@
             <th>{{ 'common.category' | translate }}</th>
             <th>{{ 'inventory.warehouses' | translate }}</th>
             <th class="text-right">{{ 'inventory.onHand' | translate }}</th>
+            <th class="text-right">Reserved</th>
+            <th class="text-right">Available</th>
             <th class="text-right">{{ 'inventory.reorderLevel' | translate }}</th>
             <th class="text-right">{{ 'inventory.costPrice' | translate }}</th>
             <th class="text-right">{{ 'inventory.stockValue' | translate }}</th>
@@ -192,6 +194,20 @@
             <td class="text-right">
               <span class="qty-badge" [class.qty-zero]="item.totalOnHand <= 0">
                 {{ item.totalOnHand | number:'1.0-2' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <span
+                class="qty-badge"
+                [style.background]="item.totalReserved > 0 ? '#fef3c7' : ''"
+                [style.color]="item.totalReserved > 0 ? '#b45309' : '#64748b'"
+              >
+                {{ item.totalReserved | number:'1.0-2' }}
+              </span>
+            </td>
+            <td class="text-right">
+              <span class="qty-badge" [class.qty-zero]="item.totalAvailable <= 0">
+                {{ item.totalAvailable | number:'1.0-2' }}
               </span>
             </td>
             <td class="text-right text-muted">
