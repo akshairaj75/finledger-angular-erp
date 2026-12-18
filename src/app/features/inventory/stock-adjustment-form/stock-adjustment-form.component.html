@@ -109,6 +109,8 @@
             subLabelKey="sku"
             [placeholder]="'inventory.selectItemToAdd' | translate"
             searchPlaceholder="Search SKU or item..."
+            createLabel="New Item"
+            (createClick)="openQuickItem($event)"
           />
           <button type="button" class="btn btn-secondary btn-sm" [disabled]="!selectedItemId()" (click)="addItemFromSelect()">
             {{ 'sales.addLine' | translate }}
@@ -265,3 +267,11 @@
     </div>
   </form>
 </div>
+
+
+<app-quick-item-modal
+  [open]="showQuickItemModal()"
+  [initialName]="quickItemInitialName()"
+  (closed)="showQuickItemModal.set(false)"
+  (created)="onQuickItemCreated($event)"
+/>

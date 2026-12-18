@@ -10,6 +10,7 @@ import { TaxRate } from '../../../core/models/tax-rate.model';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { QuickCustomerModalComponent } from '../../../shared/components/quick-customer-modal/quick-customer-modal.component';
+import { QuickItemModalComponent } from '../../../shared/components/quick-item-modal/quick-item-modal.component';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { applyServerFieldErrors, clearServerFieldErrors } from '../../../core/utils/api-error.util';
@@ -23,7 +24,7 @@ import { InvoiceCalculationSummary, LineCalculationResult, LineTotalsCalculator 
 @Component({
   selector: 'app-invoice-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickCustomerModalComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickCustomerModalComponent, QuickItemModalComponent],
   templateUrl: './invoice-form.component.html',
   styleUrls: ['./invoice-form.component.css']
 })
@@ -46,6 +47,9 @@ export class InvoiceFormComponent implements OnInit {
   selectedCustomer = signal<Customer | null>(null);
   showQuickCustomerModal = signal(false);
   quickCustomerInitialName = signal('');
+  showQuickItemModal = signal(false);
+  quickItemInitialName = signal('');
+  quickItemLineIndex = signal<number | null>(null);
   taxRates = signal<TaxRate[]>([]);
   accounts = signal<Account[]>([]);
   warehouses = signal<Warehouse[]>([]);
@@ -181,6 +185,22 @@ export class InvoiceFormComponent implements OnInit {
       discountPct: [0, [Validators.min(0), Validators.max(100)]],
       taxRateId: [standardTax ? standardTax.id : null]
     });
+  }
+
+  openQuickItem(initialName: string, lineIndex: number): void {
+    this.quickItemInitialName.set(initialName);
+    this.quickItemLineIndex.set(lineIndex);
+    this.showQuickItemModal.set(true);
+  }
+
+  onQuickItemCreated(item: Item): void {
+    this.catalogItems.update(list => [...list, item]);
+    const idx = this.quickItemLineIndex();
+    if (idx !== null && idx >= 0 && idx < this.linesArray.length) {
+      this.linesArray.at(idx).patchValue({ itemId: item.id });
+      this.onItemPicked(idx, item);
+    }
+    this.quickItemLineIndex.set(null);
   }
 
   onItemPicked(index: number, item: Item | null): void {

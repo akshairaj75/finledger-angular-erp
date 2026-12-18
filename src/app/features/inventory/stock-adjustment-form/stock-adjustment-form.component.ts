@@ -15,6 +15,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { AuthService } from '../../../core/auth/auth.service';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickItemModalComponent } from '../../../shared/components/quick-item-modal/quick-item-modal.component';
 import { AccountService } from '../../accounting/services/account.service';
 import { InventoryService } from '../services/inventory.service';
 
@@ -39,7 +40,7 @@ export interface JournalPreviewLine {
 @Component({
   selector: 'app-stock-adjustment-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickItemModalComponent],
   templateUrl: './stock-adjustment-form.component.html',
   styleUrls: ['./stock-adjustment-form.component.css']
 })
@@ -57,6 +58,19 @@ export class StockAdjustmentFormComponent implements OnInit {
   warehouses = signal<Warehouse[]>([]);
   expenseAccounts = signal<Account[]>([]);
   catalogItems = signal<Item[]>([]);
+  showQuickItemModal = signal(false);
+  quickItemInitialName = signal('');
+
+  openQuickItem(initialName: string): void {
+    this.quickItemInitialName.set(initialName);
+    this.showQuickItemModal.set(true);
+  }
+
+  onQuickItemCreated(item: Item): void {
+    this.catalogItems.update(list => [...list, item]);
+    this.selectedItemId.set(item.id);
+    this.addItemFromSelect();
+  }
 
   // Barcode / Item Search
   barcodeInput = signal('');

@@ -226,6 +226,8 @@
                     size="sm"
                     [placeholder]="'-- ' + ('inventory.selectCatalogItem' | translate) + ' --'"
                     searchPlaceholder="Search by SKU or name..."
+                    createLabel="New Item"
+                    (createClick)="openQuickItem($event, i)"
                     (selectionChange)="onItemPicked(i, $event)"
                   ></app-searchable-select>
                 </div>
@@ -380,4 +382,12 @@
   [initialName]="quickVendorInitialName()"
   (closed)="showQuickVendorModal.set(false)"
   (created)="onQuickVendorCreated($event)"
+/>
+
+
+<app-quick-item-modal
+  [open]="showQuickItemModal()"
+  [initialName]="quickItemInitialName()"
+  (closed)="showQuickItemModal.set(false)"
+  (created)="onQuickItemCreated($event)"
 />

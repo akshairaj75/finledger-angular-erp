@@ -140,6 +140,8 @@
                   size="sm"
                   [clearable]="false"
                   [hasError]="!!(line.get('itemId')?.touched && line.get('itemId')?.invalid)"
+                  createLabel="New Item"
+                  (createClick)="openQuickItem($event, i)"
                   (selectionChange)="onItemSelect(i)"
                 />
                 <span class="field-error" *ngIf="line.get('itemId')?.touched && line.get('itemId')?.invalid">
@@ -294,3 +296,11 @@
     </div>
   </div>
 </div>
+
+
+<app-quick-item-modal
+  [open]="showQuickItemModal()"
+  [initialName]="quickItemInitialName()"
+  (closed)="showQuickItemModal.set(false)"
+  (created)="onQuickItemCreated($event)"
+/>

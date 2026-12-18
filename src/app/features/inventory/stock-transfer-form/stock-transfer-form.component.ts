@@ -5,6 +5,7 @@ import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } fr
 import { Router, RouterModule } from '@angular/router';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
+import { QuickItemModalComponent } from '../../../shared/components/quick-item-modal/quick-item-modal.component';
 import {
   Item,
   StockBalance,
@@ -31,7 +32,7 @@ export interface TransferLineSummary {
 @Component({
   selector: 'app-stock-transfer-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe, SearchableSelectComponent, QuickItemModalComponent],
   templateUrl: './stock-transfer-form.component.html',
   styleUrls: ['./stock-transfer-form.component.css']
 })
@@ -47,6 +48,9 @@ export class StockTransferFormComponent implements OnInit {
 
   warehouses = signal<Warehouse[]>([]);
   catalogItems = signal<Item[]>([]);
+  showQuickItemModal = signal(false);
+  quickItemInitialName = signal('');
+  quickItemLineIndex = signal<number | null>(null);
   sourceBalances = signal<Map<number, StockBalance>>(new Map());
   transfers = signal<StockTransfer[]>([]);
   actionTransferId = signal<number | null>(null);
@@ -63,6 +67,22 @@ export class StockTransferFormComponent implements OnInit {
   hasInsufficientStock = signal(false);
 
   currencyCode = computed(() => this.authService.currentCompany()?.baseCurrency || 'AED');
+
+  openQuickItem(initialName: string, lineIndex: number): void {
+    this.quickItemInitialName.set(initialName);
+    this.quickItemLineIndex.set(lineIndex);
+    this.showQuickItemModal.set(true);
+  }
+
+  onQuickItemCreated(item: Item): void {
+    this.catalogItems.update(list => [...list, item]);
+    const idx = this.quickItemLineIndex();
+    if (idx !== null && idx >= 0 && idx < this.linesArray.length) {
+      this.linesArray.at(idx).patchValue({ itemId: item.id });
+      this.onItemSelect(idx);
+    }
+    this.quickItemLineIndex.set(null);
+  }
 
   ngOnInit(): void {
     this.initForm();
