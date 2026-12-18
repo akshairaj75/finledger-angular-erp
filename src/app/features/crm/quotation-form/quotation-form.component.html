@@ -73,6 +73,18 @@
         <span>✕ Reject</span>
       </button>
 
+      <!-- Create Delivery Note Action -->
+      <button
+        type="button"
+        class="btn btn-outline"
+        *ngIf="quoteId() && currentQuotation()?.status === 'ACCEPTED' && !currentQuotation()?.invoiceId"
+        [disabled]="actionInProgress()"
+        (click)="createDeliveryNote()"
+        title="Create a Delivery Note to dispatch stock before invoicing"
+      >
+        <span>🚚 Delivery Note</span>
+      </button>
+
       <!-- Convert to Invoice Action (Section 3.2, 4.3, 4.4) -->
       <button
         type="button"

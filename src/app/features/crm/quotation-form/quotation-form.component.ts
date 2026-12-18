@@ -31,6 +31,7 @@ import { CustomerService } from '../../sales/services/customer.service';
 import { TaxRateService } from '../../sales/services/tax-rate.service';
 import { OpportunityService } from '../services/opportunity.service';
 import { QuotationService } from '../services/quotation.service';
+import { DeliveryNoteService } from '../../sales/services/delivery-note.service';
 
 @Component({
   selector: 'app-quotation-form',
@@ -52,6 +53,7 @@ export class QuotationFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private quotationService = inject(QuotationService);
+  private deliveryNoteService = inject(DeliveryNoteService);
   private customerService = inject(CustomerService);
   private opportunityService = inject(OpportunityService);
   private inventoryService = inject(InventoryService);
@@ -414,6 +416,23 @@ export class QuotationFormComponent implements OnInit {
       error: (err) => {
         this.actionInProgress.set(false);
         this.notificationService.error(err?.error?.message || 'Failed to reject quotation');
+      }
+    });
+  }
+
+  createDeliveryNote(): void {
+    const id = this.quoteId();
+    if (!id) return;
+    this.actionInProgress.set(true);
+    this.deliveryNoteService.createFromQuotation(id).subscribe({
+      next: dn => {
+        this.actionInProgress.set(false);
+        this.notificationService.success(`Delivery Note ${dn.deliveryNo} ready!`);
+        this.router.navigate(['/sales/delivery-notes', dn.id]);
+      },
+      error: err => {
+        this.actionInProgress.set(false);
+        this.notificationService.error(err?.error?.message || 'Failed to create delivery note');
       }
     });
   }
