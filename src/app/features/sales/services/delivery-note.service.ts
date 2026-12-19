@@ -34,8 +34,10 @@ export class DeliveryNoteService {
     return this.http.put<DeliveryNote>(`${this.base}/${id}`, request);
   }
 
-  dispatch(id: number): Observable<DeliveryNote> {
-    return this.http.post<DeliveryNote>(`${this.base}/${id}/dispatch`, {});
+  dispatch(id: number, createBackorder = false): Observable<DeliveryNote> {
+    let params = new HttpParams();
+    if (createBackorder) params = params.set('createBackorder', 'true');
+    return this.http.post<DeliveryNote>(`${this.base}/${id}/dispatch`, {}, { params });
   }
 
   convertToInvoice(id: number, invoiceDate?: string): Observable<ConvertToInvoiceResponse> {

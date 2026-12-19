@@ -38,6 +38,26 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
         </div>
       </div>
 
+      <div *ngIf="dn()?.parentDeliveryNoteId" class="banner banner-info">
+        <span>📦 This is a <strong>Backorder</strong> Delivery Note created for pending items from Delivery Note <strong>#{{ dn()?.parentDeliveryNoteId }}</strong>.</span>
+        <a [routerLink]="['/sales/delivery-notes', dn()?.parentDeliveryNoteId]" class="btn btn-sm btn-outline">View Original DN →</a>
+      </div>
+
+      <div *ngIf="dn()?.status === 'DRAFT' && hasAnyShortage()" class="banner banner-warn">
+        <div>
+          <strong>⚠️ Insufficient stock in selected warehouse</strong>
+          <div class="banner-detail" *ngIf="canSplitAndDispatchAvailable()">
+            You can dispatch the available quantities now and automatically create a <strong>DRAFT Backorder</strong> for the remaining items.
+          </div>
+          <div class="banner-detail" *ngIf="!canSplitAndDispatchAvailable()">
+            Keep this Delivery Note in <strong>DRAFT</strong> until stock arrives (Purchase Bill, Transfer, or Adjustment). It will show <strong>Ready</strong> in Delivery Notes once stocked.
+          </div>
+        </div>
+        <button *ngIf="canSplitAndDispatchAvailable()" type="button" class="btn btn-sm btn-warn" [disabled]="busy()" (click)="dispatchWithBackorder()">
+          🚚 Dispatch Available & Create Backorder
+        </button>
+      </div>
+
       <div *ngIf="dn()?.invoiceId" class="banner">
         <span>🎉 Converted to Sales Invoice <strong>{{ dn()?.invoiceNo || ('#' + dn()?.invoiceId) }}</strong> (stock & COGS already posted by this Delivery Note).</span>
         <a [routerLink]="['/sales/invoices']" [queryParams]="{ q: dn()?.invoiceNo }" class="btn btn-sm btn-primary">View Invoice →</a>
@@ -99,6 +119,9 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                     <span class="stock-pill" [class.stock-low]="isLineOverStock(i)">
                       On Hand: {{ getLineOnHand(i) | number:'1.0-2' }}
                     </span>
+                    <div *ngIf="dn()?.status === 'DRAFT' && isLineOverStock(i)" class="shortage-text">
+                      Short by {{ getLineShortage(i) | number:'1.0-2' }}
+                    </div>
                   </ng-container>
                   <ng-template #serviceLineTpl><span class="muted">N/A</span></ng-template>
                 </td>
@@ -157,6 +180,11 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
     .subtitle { margin: 0.25rem 0 0; color: #64748b; font-size: 0.875rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
     .banner { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.85rem 1rem; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .banner-info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .banner-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .banner-detail { font-size: 0.82rem; margin-top: 0.15rem; font-weight: 400; }
+    .btn-warn { background: #d97706; color: #fff; border: none; padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .shortage-text { margin-top: 0.2rem; font-size: 0.72rem; font-weight: 700; color: #b91c1c; }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.15rem; }
     .card h3 { margin: 0 0 0.85rem; font-size: 1rem; color: #0f172a; }
     .dn-form { display: flex; flex-direction: column; gap: 1rem; }
@@ -306,6 +334,84 @@ export class DeliveryNoteFormComponent implements OnInit {
     if (!itemId) return false;
     const qty = Number(line.get('quantity')?.value || 0);
     return qty > this.getLineOnHand(index);
+  }
+
+  getLineShortage(index: number): number {
+    const line = this.linesArray.at(index);
+    const qty = Number(line?.get('quantity')?.value || 0);
+    return Math.max(0, qty - this.getLineOnHand(index));
+  }
+
+  hasAnyShortage(): boolean {
+    for (let i = 0; i < this.linesArray.length; i++) {
+      if (this.isLineOverStock(i)) return true;
+    }
+    return false;
+  }
+
+  canSplitAndDispatchAvailable(): boolean {
+    let anyDispatchable = false;
+    for (let i = 0; i < this.linesArray.length; i++) {
+      const line = this.linesArray.at(i);
+      const itemId = line?.get('itemId')?.value;
+      const qty = Number(line?.get('quantity')?.value || 0);
+      if (!itemId) {
+        if (qty > 0) anyDispatchable = true;
+        continue;
+      }
+      const available = Math.max(0, Math.min(qty, this.getLineOnHand(i)));
+      if (available > 0) anyDispatchable = true;
+    }
+    return anyDispatchable && this.hasAnyShortage();
+  }
+
+  dispatchWithBackorder(): void {
+    const current = this.dn();
+    if (!current || this.busy() || !this.canSplitAndDispatchAvailable()) return;
+    if (!confirm('Dispatch available stock now and create a DRAFT Backorder Delivery Note for the remaining items?')) return;
+
+    const v = this.form.getRawValue();
+    const dispatchLines = v.lines
+      .map((l: any, idx: number) => {
+        const requested = Number(l.quantity);
+        const qty = l.itemId ? Math.max(0, Math.min(requested, this.getLineOnHand(idx))) : requested;
+        return {
+          lineNo: l.lineNo || idx + 1,
+          quotationLineId: l.quotationLineId || undefined,
+          itemId: l.itemId || undefined,
+          description: l.description,
+          quantity: qty,
+          warehouseId: v.warehouseId ? Number(v.warehouseId) : (l.warehouseId || undefined)
+        };
+      })
+      .filter((l: any) => l.quantity > 0);
+
+    if (dispatchLines.length === 0) return;
+
+    const req: DeliveryNoteRequest = {
+      deliveryDate: v.deliveryDate,
+      warehouseId: v.warehouseId ? Number(v.warehouseId) : undefined,
+      driverName: v.driverName || undefined,
+      vehicleNo: v.vehicleNo || undefined,
+      shippingAddress: v.shippingAddress || undefined,
+      notes: v.notes || undefined,
+      lines: dispatchLines
+    };
+
+    this.busy.set(true);
+    this.dnService.update(current.id, req).pipe(
+      switchMap(() => this.dnService.dispatch(current.id, true))
+    ).subscribe({
+      next: updated => {
+        this.busy.set(false);
+        this.notification.success(`Dispatched available stock on ${updated.deliveryNo}! A DRAFT Backorder was created for the pending items.`);
+        this.load(current.id);
+      },
+      error: err => {
+        this.busy.set(false);
+        this.notification.error(err?.error?.message || 'Failed to split and dispatch delivery note');
+      }
+    });
   }
 
   private buildRequest(): DeliveryNoteRequest {

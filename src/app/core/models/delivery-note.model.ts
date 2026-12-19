@@ -34,6 +34,8 @@ export interface DeliveryNote {
   journalEntryId?: number;
   invoiceId?: number;
   invoiceNo?: string;
+  parentDeliveryNoteId?: number;
+  stockStatus?: 'READY' | 'SHORTAGE' | null;
   lines: DeliveryNoteLine[];
 }
 

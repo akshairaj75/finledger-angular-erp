@@ -69,7 +69,12 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                 <span *ngIf="!dn.quotationId">-</span>
               </td>
               <td>{{ dn.warehouseName || '-' }}</td>
-              <td><span class="pill" [ngClass]="'pill-' + dn.status">{{ dn.status }}</span></td>
+              <td>
+                <span class="pill" [ngClass]="'pill-' + dn.status">{{ dn.status }}</span>
+                <span *ngIf="dn.status === 'DRAFT' && dn.stockStatus === 'READY'" class="stock-badge stock-ready">Ready</span>
+                <span *ngIf="dn.status === 'DRAFT' && dn.stockStatus === 'SHORTAGE'" class="stock-badge stock-shortage">Shortage</span>
+                <span *ngIf="dn.parentDeliveryNoteId" class="bo-tag">Backorder</span>
+              </td>
               <td>
                 <a *ngIf="dn.invoiceNo" [routerLink]="['/sales/invoices']" [queryParams]="{ q: dn.invoiceNo }" class="link">
                   {{ dn.invoiceNo }}
@@ -109,6 +114,10 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
     .pill-DISPATCHED { background: #dbeafe; color: #1d4ed8; }
     .pill-INVOICED { background: #dcfce7; color: #166534; }
     .pill-VOID { background: #fee2e2; color: #991b1b; }
+    .stock-badge { display: inline-block; margin-inline-start: 0.35rem; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; }
+    .stock-ready { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .stock-shortage { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .bo-tag { display: inline-block; margin-inline-start: 0.35rem; padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 600; background: #eff6ff; color: #1d4ed8; }
     .empty-state { padding: 2rem; text-align: center; color: #64748b; }
   `]
 })
