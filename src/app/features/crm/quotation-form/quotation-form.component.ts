@@ -73,6 +73,16 @@ export class QuotationFormComponent implements OnInit {
   loading = signal<boolean>(false);
   saving = signal<boolean>(false);
   actionInProgress = signal<boolean>(false);
+  showConvertModal = signal<boolean>(false);
+  convertInvoiceDate = signal<string>(this.todayIso());
+
+  todayIso(): string {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
 
   // Recent Quotes List view toggle
   recentQuotations = signal<Quotation[]>([]);
@@ -437,14 +447,28 @@ export class QuotationFormComponent implements OnInit {
     });
   }
 
-  convertToInvoice(): void {
+  openConvertModal(): void {
     const id = this.quoteId();
-    if (!id) return;
+    if (!id || this.actionInProgress()) return;
+    this.convertInvoiceDate.set(this.todayIso());
+    this.showConvertModal.set(true);
+  }
+
+  closeConvertModal(): void {
+    if (this.actionInProgress()) return;
+    this.showConvertModal.set(false);
+  }
+
+  confirmConvertToInvoice(): void {
+    const id = this.quoteId();
+    const chosenDate = this.convertInvoiceDate();
+    if (!id || !chosenDate || this.actionInProgress()) return;
     this.actionInProgress.set(true);
 
-    this.quotationService.convertToInvoice(id).subscribe({
+    this.quotationService.convertToInvoice(id, chosenDate).subscribe({
       next: res => {
         this.actionInProgress.set(false);
+        this.showConvertModal.set(false);
         this.notificationService.success(
           `Quotation successfully converted to Sales Invoice ${res.invoiceNo}!`
         );

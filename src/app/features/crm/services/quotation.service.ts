@@ -65,8 +65,10 @@ export class QuotationService {
     return this.http.post<Quotation>(`${this.base}/${id}/reject`, {});
   }
 
-  convertToInvoice(id: number): Observable<ConvertToInvoiceResponse> {
-    return this.http.post<ConvertToInvoiceResponse>(`${this.base}/${id}/convert-to-invoice`, {});
+  convertToInvoice(id: number, invoiceDate?: string): Observable<ConvertToInvoiceResponse> {
+    let params = new HttpParams();
+    if (invoiceDate) params = params.set('invoiceDate', invoiceDate);
+    return this.http.post<ConvertToInvoiceResponse>(`${this.base}/${id}/convert-to-invoice`, {}, { params });
   }
 
   getQuotationPdf(id: number): Observable<Blob> {

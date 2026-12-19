@@ -91,7 +91,7 @@
         class="btn btn-primary"
         *ngIf="quoteId() && currentQuotation()?.status === 'ACCEPTED' && !currentQuotation()?.invoiceId"
         [disabled]="actionInProgress()"
-        (click)="convertToInvoice()"
+        (click)="openConvertModal()"
         title="Convert accepted quote to a draft sales invoice"
       >
         <span>⚡ {{ 'crm.convertToInvoice' | translate }}</span>
@@ -363,3 +363,26 @@
   (closed)="showQuickItemModal.set(false)"
   (created)="onQuickItemCreated($event)"
 />
+
+<div *ngIf="showConvertModal()" class="convert-modal-backdrop" (click)="closeConvertModal()">
+  <div class="convert-modal-card" (click)="$event.stopPropagation()">
+    <h3>Convert to Sales Invoice</h3>
+    <p class="convert-modal-subtitle">
+      Choose the invoice issue date for <strong>{{ currentQuotation()?.quotationNo }}</strong>.
+      The draft invoice can still be edited before posting.
+    </p>
+    <label class="convert-field">
+      <span>Invoice Date *</span>
+      <input type="date" class="form-control" [value]="convertInvoiceDate()" (input)="convertInvoiceDate.set($any($event.target).value)" />
+    </label>
+    <div class="convert-date-hint" *ngIf="currentQuotation()?.quoteDate as qDate">
+      <span>Quoted: <strong>{{ qDate }}</strong></span>
+      <button type="button" class="convert-link-btn" (click)="convertInvoiceDate.set(qDate)">Use quotation date</button>
+      <button type="button" class="convert-link-btn" (click)="convertInvoiceDate.set(todayIso())">Use today</button>
+    </div>
+    <div class="convert-modal-actions">
+      <button type="button" class="btn btn-outline" [disabled]="actionInProgress()" (click)="closeConvertModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" [disabled]="actionInProgress() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">Create Draft Invoice</button>
+    </div>
+  </div>
+</div>

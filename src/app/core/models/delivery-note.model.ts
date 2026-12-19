@@ -11,6 +11,7 @@ export interface DeliveryNoteLine {
   quantity: number;
   unitCost?: number;
   warehouseId?: number;
+  quotedQuantity?: number;
 }
 
 export interface DeliveryNote {

@@ -33,7 +33,7 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
           <button *ngIf="dn()" type="button" class="btn btn-outline" (click)="downloadPdf()">📄 PDF</button>
           <button *ngIf="dn()?.status === 'DRAFT'" type="button" class="btn btn-outline" [disabled]="busy()" (click)="save()">💾 Save</button>
           <button *ngIf="dn()?.status === 'DRAFT'" type="button" class="btn btn-primary" [disabled]="busy()" (click)="dispatch()">🚚 Dispatch Stock</button>
-          <button *ngIf="dn()?.status === 'DISPATCHED'" type="button" class="btn btn-success" [disabled]="busy()" (click)="convertToInvoice()">⚡ Convert to Invoice</button>
+          <button *ngIf="dn()?.status === 'DISPATCHED'" type="button" class="btn btn-success" [disabled]="busy()" (click)="openConvertModal()">⚡ Convert to Invoice</button>
           <button *ngIf="dn()?.status === 'DRAFT' || dn()?.status === 'DISPATCHED'" type="button" class="btn btn-danger-outline" [disabled]="busy()" (click)="voidDn()">Void</button>
         </div>
       </div>
@@ -84,7 +84,8 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                 <th>#</th>
                 <th>Description</th>
                 <th class="text-right" style="width: 170px;">Warehouse Stock</th>
-                <th class="text-right" style="width: 150px;">Quantity</th>
+                <th class="text-right" style="width: 120px;">Quoted</th>
+                <th class="text-right" style="width: 160px;">Quantity</th>
               </tr>
             </thead>
             <tbody formArrayName="lines">
@@ -102,13 +103,50 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                   <ng-template #serviceLineTpl><span class="muted">N/A</span></ng-template>
                 </td>
                 <td class="text-right">
-                  <input type="number" step="0.01" min="0.0001" formControlName="quantity" class="input text-right" [readonly]="dn()?.status !== 'DRAFT'" />
+                  <ng-container *ngIf="line.get('quotedQuantity')?.value != null; else noQuoteTpl">
+                    <span class="quoted-pill">{{ line.get('quotedQuantity')?.value | number:'1.0-2' }}</span>
+                  </ng-container>
+                  <ng-template #noQuoteTpl><span class="muted">-</span></ng-template>
+                </td>
+                <td class="text-right">
+                  <input type="number" step="0.01" min="0.0001"
+                         [attr.max]="line.get('quotedQuantity')?.value ?? null"
+                         formControlName="quantity"
+                         class="input text-right"
+                         [class.input-invalid]="line.get('quantity')?.errors?.['max']"
+                         [readonly]="dn()?.status !== 'DRAFT'" />
+                  <div *ngIf="line.get('quantity')?.errors?.['max']" class="field-error">
+                    Max {{ line.get('quotedQuantity')?.value | number:'1.0-2' }}
+                  </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
       </form>
+
+      <div *ngIf="showConvertModal()" class="modal-backdrop" (click)="closeConvertModal()">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+          <h3>Convert to Sales Invoice</h3>
+          <p class="modal-subtitle">
+            Choose the invoice issue date for <strong>{{ dn()?.deliveryNo }}</strong>.
+            The draft invoice can still be edited before posting.
+          </p>
+          <label class="field">
+            <span>Invoice Date *</span>
+            <input type="date" class="input" [value]="convertInvoiceDate()" (input)="convertInvoiceDate.set($any($event.target).value)" />
+          </label>
+          <div class="dispatch-hint" *ngIf="dn()?.deliveryDate as dDate">
+            <span>Dispatched: <strong>{{ dDate }}</strong></span>
+            <button type="button" class="btn-link" (click)="convertInvoiceDate.set(dDate)">Use dispatch date</button>
+            <button type="button" class="btn-link" (click)="convertInvoiceDate.set(todayIso())">Use today</button>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeConvertModal()">Cancel</button>
+            <button type="button" class="btn btn-success" [disabled]="busy() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">Create Draft Invoice</button>
+          </div>
+        </div>
+      </div>
     </div>
   `,
   styles: [`
@@ -142,7 +180,17 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
     .btn-danger-outline { background: #fff; color: #dc2626; border: 1px solid #fecaca; padding: 0.48rem 0.85rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .stock-pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; background: #ecfdf5; color: #065f46; }
     .stock-low { background: #fef2f2; color: #b91c1c; }
+    .quoted-pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; background: #eff6ff; color: #1d4ed8; }
+    .input-invalid { border-color: #dc2626; }
+    .field-error { margin-top: 0.2rem; font-size: 0.72rem; font-weight: 600; color: #dc2626; }
     .muted { color: #94a3b8; font-size: 0.8rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+    .modal-card { background: #fff; border-radius: 12px; padding: 1.25rem; width: 100%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15); display: flex; flex-direction: column; gap: 0.85rem; }
+    .modal-card h3 { margin: 0; font-size: 1.1rem; color: #0f172a; }
+    .modal-subtitle { margin: 0; font-size: 0.85rem; color: #64748b; }
+    .dispatch-hint { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; font-size: 0.8rem; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 0.75rem; }
+    .btn-link { background: none; border: none; padding: 0; color: #2563eb; font-weight: 600; font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.25rem; }
   `]
 })
 export class DeliveryNoteFormComponent implements OnInit {
@@ -158,6 +206,16 @@ export class DeliveryNoteFormComponent implements OnInit {
   stockByItem = signal<Map<number, StockBalance>>(new Map());
   loading = signal(true);
   busy = signal(false);
+  showConvertModal = signal(false);
+  convertInvoiceDate = signal(this.todayIso());
+
+  todayIso(): string {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
 
   form: FormGroup = this.fb.group({
     deliveryDate: ['', Validators.required],
@@ -201,12 +259,17 @@ export class DeliveryNoteFormComponent implements OnInit {
         });
         this.linesArray.clear();
         for (const l of d.lines) {
+          const qtyValidators = [Validators.required, Validators.min(0.0001)];
+          if (l.quotedQuantity != null) {
+            qtyValidators.push(Validators.max(l.quotedQuantity));
+          }
           this.linesArray.push(this.fb.group({
             lineNo: [l.lineNo],
             quotationLineId: [l.quotationLineId ?? null],
             itemId: [l.itemId ?? null],
             description: [l.description, Validators.required],
-            quantity: [l.quantity, [Validators.required, Validators.min(0.0001)]],
+            quotedQuantity: [l.quotedQuantity ?? null],
+            quantity: [l.quantity, qtyValidators],
             warehouseId: [l.warehouseId ?? null]
           }));
         }
@@ -302,13 +365,27 @@ export class DeliveryNoteFormComponent implements OnInit {
     });
   }
 
-  convertToInvoice(): void {
+  openConvertModal(): void {
     const current = this.dn();
     if (!current || this.busy()) return;
+    this.convertInvoiceDate.set(this.todayIso());
+    this.showConvertModal.set(true);
+  }
+
+  closeConvertModal(): void {
+    if (this.busy()) return;
+    this.showConvertModal.set(false);
+  }
+
+  confirmConvertToInvoice(): void {
+    const current = this.dn();
+    const chosenDate = this.convertInvoiceDate();
+    if (!current || !chosenDate || this.busy()) return;
     this.busy.set(true);
-    this.dnService.convertToInvoice(current.id).subscribe({
+    this.dnService.convertToInvoice(current.id, chosenDate).subscribe({
       next: res => {
         this.busy.set(false);
+        this.showConvertModal.set(false);
         this.notification.success(`Converted to Sales Invoice ${res.invoiceNo}!`);
         this.load(current.id);
       },
