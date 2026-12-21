@@ -26,6 +26,7 @@ export interface Item {
   sku: string;
   barcode?: string;
   name: string;
+  nameAr: string;
   categoryId?: number;
   categoryName?: string;
   itemType: ItemType;
@@ -48,6 +49,7 @@ export interface ItemRequest {
   sku: string;
   barcode?: string;
   name: string;
+  nameAr: string;
   categoryId?: number;
   itemType: ItemType;
   unit?: string;
@@ -96,6 +98,7 @@ export interface StockSummary {
   itemId: number;
   sku: string;
   name: string;
+  nameAr: string;
   categoryId?: number;
   categoryName?: string;
   itemType: ItemType;

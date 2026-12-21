@@ -50,10 +50,14 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
               </div>
             </div>
 
-            <div class="qi-grid qi-grid-name">
+            <div class="qi-grid qi-grid-3">
               <div class="qi-field">
                 <label class="qi-label">Item Name <span class="req">*</span></label>
                 <input type="text" formControlName="name" class="qi-input" placeholder="e.g. Dell XPS 15 32GB RAM" />
+              </div>
+              <div class="qi-field">
+                <label class="qi-label">Arabic Name (الاسم بالعربية) <span class="req">*</span></label>
+                <input type="text" dir="rtl" formControlName="nameAr" class="qi-input" placeholder="مثال: لابتوب ديل" />
               </div>
               <div class="qi-field">
                 <label class="qi-label">Unit <span class="req">*</span></label>
@@ -293,7 +297,8 @@ export class QuickItemModalComponent implements OnChanges {
     sku: ['', [Validators.required, Validators.maxLength(50)]],
     barcode: [''],
     categoryId: [null as number | null],
-    name: ['', [Validators.required, Validators.maxLength(200)]],
+    name: ['', [Validators.required, Validators.maxLength(150)]],
+    nameAr: ['', [Validators.required, Validators.maxLength(150)]],
     unit: ['PCS', Validators.required],
     itemType: ['INVENTORY' as ItemType, Validators.required],
     costingMethod: ['WEIGHTED_AVERAGE' as CostingMethod, Validators.required],
@@ -360,6 +365,7 @@ export class QuickItemModalComponent implements OnChanges {
       barcode: '',
       categoryId: null,
       name: (this.initialName || '').trim(),
+      nameAr: '',
       unit: 'PCS',
       itemType: 'INVENTORY',
       costingMethod: 'WEIGHTED_AVERAGE',
@@ -396,6 +402,7 @@ export class QuickItemModalComponent implements OnChanges {
       barcode: v.barcode?.trim() || undefined,
       categoryId: v.categoryId ? Number(v.categoryId) : undefined,
       name: v.name.trim(),
+      nameAr: v.nameAr.trim(),
       unit: v.unit,
       itemType: v.itemType,
       costingMethod: v.costingMethod,

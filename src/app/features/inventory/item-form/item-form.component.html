@@ -68,7 +68,7 @@
       </div>
 
       <div class="form-grid-3 mt-3">
-        <div class="form-group col-span-2">
+        <div class="form-group">
           <label>{{ 'common.name' | translate }} *</label>
           <input
             type="text"
@@ -78,6 +78,20 @@
           />
           <span class="field-error" *ngIf="itemForm.get('name')?.invalid && itemForm.get('name')?.touched">
             {{ 'common.name' | translate }} {{ 'common.required' | translate }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Arabic Name (الاسم بالعربية) *</label>
+          <input
+            type="text"
+            dir="rtl"
+            formControlName="nameAr"
+            placeholder="مثال: لابتوب ديل"
+            [class.invalid]="itemForm.get('nameAr')?.invalid && itemForm.get('nameAr')?.touched"
+          />
+          <span class="field-error" *ngIf="itemForm.get('nameAr')?.invalid && itemForm.get('nameAr')?.touched">
+            Arabic Name is required
           </span>
         </div>
 
