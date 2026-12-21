@@ -317,7 +317,10 @@
         </thead>
         <tbody>
           <tr *ngFor="let m of movements()">
-            <td class="text-sm">{{ m.movementDate }}</td>
+            <td class="text-sm">
+              {{ m.movementDate | date:'dd-MMM-yyyy' }}
+              <span *ngIf="m.createdAt" class="text-muted"> · {{ m.createdAt | date:'HH:mm' }}</span>
+            </td>
             <td>
               <span class="badge" [ngClass]="getMovementBadgeClass(m.movementType)">
                 {{ m.movementType }}

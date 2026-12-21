@@ -227,7 +227,10 @@
         </thead>
         <tbody>
           <tr *ngFor="let m of movements()">
-            <td class="date-cell">{{ m.movementDate | date:'dd-MMM-yyyy HH:mm' }}</td>
+            <td class="date-cell">
+              {{ m.movementDate | date:'dd-MMM-yyyy' }}
+              <span *ngIf="m.createdAt" class="text-muted"> · {{ m.createdAt | date:'HH:mm' }}</span>
+            </td>
             <td>
               <span class="type-pill" [ngClass]="'pill-' + m.movementType.toLowerCase()">
                 {{ m.movementType }}
