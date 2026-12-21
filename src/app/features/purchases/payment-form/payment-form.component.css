@@ -449,3 +449,29 @@
 .mt-3 { margin-top: 0.75rem; }
 .mt-4 { margin-top: 1rem; }
 
+
+.pending-note-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 0.875rem;
+}
+
+.pending-note-link {
+  color: #b45309;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pending-note-link:hover {
+  text-decoration: underline;
+}

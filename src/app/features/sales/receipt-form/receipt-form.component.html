@@ -156,6 +156,17 @@
         </div>
       </div>
 
+      <!-- Pending Credit Notes Warning -->
+      <div *ngIf="selectedCustomer() && pendingCreditNoteCount() > 0" class="pending-note-banner">
+        <span>
+          <strong>⚠️ Pending Credit Note{{ pendingCreditNoteCount() > 1 ? 's' : '' }}:</strong>
+          This customer has <strong>{{ pendingCreditNoteTotal() | number:'1.2-2' }} {{ receiptForm.get('currencyCode')?.value || baseCurrency() }}</strong>
+          in {{ pendingCreditNoteCount() }} unused Credit Note{{ pendingCreditNoteCount() > 1 ? 's' : '' }}.
+          Apply them from Sales Invoices before recording a full receipt.
+        </span>
+        <a routerLink="/sales/invoices" class="pending-note-link">Open Sales Invoices →</a>
+      </div>
+
       <!-- State: No Customer Selected -->
       <div *ngIf="!selectedCustomer()" class="empty-state">
         <p>{{ 'sales.selectCustomerPrompt' | translate }}</p>

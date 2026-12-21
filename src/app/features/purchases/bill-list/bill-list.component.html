@@ -161,66 +161,98 @@
               </span>
             </td>
             <td class="text-right actions-col" (click)="$event.stopPropagation()">
-              <!-- Action: Approve (for DRAFT) -->
-              <ng-container *appHasPermission="'BILL_APPROVE'">
-                <button
-                  *ngIf="b.status === 'DRAFT'"
-                  (click)="approveBill(b, $event)"
-                  class="btn btn-primary btn-xs"
-                  [disabled]="approvingId() === b.id"
-                  [title]="'accounting.postEntry' | translate"
-                >
-                  {{ approvingId() === b.id ? ('common.loading' | translate) : ('common.approve' | translate) }}
-                </button>
-              </ng-container>
+              <div class="row-actions">
+                <!-- Primary Contextual Action -->
+                <ng-container *appHasPermission="'BILL_APPROVE'">
+                  <button
+                    *ngIf="b.status === 'DRAFT'"
+                    (click)="approveBill(b, $event)"
+                    class="btn btn-primary btn-xs"
+                    [disabled]="approvingId() === b.id"
+                    [title]="'accounting.postEntry' | translate"
+                  >
+                    {{ approvingId() === b.id ? ('common.loading' | translate) : ('common.approve' | translate) }}
+                  </button>
+                </ng-container>
 
-              <!-- Action: Return / Debit Note (for approved BILL) -->
-              <ng-container *appHasPermission="'BILL_CREATE'">
-                <button
-                  *ngIf="b.docType === 'BILL' && b.status !== 'DRAFT' && b.status !== 'VOID'"
-                  (click)="createDebitNote(b, $event)"
-                  class="btn btn-outline btn-xs ml-1"
-                  title="Issue Debit Note / Purchase Return"
-                >
-                  Return / DN
-                </button>
-              </ng-container>
+                <ng-container *appHasPermission="'BILL_APPROVE'">
+                  <button
+                    *ngIf="isOpenDebitNote(b)"
+                    (click)="openRefundModal(b, $event)"
+                    class="btn btn-primary btn-xs"
+                    title="Record Cash / Bank Refund Received from Vendor"
+                  >
+                    Refund
+                  </button>
+                </ng-container>
 
-              <!-- Action: Apply Debit Note to Open Bill -->
-              <ng-container *appHasPermission="'BILL_APPROVE'">
-                <button
-                  *ngIf="b.docType === 'DEBIT_NOTE' && (b.status === 'APPROVED' || b.status === 'PARTIAL') && b.balanceDue > 0"
-                  (click)="openApplyModal(b, $event)"
-                  class="btn btn-outline btn-xs ml-1"
-                  title="Apply Debit Note to Unpaid Bill"
-                >
-                  Apply
-                </button>
-              </ng-container>
+                <ng-container *appHasPermission="'BILL_CREATE'">
+                  <button
+                    *ngIf="b.docType === 'BILL' && b.status !== 'DRAFT' && b.status !== 'VOID'"
+                    (click)="createDebitNote(b, $event)"
+                    class="btn btn-outline btn-xs"
+                    title="Issue Debit Note / Purchase Return"
+                  >
+                    Return / DN
+                  </button>
+                </ng-container>
 
-              <!-- Action: Vendor Refund (for open DEBIT_NOTE) -->
-              <ng-container *appHasPermission="'BILL_APPROVE'">
                 <button
-                  *ngIf="b.docType === 'DEBIT_NOTE' && (b.status === 'APPROVED' || b.status === 'PARTIAL') && b.balanceDue > 0"
-                  (click)="openRefundModal(b, $event)"
-                  class="btn btn-primary btn-xs ml-1"
-                  title="Record Cash / Bank Refund Received from Vendor"
+                  *ngIf="b.status === 'VOID' || (b.docType === 'DEBIT_NOTE' && !isOpenDebitNote(b) && b.status !== 'DRAFT')"
+                  (click)="viewDetails(b)"
+                  class="btn btn-outline btn-xs"
+                  title="View Details"
                 >
-                  Refund
+                  View
                 </button>
-              </ng-container>
 
-              <!-- Action: Void (for non-VOID) -->
-              <ng-container *appHasPermission="'BILL_VOID'">
+                <!-- Compact More Actions Menu -->
                 <button
-                  *ngIf="b.status !== 'VOID'"
-                  (click)="openVoidModal(b, $event)"
-                  class="btn btn-outline btn-xs btn-danger-hover ml-1"
-                  [title]="'common.void' | translate"
+                  type="button"
+                  class="btn-icon-menu"
+                  [class.active]="openMenuId() === b.id"
+                  (click)="toggleActionMenu(b, $event)"
+                  title="More actions"
+                  aria-label="More actions"
                 >
-                  {{ 'common.void' | translate }}
+                  ⋮
                 </button>
-              </ng-container>
+
+                <div
+                  *ngIf="openMenuId() === b.id"
+                  class="action-menu-dropdown"
+                  [style.top.px]="menuPos().top"
+                  [style.right.px]="menuPos().right"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button type="button" class="action-menu-item" (click)="closeActionMenu(); viewDetails(b)">
+                    View Details
+                  </button>
+
+                  <ng-container *appHasPermission="'BILL_APPROVE'">
+                    <button
+                      type="button"
+                      class="action-menu-item"
+                      *ngIf="isOpenDebitNote(b)"
+                      (click)="closeActionMenu(); openApplyModal(b, $event)"
+                    >
+                      Apply to Bill
+                    </button>
+                  </ng-container>
+
+                  <ng-container *appHasPermission="'BILL_VOID'">
+                    <div *ngIf="b.status !== 'VOID'" class="action-menu-divider"></div>
+                    <button
+                      type="button"
+                      class="action-menu-item danger"
+                      *ngIf="b.status !== 'VOID'"
+                      (click)="closeActionMenu(); openVoidModal(b, $event)"
+                    >
+                      {{ 'common.void' | translate }}
+                    </button>
+                  </ng-container>
+                </div>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -421,7 +453,7 @@
           </div>
         </div>
 
-        <div class="modal-footer">
+        <div class="modal-footer modal-footer-wrap">
           <div class="footer-left">
             <button
               *ngIf="sb.status === 'DRAFT'"
@@ -432,35 +464,37 @@
               {{ approvingId() === sb.id ? ('common.loading' | translate) : ('purchases.postBill' | translate) }}
             </button>
             <button
-              *ngIf="sb.docType === 'BILL' && sb.status !== 'DRAFT' && sb.status !== 'VOID'"
-              (click)="createDebitNote(sb)"
-              class="btn btn-outline ml-1"
-            >
-              Return / Debit Note
-            </button>
-            <button
-              *ngIf="sb.docType === 'DEBIT_NOTE' && (sb.status === 'APPROVED' || sb.status === 'PARTIAL') && sb.balanceDue > 0"
-              (click)="openApplyModal(sb)"
-              class="btn btn-outline ml-1"
-            >
-              Apply to Bill
-            </button>
-            <button
-              *ngIf="sb.docType === 'DEBIT_NOTE' && (sb.status === 'APPROVED' || sb.status === 'PARTIAL') && sb.balanceDue > 0"
+              *ngIf="isOpenDebitNote(sb)"
               (click)="openRefundModal(sb)"
-              class="btn btn-primary ml-1"
+              class="btn btn-primary"
             >
               Record Refund
             </button>
             <button
+              *ngIf="isOpenDebitNote(sb)"
+              (click)="openApplyModal(sb)"
+              class="btn btn-outline"
+            >
+              Apply to Bill
+            </button>
+            <button
+              *ngIf="sb.docType === 'BILL' && sb.status !== 'DRAFT' && sb.status !== 'VOID'"
+              (click)="createDebitNote(sb)"
+              class="btn btn-outline"
+            >
+              Return / Debit Note
+            </button>
+          </div>
+          <div class="footer-right">
+            <button
               *ngIf="sb.status !== 'VOID'"
               (click)="openVoidModal(sb)"
-              class="btn btn-outline btn-danger-hover ml-1"
+              class="btn btn-outline btn-danger-hover"
             >
               {{ 'purchases.voidBill' | translate }}
             </button>
+            <button (click)="closeDetailModal()" class="btn btn-secondary">{{ 'common.close' | translate }}</button>
           </div>
-          <button (click)="closeDetailModal()" class="btn btn-secondary">{{ 'common.close' | translate }}</button>
         </div>
       </div>
     </div>

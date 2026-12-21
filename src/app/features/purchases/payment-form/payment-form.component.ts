@@ -14,6 +14,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../../sales/services/bank-account.service';
 import { PaymentService } from '../services/payment.service';
+import { BillService } from '../services/bill.service';
 import { VendorService } from '../services/vendor.service';
 
 interface EditableOpenBill extends OpenBill {
@@ -33,6 +34,7 @@ export class PaymentFormComponent implements OnInit {
   baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private vendorService = inject(VendorService);
+  private billService = inject(BillService);
   private paymentService = inject(PaymentService);
   private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
@@ -47,6 +49,8 @@ export class PaymentFormComponent implements OnInit {
   selectedBankAccount = signal<BankAccount | null>(null);
 
   openBills = signal<EditableOpenBill[]>([]);
+  pendingDebitNoteCount = signal(0);
+  pendingDebitNoteTotal = signal(0);
   loadingBills = signal(false);
   submitting = signal(false);
   private formAmount = signal(0);
@@ -118,11 +122,33 @@ export class PaymentFormComponent implements OnInit {
   onVendorPicked(vendor: Vendor | null): void {
     this.selectedVendor.set(vendor);
     this.openBills.set([]);
+    this.pendingDebitNoteCount.set(0);
+    this.pendingDebitNoteTotal.set(0);
 
     if (vendor) {
       this.paymentForm.patchValue({ currencyCode: vendor.currencyCode || this.baseCurrency() });
       this.loadOpenBills(vendor.id);
+      this.loadPendingDebitNotes(vendor.id);
     }
+  }
+
+  private loadPendingDebitNotes(vendorId: number): void {
+    this.billService.getBills({ vendorId, size: 100 }).subscribe({
+      next: page => {
+        const pending = (page.content || []).filter(
+          b => b.docType === 'DEBIT_NOTE'
+            && (b.status === 'APPROVED' || b.status === 'PARTIAL')
+            && b.balanceDue > 0
+        );
+        this.pendingDebitNoteCount.set(pending.length);
+        const total = pending.reduce((sum, b) => sum + (b.balanceDue || 0), 0);
+        this.pendingDebitNoteTotal.set(Math.round(total * 100) / 100);
+      },
+      error: () => {
+        this.pendingDebitNoteCount.set(0);
+        this.pendingDebitNoteTotal.set(0);
+      }
+    });
   }
 
   onVendorChange(event: Event): void {

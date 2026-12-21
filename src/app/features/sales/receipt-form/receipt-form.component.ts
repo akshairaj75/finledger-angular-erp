@@ -13,6 +13,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { AuthService } from '../../../core/auth/auth.service';
 import { BankAccountService } from '../services/bank-account.service';
 import { CustomerService } from '../services/customer.service';
+import { InvoiceService } from '../services/invoice.service';
 import { ReceiptService } from '../services/receipt.service';
 
 interface EditableOpenInvoice extends OpenInvoice {
@@ -32,6 +33,7 @@ export class ReceiptFormComponent implements OnInit {
   baseCurrency = this.authService.baseCurrency;
   private router = inject(Router);
   private customerService = inject(CustomerService);
+  private invoiceService = inject(InvoiceService);
   private receiptService = inject(ReceiptService);
   private bankAccountService = inject(BankAccountService);
   private notificationService = inject(NotificationService);
@@ -46,6 +48,8 @@ export class ReceiptFormComponent implements OnInit {
   selectedBankAccount = signal<BankAccount | null>(null);
 
   openInvoices = signal<EditableOpenInvoice[]>([]);
+  pendingCreditNoteCount = signal(0);
+  pendingCreditNoteTotal = signal(0);
   loadingInvoices = signal(false);
   submitting = signal(false);
   private formAmount = signal(0);
@@ -117,11 +121,31 @@ export class ReceiptFormComponent implements OnInit {
   onCustomerPicked(customer: Customer | null): void {
     this.selectedCustomer.set(customer);
     this.openInvoices.set([]);
+    this.pendingCreditNoteCount.set(0);
+    this.pendingCreditNoteTotal.set(0);
 
     if (customer) {
       this.receiptForm.patchValue({ currencyCode: customer.currencyCode || this.baseCurrency() });
       this.loadOpenInvoices(customer.id);
+      this.loadPendingCreditNotes(customer.id);
     }
+  }
+
+  private loadPendingCreditNotes(customerId: number): void {
+    this.invoiceService.getInvoices({ customerId, docType: 'CREDIT_NOTE', size: 100 }).subscribe({
+      next: page => {
+        const pending = (page.content || []).filter(
+          i => (i.status === 'SENT' || i.status === 'PARTIAL') && i.balanceDue > 0
+        );
+        this.pendingCreditNoteCount.set(pending.length);
+        const total = pending.reduce((sum, i) => sum + (i.balanceDue || 0), 0);
+        this.pendingCreditNoteTotal.set(Math.round(total * 100) / 100);
+      },
+      error: () => {
+        this.pendingCreditNoteCount.set(0);
+        this.pendingCreditNoteTotal.set(0);
+      }
+    });
   }
 
   onCustomerChange(event: Event): void {

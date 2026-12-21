@@ -171,100 +171,143 @@
               </span>
             </td>
             <td class="text-right actions-col" (click)="$event.stopPropagation()">
-              <!-- Action: Send (for DRAFT) -->
-              <ng-container *appHasPermission="'INVOICE_SEND'">
+              <div class="row-actions">
+                <!-- Primary Contextual Action -->
+                <ng-container *appHasPermission="'INVOICE_SEND'">
+                  <button
+                    *ngIf="inv.status === 'DRAFT'"
+                    (click)="sendInvoice(inv, $event)"
+                    class="btn btn-primary btn-xs"
+                    [disabled]="sendingId() === inv.id"
+                    title="Post to GL & Send Invoice"
+                  >
+                    {{ sendingId() === inv.id ? 'Posting...' : 'Send' }}
+                  </button>
+                </ng-container>
+
+                <ng-container *appHasPermission="'INVOICE_SEND'">
+                  <button
+                    *ngIf="isOpenCreditNote(inv)"
+                    (click)="openRefundModal(inv, $event)"
+                    class="btn btn-primary btn-xs"
+                    title="Record Cash / Bank Refund for Credit Note"
+                  >
+                    Refund
+                  </button>
+                </ng-container>
+
+                <ng-container *appHasPermission="'INVOICE_SEND'">
+                  <button
+                    *ngIf="inv.status !== 'DRAFT' && !isOpenCreditNote(inv) && needsZatcaSubmit(inv)"
+                    (click)="submitToZatca(inv, $event)"
+                    class="btn btn-primary btn-xs"
+                    [disabled]="zatcaSubmittingId() === inv.id"
+                    title="Submit invoice to ZATCA Phase 2"
+                  >
+                    {{ zatcaSubmittingId() === inv.id ? 'ZATCA...' : (inv.zatcaStatus === 'REJECTED' ? 'Retry ZATCA' : 'Submit ZATCA') }}
+                  </button>
+                </ng-container>
+
                 <button
-                  *ngIf="inv.status === 'DRAFT'"
-                  (click)="sendInvoice(inv, $event)"
-                  class="btn btn-primary btn-xs"
-                  [disabled]="sendingId() === inv.id"
-                  title="Post to GL & Send Invoice"
+                  *ngIf="inv.status === 'VOID' || (inv.status !== 'DRAFT' && !isOpenCreditNote(inv) && !needsZatcaSubmit(inv))"
+                  (click)="downloadPdf(inv, $event)"
+                  class="btn btn-outline btn-xs"
+                  [disabled]="pdfLoadingId() === inv.id"
+                  title="Download / View PDF"
                 >
-                  {{ sendingId() === inv.id ? 'Posting...' : 'Send' }}
+                  {{ pdfLoadingId() === inv.id ? 'PDF...' : 'PDF' }}
                 </button>
-              </ng-container>
 
-              <!-- Action: Submit / Retry ZATCA -->
-              <ng-container *appHasPermission="'INVOICE_SEND'">
+                <!-- Compact More Actions Menu -->
                 <button
-                  *ngIf="inv.status !== 'DRAFT' && inv.status !== 'VOID' && inv.zatcaStatus !== 'CLEARED' && inv.zatcaStatus !== 'REPORTED' && inv.zatcaStatus !== 'WARNING'"
-                  (click)="submitToZatca(inv, $event)"
-                  class="btn btn-primary btn-xs ml-1"
-                  [disabled]="zatcaSubmittingId() === inv.id"
-                  title="Submit invoice to ZATCA Phase 2"
+                  type="button"
+                  class="btn-icon-menu"
+                  [class.active]="openMenuId() === inv.id"
+                  (click)="toggleActionMenu(inv, $event)"
+                  title="More actions"
+                  aria-label="More actions"
                 >
-                  {{ zatcaSubmittingId() === inv.id ? 'ZATCA...' : (inv.zatcaStatus === 'REJECTED' ? 'Retry ZATCA' : 'Submit to ZATCA') }}
+                  ⋮
                 </button>
-              </ng-container>
 
-              <!-- Action: Download ZATCA XML -->
-              <button
-                *ngIf="inv.zatcaStatus && inv.zatcaStatus !== 'NOT_SUBMITTED'"
-                (click)="downloadZatcaXml(inv, $event)"
-                class="btn btn-outline btn-xs ml-1"
-                [disabled]="zatcaXmlLoadingId() === inv.id"
-                title="Download ZATCA UBL XML"
-              >
-                {{ zatcaXmlLoadingId() === inv.id ? 'XML...' : 'XML' }}
-              </button>
-
-              <!-- Action: Preview PDF -->
-              <button
-                (click)="downloadPdf(inv, $event)"
-                class="btn btn-outline btn-xs ml-1"
-                [disabled]="pdfLoadingId() === inv.id"
-                title="Download / View PDF"
-              >
-                {{ pdfLoadingId() === inv.id ? 'PDF...' : 'PDF' }}
-              </button>
-
-              <!-- Action: Create Credit Note / Partial Return -->
-              <ng-container *appHasPermission="'INVOICE_CREATE'">
-                <button
-                  *ngIf="inv.docType === 'INVOICE' && inv.status !== 'DRAFT' && inv.status !== 'VOID'"
-                  (click)="createCreditNote(inv, $event)"
-                  class="btn btn-outline btn-xs ml-1"
-                  title="Issue Credit Note / Partial Sales Return (ZATCA 381)"
+                <div
+                  *ngIf="openMenuId() === inv.id"
+                  class="action-menu-dropdown"
+                  [style.top.px]="menuPos().top"
+                  [style.right.px]="menuPos().right"
+                  (click)="$event.stopPropagation()"
                 >
-                  Return / CN
-                </button>
-              </ng-container>
+                  <button type="button" class="action-menu-item" (click)="closeActionMenu(); viewDetails(inv)">
+                    View Details
+                  </button>
 
-              <!-- Action: Apply Credit Note to Open Invoice -->
-              <ng-container *appHasPermission="'INVOICE_SEND'">
-                <button
-                  *ngIf="inv.docType === 'CREDIT_NOTE' && (inv.status === 'SENT' || inv.status === 'PARTIAL') && inv.balanceDue > 0"
-                  (click)="openApplyModal(inv, $event)"
-                  class="btn btn-outline btn-xs ml-1"
-                  title="Apply Credit Note to Unpaid Invoice"
-                >
-                  Apply
-                </button>
-              </ng-container>
+                  <button
+                    type="button"
+                    class="action-menu-item"
+                    *ngIf="inv.status === 'DRAFT' || isOpenCreditNote(inv) || needsZatcaSubmit(inv)"
+                    (click)="closeActionMenu(); downloadPdf(inv, $event)"
+                    [disabled]="pdfLoadingId() === inv.id"
+                  >
+                    {{ pdfLoadingId() === inv.id ? 'Downloading PDF...' : 'Download PDF' }}
+                  </button>
 
-              <!-- Action: Refund Credit Note -->
-              <ng-container *appHasPermission="'INVOICE_SEND'">
-                <button
-                  *ngIf="inv.docType === 'CREDIT_NOTE' && (inv.status === 'SENT' || inv.status === 'PARTIAL') && inv.balanceDue > 0"
-                  (click)="openRefundModal(inv, $event)"
-                  class="btn btn-primary btn-xs ml-1"
-                  title="Record Cash / Bank Refund for Credit Note"
-                >
-                  Refund
-                </button>
-              </ng-container>
+                  <button
+                    type="button"
+                    class="action-menu-item"
+                    *ngIf="inv.zatcaStatus && inv.zatcaStatus !== 'NOT_SUBMITTED'"
+                    (click)="closeActionMenu(); downloadZatcaXml(inv, $event)"
+                    [disabled]="zatcaXmlLoadingId() === inv.id"
+                  >
+                    {{ zatcaXmlLoadingId() === inv.id ? 'Downloading XML...' : 'Download ZATCA XML' }}
+                  </button>
 
-              <!-- Action: Void (for non-VOID) -->
-              <ng-container *appHasPermission="'INVOICE_VOID'">
-                <button
-                  *ngIf="inv.status !== 'VOID'"
-                  (click)="openVoidModal(inv, $event)"
-                  class="btn btn-outline btn-xs btn-danger-hover ml-1"
-                  title="Void Invoice"
-                >
-                  Void
-                </button>
-              </ng-container>
+                  <ng-container *appHasPermission="'INVOICE_SEND'">
+                    <button
+                      type="button"
+                      class="action-menu-item"
+                      *ngIf="isOpenCreditNote(inv) && needsZatcaSubmit(inv)"
+                      (click)="closeActionMenu(); submitToZatca(inv, $event)"
+                      [disabled]="zatcaSubmittingId() === inv.id"
+                    >
+                      {{ inv.zatcaStatus === 'REJECTED' ? 'Retry ZATCA' : 'Submit to ZATCA' }}
+                    </button>
+                  </ng-container>
+
+                  <ng-container *appHasPermission="'INVOICE_CREATE'">
+                    <button
+                      type="button"
+                      class="action-menu-item"
+                      *ngIf="inv.docType === 'INVOICE' && inv.status !== 'DRAFT' && inv.status !== 'VOID'"
+                      (click)="closeActionMenu(); createCreditNote(inv, $event)"
+                    >
+                      Return / Credit Note
+                    </button>
+                  </ng-container>
+
+                  <ng-container *appHasPermission="'INVOICE_SEND'">
+                    <button
+                      type="button"
+                      class="action-menu-item"
+                      *ngIf="isOpenCreditNote(inv)"
+                      (click)="closeActionMenu(); openApplyModal(inv, $event)"
+                    >
+                      Apply to Invoice
+                    </button>
+                  </ng-container>
+
+                  <ng-container *appHasPermission="'INVOICE_VOID'">
+                    <div *ngIf="inv.status !== 'VOID'" class="action-menu-divider"></div>
+                    <button
+                      type="button"
+                      class="action-menu-item danger"
+                      *ngIf="inv.status !== 'VOID'"
+                      (click)="closeActionMenu(); openVoidModal(inv, $event)"
+                    >
+                      Void Invoice
+                    </button>
+                  </ng-container>
+                </div>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -483,7 +526,7 @@
           </div>
         </div>
 
-        <div class="modal-footer">
+        <div class="modal-footer modal-footer-wrap">
           <div class="footer-left">
             <button
               *ngIf="selInv.status === 'DRAFT'"
@@ -494,58 +537,61 @@
               {{ sendingId() === selInv.id ? ('common.loading' | translate) : ('sales.postInvoice' | translate) }}
             </button>
             <button
-              *ngIf="selInv.status !== 'DRAFT' && selInv.status !== 'VOID' && selInv.zatcaStatus !== 'CLEARED' && selInv.zatcaStatus !== 'REPORTED' && selInv.zatcaStatus !== 'WARNING'"
+              *ngIf="isOpenCreditNote(selInv)"
+              (click)="openRefundModal(selInv)"
+              class="btn btn-primary"
+            >
+              Record Refund
+            </button>
+            <button
+              *ngIf="needsZatcaSubmit(selInv)"
               (click)="submitToZatca(selInv)"
-              class="btn btn-primary ml-1"
+              class="btn"
+              [ngClass]="isOpenCreditNote(selInv) ? 'btn-outline' : 'btn-primary'"
               [disabled]="zatcaSubmittingId() === selInv.id"
             >
               {{ zatcaSubmittingId() === selInv.id ? 'Submitting...' : (selInv.zatcaStatus === 'REJECTED' ? 'Retry ZATCA' : 'Submit to ZATCA') }}
             </button>
             <button
-              *ngIf="selInv.zatcaStatus && selInv.zatcaStatus !== 'NOT_SUBMITTED'"
-              (click)="downloadZatcaXml(selInv)"
-              class="btn btn-outline ml-1"
-              [disabled]="zatcaXmlLoadingId() === selInv.id"
+              *ngIf="isOpenCreditNote(selInv)"
+              (click)="openApplyModal(selInv)"
+              class="btn btn-outline"
             >
-              {{ zatcaXmlLoadingId() === selInv.id ? 'Downloading...' : 'Download XML' }}
+              Apply to Invoice
+            </button>
+            <button
+              *ngIf="selInv.docType === 'INVOICE' && selInv.status !== 'DRAFT' && selInv.status !== 'VOID'"
+              (click)="createCreditNote(selInv)"
+              class="btn btn-outline"
+            >
+              Return / Credit Note
             </button>
             <button
               (click)="downloadPdf(selInv)"
-              class="btn btn-outline ml-1"
+              class="btn btn-outline"
               [disabled]="pdfLoadingId() === selInv.id"
             >
               {{ pdfLoadingId() === selInv.id ? ('common.loading' | translate) : ('sales.downloadPdf' | translate) }}
             </button>
             <button
-              *ngIf="selInv.docType === 'CREDIT_NOTE' && (selInv.status === 'SENT' || selInv.status === 'PARTIAL') && selInv.balanceDue > 0"
-              (click)="openApplyModal(selInv)"
-              class="btn btn-outline ml-1"
+              *ngIf="selInv.zatcaStatus && selInv.zatcaStatus !== 'NOT_SUBMITTED'"
+              (click)="downloadZatcaXml(selInv)"
+              class="btn btn-outline"
+              [disabled]="zatcaXmlLoadingId() === selInv.id"
             >
-              Apply to Invoice
+              {{ zatcaXmlLoadingId() === selInv.id ? 'Downloading...' : 'Download XML' }}
             </button>
-            <button
-              *ngIf="selInv.docType === 'CREDIT_NOTE' && (selInv.status === 'SENT' || selInv.status === 'PARTIAL') && selInv.balanceDue > 0"
-              (click)="openRefundModal(selInv)"
-              class="btn btn-primary ml-1"
-            >
-              Record Refund
-            </button>
-            <button
-              *ngIf="selInv.docType === 'INVOICE' && selInv.status !== 'DRAFT' && selInv.status !== 'VOID'"
-              (click)="createCreditNote(selInv)"
-              class="btn btn-outline ml-1"
-            >
-              Return / Credit Note
-            </button>
+          </div>
+          <div class="footer-right">
             <button
               *ngIf="selInv.status !== 'VOID'"
               (click)="openVoidModal(selInv)"
-              class="btn btn-outline btn-danger-hover ml-1"
+              class="btn btn-outline btn-danger-hover"
             >
               {{ 'sales.voidInvoice' | translate }}
             </button>
+            <button (click)="closeDetailModal()" class="btn btn-secondary">{{ 'common.close' | translate }}</button>
           </div>
-          <button (click)="closeDetailModal()" class="btn btn-secondary">{{ 'common.close' | translate }}</button>
         </div>
       </div>
     </div>

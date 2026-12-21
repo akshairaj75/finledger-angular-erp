@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
@@ -79,6 +79,54 @@ export class InvoiceListComponent implements OnInit {
   zatcaSubmittingId = signal<number | null>(null);
   zatcaXmlLoadingId = signal<number | null>(null);
   zatcaErrorInvoice = signal<Invoice | null>(null);
+
+  // Row action dropdown menu
+  openMenuId = signal<number | null>(null);
+  menuPos = signal<{ top: number; right: number }>({ top: 0, right: 0 });
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.openMenuId() !== null) {
+      this.openMenuId.set(null);
+    }
+  }
+
+  toggleActionMenu(inv: Invoice, event: Event): void {
+    event.stopPropagation();
+    if (this.openMenuId() === inv.id) {
+      this.openMenuId.set(null);
+      return;
+    }
+    const btn = event.currentTarget as HTMLElement | null;
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      const estimatedMenuHeight = 240;
+      const openUpward = rect.bottom + estimatedMenuHeight > window.innerHeight && rect.top > estimatedMenuHeight;
+      this.menuPos.set({
+        top: openUpward ? rect.top - estimatedMenuHeight : rect.bottom + 4,
+        right: Math.max(12, window.innerWidth - rect.right)
+      });
+    }
+    this.openMenuId.set(inv.id);
+  }
+
+  closeActionMenu(): void {
+    this.openMenuId.set(null);
+  }
+
+  needsZatcaSubmit(inv: Invoice): boolean {
+    return inv.status !== 'DRAFT'
+      && inv.status !== 'VOID'
+      && inv.zatcaStatus !== 'CLEARED'
+      && inv.zatcaStatus !== 'REPORTED'
+      && inv.zatcaStatus !== 'WARNING';
+  }
+
+  isOpenCreditNote(inv: Invoice): boolean {
+    return inv.docType === 'CREDIT_NOTE'
+      && (inv.status === 'SENT' || inv.status === 'PARTIAL')
+      && inv.balanceDue > 0;
+  }
 
   // Refund Credit Note Modal
   bankAccounts = signal<BankAccount[]>([]);

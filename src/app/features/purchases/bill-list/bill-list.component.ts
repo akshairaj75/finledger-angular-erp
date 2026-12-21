@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
@@ -75,6 +75,46 @@ export class BillListComponent implements OnInit {
 
   // Approving
   approvingId = signal<number | null>(null);
+
+  // Row action dropdown menu
+  openMenuId = signal<number | null>(null);
+  menuPos = signal<{ top: number; right: number }>({ top: 0, right: 0 });
+
+  @HostListener('document:click')
+  onDocumentClick(): void {
+    if (this.openMenuId() !== null) {
+      this.openMenuId.set(null);
+    }
+  }
+
+  toggleActionMenu(bill: Bill, event: Event): void {
+    event.stopPropagation();
+    if (this.openMenuId() === bill.id) {
+      this.openMenuId.set(null);
+      return;
+    }
+    const btn = event.currentTarget as HTMLElement | null;
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      const estimatedMenuHeight = 190;
+      const openUpward = rect.bottom + estimatedMenuHeight > window.innerHeight && rect.top > estimatedMenuHeight;
+      this.menuPos.set({
+        top: openUpward ? rect.top - estimatedMenuHeight : rect.bottom + 4,
+        right: Math.max(12, window.innerWidth - rect.right)
+      });
+    }
+    this.openMenuId.set(bill.id);
+  }
+
+  closeActionMenu(): void {
+    this.openMenuId.set(null);
+  }
+
+  isOpenDebitNote(bill: Bill): boolean {
+    return bill.docType === 'DEBIT_NOTE'
+      && (bill.status === 'APPROVED' || bill.status === 'PARTIAL')
+      && bill.balanceDue > 0;
+  }
 
   // Vendor Refund Modal (for DEBIT_NOTE)
   bankAccounts = signal<BankAccount[]>([]);

@@ -160,6 +160,17 @@
         </div>
       </div>
 
+      <!-- Pending Debit Notes Warning -->
+      <div *ngIf="selectedVendor() && pendingDebitNoteCount() > 0" class="pending-note-banner">
+        <span>
+          <strong>⚠️ Pending Debit Note{{ pendingDebitNoteCount() > 1 ? 's' : '' }}:</strong>
+          This vendor has <strong>{{ pendingDebitNoteTotal() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}</strong>
+          in {{ pendingDebitNoteCount() }} unused Debit Note{{ pendingDebitNoteCount() > 1 ? 's' : '' }}.
+          Apply them from Vendor Bills before paying to avoid overpaying.
+        </span>
+        <a routerLink="/purchases/bills" class="pending-note-link">Open Vendor Bills →</a>
+      </div>
+
       <!-- State: No Vendor Selected -->
       <div *ngIf="!selectedVendor()" class="empty-state">
         <p>{{ 'purchases.selectVendorPrompt' | translate }}</p>
