@@ -632,7 +632,7 @@ export class LoginComponent {
       next: (me) => {
         this.loading.set(false);
         this.notificationService.success(`Welcome back, ${me.user.fullName}`);
-        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || this.authService.getDefaultLandingRoute();
         this.router.navigateByUrl(returnUrl);
       },
       error: (err) => {

@@ -1293,44 +1293,54 @@ export class ReportViewerComponent implements OnInit {
   }
 
   loadCatalogs(): void {
-    this.settingsService.getUsers(0, 100).subscribe({
-      next: (res) => this.users.set(res?.content || []),
-      error: () => {}
-    });
-    this.costCenterService.getCostCenters().subscribe({
-      next: (res) => this.costCenters.set(res),
-      error: () => {}
-    });
-    this.accountService.getAccounts().subscribe({
-      next: (res: any) => {
-        const accList = res?.content || (Array.isArray(res) ? res : []);
-        this.accounts.set(accList);
-        if (accList.length > 0 && !this.selectedAccountId()) {
-          this.selectedAccountId.set(accList[0].id);
-          if (this.reportType() === 'general-ledger' && !this.generalLedgerData()) {
-            this.loadReport();
+    if (this.authService.hasAnyPermission(['USER_VIEW', 'SETTINGS_EDIT'])) {
+      this.settingsService.getUsers(0, 100).subscribe({
+        next: (res) => this.users.set(res?.content || []),
+        error: () => {}
+      });
+    }
+    if (this.authService.hasAnyPermission(['SETTINGS_VIEW', 'SETTINGS_EDIT', 'ACCOUNT_VIEW', 'JOURNAL_VIEW', 'EXPENSE_APPROVE', 'REPORT_VIEW'])) {
+      this.costCenterService.getCostCenters().subscribe({
+        next: (res) => this.costCenters.set(res),
+        error: () => {}
+      });
+    }
+    if (this.authService.hasAnyPermission(['ACCOUNT_VIEW', 'JOURNAL_VIEW', 'REPORT_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.accountService.getAccounts().subscribe({
+        next: (res: any) => {
+          const accList = res?.content || (Array.isArray(res) ? res : []);
+          this.accounts.set(accList);
+          if (accList.length > 0 && !this.selectedAccountId()) {
+            this.selectedAccountId.set(accList[0].id);
+            if (this.reportType() === 'general-ledger' && !this.generalLedgerData()) {
+              this.loadReport();
+            }
           }
-        }
-      },
-      error: () => {}
-    });
-    this.inventoryService.getWarehouses().subscribe({
-      next: (res) => this.warehouses.set(res),
-      error: () => {}
-    });
-    this.inventoryService.getItems({ size: 100, active: true }).subscribe({
-      next: (res) => {
-        const itemList = res?.content || (Array.isArray(res) ? res : []);
-        this.items.set(itemList);
-        if (itemList.length > 0 && !this.selectedItemId()) {
-          this.selectedItemId.set(itemList[0].id);
-          if (this.reportType() === 'stock-movement' && !this.stockMovementData()) {
-            this.loadReport();
+        },
+        error: () => {}
+      });
+    }
+    if (this.authService.hasAnyPermission(['ITEM_VIEW', 'REPORT_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.inventoryService.getWarehouses().subscribe({
+        next: (res) => this.warehouses.set(res),
+        error: () => {}
+      });
+    }
+    if (this.authService.hasAnyPermission(['ITEM_VIEW', 'REPORT_VIEW'])) {
+      this.inventoryService.getItems({ size: 100, active: true }).subscribe({
+        next: (res) => {
+          const itemList = res?.content || (Array.isArray(res) ? res : []);
+          this.items.set(itemList);
+          if (itemList.length > 0 && !this.selectedItemId()) {
+            this.selectedItemId.set(itemList[0].id);
+            if (this.reportType() === 'stock-movement' && !this.stockMovementData()) {
+              this.loadReport();
+            }
           }
-        }
-      },
-      error: () => {}
-    });
+        },
+        error: () => {}
+      });
+    }
   }
 
   loadReport(): void {

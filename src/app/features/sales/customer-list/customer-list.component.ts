@@ -94,6 +94,9 @@ export class CustomerListComponent implements OnInit {
   }
 
   loadAccounts(): void {
+    if (!this.authService.hasAnyPermission(['CUSTOMER_CREATE', 'CUSTOMER_EDIT', 'ACCOUNT_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      return;
+    }
     this.accountService.getAccounts(0, 200).subscribe({
       next: page => {
         this.accounts.set(page.content);

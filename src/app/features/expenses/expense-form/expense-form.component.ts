@@ -339,30 +339,39 @@ export class ExpenseFormComponent implements OnInit {
     });
 
     // 5. Customers
-    this.customerService.getCustomers({ isActive: true }).subscribe({
-      next: page => {
-        this.customers.set(page.content || []);
-        checkDone();
-      },
-      error: () => {
-        this.customers.set([]);
-        checkDone();
-      }
-    });
+    if (this.authService.hasPermission('CUSTOMER_VIEW')) {
+      this.customerService.getCustomers({ isActive: true }).subscribe({
+        next: page => {
+          this.customers.set(page.content || []);
+          checkDone();
+        },
+        error: () => {
+          this.customers.set([]);
+          checkDone();
+        }
+      });
+    } else {
+      this.customers.set([]);
+      checkDone();
+    }
 
     // 6. Employees / Users
-    this.userService.getUsers().subscribe({
-      next: users => {
-        this.employees.set(users);
-        if (this.expenseForm.get('paidBy')?.value === 'EMPLOYEE' && !this.expenseForm.get('employeeUserId')?.value) {
-          if (users.length > 0) {
-            this.expenseForm.patchValue({ employeeUserId: users[0].id });
+    if (this.authService.hasAnyPermission(['USER_VIEW', 'SETTINGS_EDIT', 'EXPENSE_VIEW', 'EXPENSE_CREATE', 'EXPENSE_APPROVE'])) {
+      this.userService.getUsers().subscribe({
+        next: users => {
+          this.employees.set(users);
+          if (this.expenseForm.get('paidBy')?.value === 'EMPLOYEE' && !this.expenseForm.get('employeeUserId')?.value) {
+            if (users.length > 0) {
+              this.expenseForm.patchValue({ employeeUserId: users[0].id });
+            }
           }
-        }
-        checkDone();
-      },
-      error: () => checkDone()
-    });
+          checkDone();
+        },
+        error: () => checkDone()
+      });
+    } else {
+      checkDone();
+    }
   }
 
   private loadExistingExpense(id: number): void {

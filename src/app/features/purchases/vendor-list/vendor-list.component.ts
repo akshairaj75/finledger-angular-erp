@@ -77,6 +77,9 @@ export class VendorListComponent implements OnInit {
   }
 
   loadAccounts(): void {
+    if (!this.authService.hasAnyPermission(['VENDOR_CREATE', 'VENDOR_EDIT', 'ACCOUNT_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      return;
+    }
     this.accountService.getAccounts(0, 200).subscribe({
       next: page => {
         this.accounts.set(page.content);

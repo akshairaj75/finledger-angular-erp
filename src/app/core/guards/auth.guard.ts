@@ -24,7 +24,7 @@ export const guestGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree(['/dashboard']);
+  return router.createUrlTree([authService.getDefaultLandingRoute()]);
 };
 
 export const permissionGuard: CanActivateFn = (route) => {

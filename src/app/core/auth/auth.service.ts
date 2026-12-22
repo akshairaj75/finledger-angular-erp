@@ -221,6 +221,27 @@ export class AuthService {
     return permissions.some(p => granted.has(p));
   }
 
+  getDefaultLandingRoute(): string {
+    const candidates: Array<{ route: string; perms: string[] }> = [
+      { route: '/dashboard', perms: ['DASHBOARD_VIEW', 'REPORT_VIEW'] },
+      { route: '/sales', perms: ['INVOICE_VIEW', 'INVOICE_CREATE', 'RECEIPT_VIEW', 'CUSTOMER_VIEW'] },
+      { route: '/purchases', perms: ['BILL_VIEW', 'PAYMENT_VIEW', 'VENDOR_VIEW'] },
+      { route: '/inventory', perms: ['ITEM_VIEW', 'STOCK_ADJUST', 'STOCK_TRANSFER'] },
+      { route: '/crm', perms: ['LEAD_VIEW', 'OPPORTUNITY_VIEW', 'QUOTATION_VIEW', 'CRM_VIEW_ALL'] },
+      { route: '/expenses', perms: ['EXPENSE_VIEW', 'EXPENSE_CREATE', 'EXPENSE_APPROVE', 'EXPENSE_REIMBURSE'] },
+      { route: '/accounting', perms: ['JOURNAL_VIEW', 'LEDGER_VIEW', 'ACCOUNT_VIEW'] },
+      { route: '/banking', perms: ['BANK_RECONCILE'] },
+      { route: '/reports', perms: ['REPORT_VIEW', 'LEDGER_VIEW'] },
+      { route: '/settings', perms: ['COMPANY_VIEW', 'COMPANY_EDIT', 'SETTINGS_VIEW', 'SETTINGS_EDIT', 'USER_VIEW', 'ROLE_VIEW', 'ACCOUNT_VIEW'] }
+    ];
+    for (const c of candidates) {
+      if (this.hasAnyPermission(c.perms)) {
+        return c.route;
+      }
+    }
+    return '/unauthorized';
+  }
+
   private fetchMeRaw(accessToken: string): Observable<void> {
     return this.rawHttp
       .get<MeResponse>(`${this.base}/me`, {

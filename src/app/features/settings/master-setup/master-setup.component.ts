@@ -752,15 +752,31 @@ export class MasterSetupComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.settingsService.getAccounts().subscribe(res => this.accounts.set(res.content || []));
-    this.loadBanks();
-    this.loadTaxes();
-    this.loadCurrencies();
-    this.loadCategories();
-    this.loadItemCategories();
-    this.loadWarehouses();
-    this.loadStages();
-    this.loadNumberSeries();
+    if (this.authService.hasAnyPermission(['ACCOUNT_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.settingsService.getAccounts().subscribe(res => this.accounts.set(res.content || []));
+    }
+    if (this.authService.hasAnyPermission(['BANK_RECONCILE', 'COMPANY_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadBanks();
+    }
+    if (this.authService.hasAnyPermission(['TAX_RATE_VIEW', 'TAX_RATE_EDIT', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadTaxes();
+    }
+    if (this.authService.hasAnyPermission(['CURRENCY_VIEW', 'CURRENCY_EDIT', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadCurrencies();
+    }
+    if (this.authService.hasAnyPermission(['EXPENSE_VIEW', 'EXPENSE_CREATE', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadCategories();
+    }
+    if (this.authService.hasAnyPermission(['ITEM_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadItemCategories();
+      this.loadWarehouses();
+    }
+    if (this.authService.hasAnyPermission(['OPPORTUNITY_VIEW', 'CRM_VIEW_ALL', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadStages();
+    }
+    if (this.authService.hasAnyPermission(['COMPANY_VIEW', 'SETTINGS_VIEW', 'SETTINGS_EDIT'])) {
+      this.loadNumberSeries();
+    }
   }
 
   getAccountLabel(id?: number): string {
