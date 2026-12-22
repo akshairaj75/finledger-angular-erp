@@ -442,6 +442,18 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                 [placeholder]="'settings.filterByEntity' | translate"
                 class="inline-input"
               />
+              <select [ngModel]="auditActionFilter()" (ngModelChange)="auditActionFilter.set($event); loadAuditLogs(0)" class="inline-input">
+                <option value="">All Actions</option>
+                <option value="FAILED">FAILED</option>
+                <option value="CREATE">CREATE</option>
+                <option value="UPDATE">UPDATE</option>
+                <option value="POST">POST</option>
+                <option value="APPROVE">APPROVE</option>
+                <option value="CONVERT">CONVERT</option>
+                <option value="VOID">VOID</option>
+                <option value="REJECT">REJECT</option>
+                <option value="DELETE">DELETE</option>
+              </select>
               <input type="date" [ngModel]="auditFrom()" (ngModelChange)="auditFrom.set($event)" class="inline-input" />
               <input type="date" [ngModel]="auditTo()" (ngModelChange)="auditTo.set($event)" class="inline-input" />
               <button type="button" class="btn-sm" (click)="loadAuditLogs(0)">{{ 'common.filter' | translate }}</button>
@@ -464,7 +476,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let log of auditLogs()" class="audit-row" (click)="openAuditDetail(log)">
+              <tr *ngFor="let log of auditLogs()" class="audit-row" [class.audit-row-failed]="log.action === 'FAILED'" (click)="openAuditDetail(log)">
                 <td class="audit-time">{{ log.createdAt | date:'dd MMM y, HH:mm:ss' }}</td>
                 <td class="font-medium">{{ log.userName || 'System' }}</td>
                 <td><span class="pill" [ngClass]="getAuditActionClass(log.action)">{{ log.action }}</span></td>
@@ -508,7 +520,22 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
             </div>
 
             <div class="audit-modal-body">
-              <table class="diff-table" *ngIf="auditDiffRows().length">
+              <div class="failed-banner" *ngIf="sel.action === 'FAILED' && getFailedAuditDetail(sel) as fail">
+                <div class="failed-banner-title">
+                  Action Blocked &bull; HTTP {{ fail.status }} &bull; {{ fail.errorCode }}
+                </div>
+                <div class="failed-banner-reason">{{ fail.reason }}</div>
+                <div class="failed-banner-endpoint">{{ fail.method }} {{ fail.endpoint }}</div>
+              </div>
+
+              <div class="diff-toolbar" *ngIf="sel.action !== 'FAILED' && auditDiffRows().length && hasChangedAuditRows()">
+                <label class="diff-toggle">
+                  <input type="checkbox" [checked]="!showAllAuditFields()" (change)="showAllAuditFields.set(!$any($event.target).checked)" />
+                  <span>Show changed fields only ({{ changedAuditRowCount() }} of {{ auditDiffRows().length }})</span>
+                </label>
+              </div>
+
+              <table class="diff-table" *ngIf="sel.action !== 'FAILED' && visibleAuditDiffRows().length">
                 <thead>
                   <tr>
                     <th>Field</th>
@@ -517,14 +544,14 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let row of auditDiffRows()" [class.diff-changed]="row.changed">
-                    <td class="diff-field">{{ row.field }}</td>
-                    <td class="diff-val diff-old">{{ row.oldVal }}</td>
-                    <td class="diff-val diff-new">{{ row.newVal }}</td>
+                  <tr *ngFor="let row of visibleAuditDiffRows()" [class.diff-changed]="row.changed" [class.diff-unchanged]="!row.changed">
+                    <td class="diff-field">{{ formatAuditFieldLabel(row.field) }}</td>
+                    <td class="diff-val" [class.diff-old]="row.changed">{{ row.oldVal }}</td>
+                    <td class="diff-val" [class.diff-new]="row.changed">{{ row.newVal }}</td>
                   </tr>
                 </tbody>
               </table>
-              <p *ngIf="!auditDiffRows().length" class="text-muted">No structured field changes recorded.</p>
+              <p *ngIf="sel.action !== 'FAILED' && !visibleAuditDiffRows().length" class="text-muted">No structured field changes recorded.</p>
 
               <details class="raw-json-details" *ngIf="sel.oldValues || sel.newValues">
                 <summary>Raw JSON Payload</summary>
@@ -610,7 +637,10 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
     .pill-update { background: #dbeafe; color: #1d4ed8; }
     .pill-delete { background: #fee2e2; color: #991b1b; }
     .pill-post { background: #ede9fe; color: #6d28d9; }
-    .pill-void { background: #fee2e2; color: #991b1b; }
+    .pill-void { background: #fef3c7; color: #92400e; }
+    .pill-failed { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .audit-row-failed { background: #fff5f5; }
+    .audit-row-failed:hover { background: #fee2e2; }
     .pill-approve { background: #d1fae5; color: #065f46; }
     .pill-reject { background: #ffedd5; color: #c2410c; }
     .pill-convert { background: #cffafe; color: #0e7490; }
@@ -631,8 +661,15 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
     .diff-changed { background: #fffbeb; }
     .diff-field { font-weight: 600; color: #1e293b; width: 24%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
     .diff-val { width: 38%; }
-    .diff-old { color: #991b1b; }
-    .diff-new { color: #166534; }
+    .diff-old { color: #991b1b; font-weight: 500; }
+    .diff-new { color: #166534; font-weight: 500; }
+    .diff-unchanged td { color: #64748b; }
+    .diff-toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.6rem; }
+    .diff-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: #475569; cursor: pointer; user-select: none; }
+    .failed-banner { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626; border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; }
+    .failed-banner-title { font-size: 0.76rem; font-weight: 700; color: #991b1b; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.3rem; }
+    .failed-banner-reason { font-size: 0.92rem; font-weight: 600; color: #7f1d1d; margin-bottom: 0.35rem; }
+    .failed-banner-endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; color: #b91c1c; }
     .raw-json-details { margin-top: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.85rem; background: #f8fafc; }
     .raw-json-details summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: #475569; }
     .raw-json-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; margin-top: 0.6rem; }
@@ -679,8 +716,10 @@ export class MasterSetupComponent implements OnInit {
   auditDiffRows = signal<Array<{ field: string; oldVal: string; newVal: string; changed: boolean }>>([]);
 
   auditEntityFilter = signal<string>('');
+  auditActionFilter = signal<string>('');
   auditFrom = signal<string>('');
   auditTo = signal<string>('');
+  showAllAuditFields = signal<boolean>(false);
 
   bankForm = this.fb.group({
     name: ['', Validators.required],
@@ -804,7 +843,8 @@ export class MasterSetupComponent implements OnInit {
         this.auditEntityFilter().trim() || undefined,
         this.auditFrom() || undefined,
         this.auditTo() || undefined,
-        page
+        page,
+        this.auditActionFilter() || undefined
       )
       .subscribe({
         next: res => {
@@ -820,18 +860,20 @@ export class MasterSetupComponent implements OnInit {
 
   resetAuditFilters(): void {
     this.auditEntityFilter.set('');
+    this.auditActionFilter.set('');
     this.auditFrom.set('');
     this.auditTo.set('');
     this.loadAuditLogs(0);
   }
 
   private readonly ignoredAuditFields = new Set([
-    'id', 'version', 'createdat', 'updatedat', 'createdby', 'updatedby', 'companyid'
+    'id', 'version', 'createdat', 'updatedat', 'createdby', 'updatedby', 'companyid',
+    'zatcasignedxml', 'zatcaqrcode'
   ]);
   private readonly recordRefKeys = [
-    'invoiceNo', 'entryNo', 'billNo', 'quotationNo', 'receiptNo',
+    'invoiceNo', 'deliveryNo', 'entryNo', 'billNo', 'quotationNo', 'receiptNo',
     'paymentNo', 'voucherNo', 'creditNoteNo', 'debitNoteNo', 'transferNo',
-    'code', 'name'
+    'adjustmentNo', 'legalName', 'code', 'name', 'title'
   ];
 
   getAuditRecordRef(log: AuditLogItem): string {
@@ -848,6 +890,7 @@ export class MasterSetupComponent implements OnInit {
 
   getAuditActionClass(action: string): string {
     const a = (action || '').toUpperCase();
+    if (a === 'FAILED') return 'pill-failed';
     if (a === 'POST') return 'pill-post';
     if (a === 'VOID') return 'pill-void';
     if (a === 'APPROVE') return 'pill-approve';
@@ -860,23 +903,85 @@ export class MasterSetupComponent implements OnInit {
   }
 
   getAuditSummary(log: AuditLogItem): string {
+    if ((log.action || '').toUpperCase() === 'FAILED') {
+      const errObj = this.safeParseObject(log.newValues);
+      const code = errObj['errorCode'] ? `[${errObj['errorCode']}] ` : '';
+      const reason = errObj['reason'] || 'Action failed';
+      const method = errObj['method'] ? `${errObj['method']} ` : '';
+      const endpoint = errObj['endpoint'] ? ` (${method}${errObj['endpoint']})` : '';
+      return `${code}${reason}${endpoint}`;
+    }
+
     const rows = this.buildDiffRows(log);
     const changed = rows.filter(r => r.changed);
     if (!changed.length) {
       return rows.length ? `${rows.length} field(s) recorded` : '-';
     }
-    const preview = changed.slice(0, 2).map(r => {
-      if (r.oldVal === '—') return `${r.field}: ${r.newVal}`;
-      if (r.newVal === '—') return `${r.field}: ${r.oldVal} (removed)`;
-      return `${r.field}: ${r.oldVal} → ${r.newVal}`;
+    const noisySummaryFields = new Set(['zatcaHash', 'zatcaUuid', 'zatcaQrCode', 'zatcaIcv', 'zatcaPrevHash', 'zatcaSignedXml']);
+    const meaningful = changed.filter(r => !noisySummaryFields.has(r.field));
+    const pool = meaningful.length ? meaningful : changed;
+    const priorityOrder = ['status', 'zatcaStatus', 'zatcaError'];
+    const ordered = [...pool].sort((a, b) => {
+      const ia = priorityOrder.indexOf(a.field);
+      const ib = priorityOrder.indexOf(b.field);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
     });
-    const suffix = changed.length > 2 ? ` (+${changed.length - 2} more)` : '';
+    const preview = ordered.slice(0, 2).map(r => {
+      const label = this.formatAuditFieldLabel(r.field);
+      if (r.oldVal === '—') return `${label}: ${r.newVal}`;
+      if (r.newVal === '—') return `${label}: ${r.oldVal} (removed)`;
+      return `${label}: ${r.oldVal} → ${r.newVal}`;
+    });
+    const suffix = ordered.length > 2 ? ` (+${ordered.length - 2} more)` : '';
     return preview.join(', ') + suffix;
   }
 
   openAuditDetail(log: AuditLogItem): void {
     this.selectedAuditLog.set(log);
-    this.auditDiffRows.set(this.buildDiffRows(log));
+    const rows = this.buildDiffRows(log);
+    this.auditDiffRows.set(rows);
+    const hasChanges = rows.some(r => r.changed);
+    this.showAllAuditFields.set(!hasChanges || (log.action || '').toUpperCase() === 'CREATE');
+  }
+
+  hasChangedAuditRows(): boolean {
+    return this.auditDiffRows().some(r => r.changed);
+  }
+
+  changedAuditRowCount(): number {
+    return this.auditDiffRows().filter(r => r.changed).length;
+  }
+
+  visibleAuditDiffRows(): Array<{ field: string; oldVal: string; newVal: string; changed: boolean }> {
+    const rows = this.auditDiffRows();
+    if (this.showAllAuditFields() || !this.hasChangedAuditRows()) {
+      return rows;
+    }
+    return rows.filter(r => r.changed);
+  }
+
+  getFailedAuditDetail(log: AuditLogItem): { method: string; endpoint: string; status: string; errorCode: string; reason: string } | null {
+    if ((log.action || '').toUpperCase() !== 'FAILED') return null;
+    const obj = this.safeParseObject(log.newValues);
+    return {
+      method: String(obj['method'] || 'POST'),
+      endpoint: String(obj['endpoint'] || ''),
+      status: String(obj['status'] || 'ERROR'),
+      errorCode: String(obj['errorCode'] || 'FAILED'),
+      reason: String(obj['reason'] || 'Action failed')
+    };
+  }
+
+  formatAuditFieldLabel(field: string): string {
+    if (!field) return '';
+    return field
+      .replace(/zatca/gi, 'ZATCA ')
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/^./, c => c.toUpperCase())
+      .trim();
   }
 
   closeAuditDetail(): void {

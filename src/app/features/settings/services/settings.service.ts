@@ -223,9 +223,10 @@ export class SettingsService {
   }
 
   // Audit Trail Logs (Section 4.16 / 6.2)
-  getAuditLogs(entity?: string, from?: string, to?: string, page: number = 0): Observable<Page<AuditLogItem>> {
+  getAuditLogs(entity?: string, from?: string, to?: string, page: number = 0, action?: string): Observable<Page<AuditLogItem>> {
     const params = new URLSearchParams({ page: String(page), size: '25' });
     if (entity) params.set('entity', entity);
+    if (action) params.set('action', action);
     if (from) params.set('from', from);
     if (to) params.set('to', to);
     return this.http.get<Page<AuditLogItem>>(`${this.api}/audit-logs?${params.toString()}`);
