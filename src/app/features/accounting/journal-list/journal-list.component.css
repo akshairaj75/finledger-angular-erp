@@ -368,3 +368,10 @@
   to { transform: rotate(360deg); }
 }
 
+
+.desc-cell {
+  max-width: 260px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

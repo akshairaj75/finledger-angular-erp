@@ -75,6 +75,8 @@ export class QuotationFormComponent implements OnInit {
   actionInProgress = signal<boolean>(false);
   showConvertModal = signal<boolean>(false);
   convertInvoiceDate = signal<string>(this.todayIso());
+  convertDueDate = signal<string>('');
+  convertNotes = signal<string>('');
 
   todayIso(): string {
     const now = new Date();
@@ -450,7 +452,10 @@ export class QuotationFormComponent implements OnInit {
   openConvertModal(): void {
     const id = this.quoteId();
     if (!id || this.actionInProgress()) return;
+    const qNo = this.currentQuotation()?.quotationNo;
     this.convertInvoiceDate.set(this.todayIso());
+    this.convertDueDate.set('');
+    this.convertNotes.set(qNo ? `Converted from Quotation ${qNo}` : '');
     this.showConvertModal.set(true);
   }
 
@@ -463,9 +468,11 @@ export class QuotationFormComponent implements OnInit {
     const id = this.quoteId();
     const chosenDate = this.convertInvoiceDate();
     if (!id || !chosenDate || this.actionInProgress()) return;
+    const dueDate = this.convertDueDate() || undefined;
+    const notes = this.convertNotes().trim() || undefined;
     this.actionInProgress.set(true);
 
-    this.quotationService.convertToInvoice(id, chosenDate).subscribe({
+    this.quotationService.convertToInvoice(id, chosenDate, dueDate, notes).subscribe({
       next: res => {
         this.actionInProgress.set(false);
         this.showConvertModal.set(false);

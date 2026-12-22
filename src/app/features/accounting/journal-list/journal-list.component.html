@@ -66,6 +66,7 @@
           <tr>
             <th>{{ 'accounting.voucherNumber' | translate }}</th>
             <th>{{ 'common.date' | translate }}</th>
+            <th>{{ 'common.description' | translate }}</th>
             <th>{{ 'common.reference' | translate }}</th>
             <th>{{ 'common.type' | translate }}</th>
             <th>{{ 'common.currency' | translate }}</th>
@@ -81,6 +82,7 @@
               <a (click)="viewDetails(j)" class="link-entry">{{ j.entryNo }}</a>
             </td>
             <td>{{ j.entryDate }}</td>
+            <td class="desc-cell" [title]="j.narration || j.reference || ''">{{ j.narration || j.reference || '—' }}</td>
             <td>{{ j.reference || '—' }}</td>
             <td><span class="source-badge">{{ 'accounting.sourceType.' + j.sourceType | translate }}</span></td>
             <td>{{ j.currencyCode }}</td>

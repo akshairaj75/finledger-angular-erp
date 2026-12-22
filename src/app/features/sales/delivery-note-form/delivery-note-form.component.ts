@@ -164,6 +164,17 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
             <button type="button" class="btn-link" (click)="convertInvoiceDate.set(dDate)">Use dispatch date</button>
             <button type="button" class="btn-link" (click)="convertInvoiceDate.set(todayIso())">Use today</button>
           </div>
+          <label class="field">
+            <span>Due Date (Optional)</span>
+            <input type="date" class="input" [value]="convertDueDate()" (input)="convertDueDate.set($any($event.target).value)" />
+          </label>
+          <div class="dispatch-hint">
+            <span>Leave blank to use customer payment terms</span>
+          </div>
+          <label class="field">
+            <span>Notes / Payment Terms (Optional)</span>
+            <textarea class="input" rows="3" [value]="convertNotes()" (input)="convertNotes.set($any($event.target).value)" placeholder="Add invoice notes or payment terms..."></textarea>
+          </label>
           <div class="modal-actions">
             <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeConvertModal()">Cancel</button>
             <button type="button" class="btn btn-success" [disabled]="busy() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">Create Draft Invoice</button>
@@ -236,6 +247,8 @@ export class DeliveryNoteFormComponent implements OnInit {
   busy = signal(false);
   showConvertModal = signal(false);
   convertInvoiceDate = signal(this.todayIso());
+  convertDueDate = signal('');
+  convertNotes = signal('');
 
   todayIso(): string {
     const now = new Date();
@@ -475,6 +488,8 @@ export class DeliveryNoteFormComponent implements OnInit {
     const current = this.dn();
     if (!current || this.busy()) return;
     this.convertInvoiceDate.set(this.todayIso());
+    this.convertDueDate.set('');
+    this.convertNotes.set(current.notes?.trim() || `Converted from Delivery Note ${current.deliveryNo}`);
     this.showConvertModal.set(true);
   }
 
@@ -487,8 +502,10 @@ export class DeliveryNoteFormComponent implements OnInit {
     const current = this.dn();
     const chosenDate = this.convertInvoiceDate();
     if (!current || !chosenDate || this.busy()) return;
+    const dueDate = this.convertDueDate() || undefined;
+    const notes = this.convertNotes().trim() || undefined;
     this.busy.set(true);
-    this.dnService.convertToInvoice(current.id, chosenDate).subscribe({
+    this.dnService.convertToInvoice(current.id, chosenDate, dueDate, notes).subscribe({
       next: res => {
         this.busy.set(false);
         this.showConvertModal.set(false);

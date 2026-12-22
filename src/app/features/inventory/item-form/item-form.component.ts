@@ -145,7 +145,10 @@ export class ItemFormComponent implements OnInit {
     });
 
     this.settingsService.getTaxRates().subscribe({
-      next: rates => this.taxRates.set(rates),
+      next: rates => {
+        this.taxRates.set(rates);
+        this.applyDefaultTaxRate();
+      },
       error: () => {}
     });
 
@@ -155,9 +158,49 @@ export class ItemFormComponent implements OnInit {
         this.incomeAccounts.set(accs.filter(a => a.accountType === 'INCOME'));
         this.cogsAccounts.set(accs.filter(a => a.accountType === 'EXPENSE'));
         this.inventoryAccounts.set(accs.filter(a => a.accountType === 'ASSET'));
+        this.applyDefaultAccounts();
       },
       error: () => {}
     });
+  }
+
+  private applyDefaultTaxRate(): void {
+    const rates = this.taxRates();
+    if (!rates.length || this.itemForm.get('taxRateId')?.value != null) return;
+    const defRate = rates.find((r: any) => r.isDefault && r.isActive !== false)
+      || rates.find((r: any) => r.isActive !== false)
+      || rates[0];
+    if (defRate) {
+      this.itemForm.patchValue({ taxRateId: defRate.id });
+    }
+  }
+
+  private applyDefaultAccounts(): void {
+    const invList = this.inventoryAccounts();
+    if (invList.length && this.itemForm.get('inventoryAccountId')?.value == null) {
+      const defInv = invList.find(a => a.code === '1300')
+        || invList.find(a => a.name?.toLowerCase().includes('inventory'))
+        || invList[0];
+      if (defInv) this.itemForm.patchValue({ inventoryAccountId: defInv.id });
+    }
+
+    const cogsList = this.cogsAccounts();
+    if (cogsList.length && this.itemForm.get('cogsAccountId')?.value == null) {
+      const defCogs = cogsList.find(a => a.code === '5100')
+        || cogsList.find(a => a.code === '5000')
+        || cogsList.find(a => a.name?.toLowerCase().includes('cost of goods'))
+        || cogsList[0];
+      if (defCogs) this.itemForm.patchValue({ cogsAccountId: defCogs.id });
+    }
+
+    const incList = this.incomeAccounts();
+    if (incList.length && this.itemForm.get('incomeAccountId')?.value == null) {
+      const defInc = incList.find(a => a.code === '4100')
+        || incList.find(a => a.code === '4000')
+        || incList.find(a => a.name?.toLowerCase().includes('sales'))
+        || incList[0];
+      if (defInc) this.itemForm.patchValue({ incomeAccountId: defInc.id });
+    }
   }
 
   loadItem(id: number): void {
@@ -183,6 +226,8 @@ export class ItemFormComponent implements OnInit {
           taxRateId: item.taxRateId || null,
           isActive: item.isActive !== undefined ? item.isActive : true
         });
+        this.applyDefaultTaxRate();
+        this.applyDefaultAccounts();
         this.loading.set(false);
       },
       error: () => {

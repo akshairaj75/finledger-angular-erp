@@ -40,9 +40,11 @@ export class DeliveryNoteService {
     return this.http.post<DeliveryNote>(`${this.base}/${id}/dispatch`, {}, { params });
   }
 
-  convertToInvoice(id: number, invoiceDate?: string): Observable<ConvertToInvoiceResponse> {
+  convertToInvoice(id: number, invoiceDate?: string, dueDate?: string, notes?: string): Observable<ConvertToInvoiceResponse> {
     let params = new HttpParams();
     if (invoiceDate) params = params.set('invoiceDate', invoiceDate);
+    if (dueDate) params = params.set('dueDate', dueDate);
+    if (notes && notes.trim()) params = params.set('notes', notes.trim());
     return this.http.post<ConvertToInvoiceResponse>(`${this.base}/${id}/convert-to-invoice`, {}, { params });
   }
 
