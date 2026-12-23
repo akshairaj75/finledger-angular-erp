@@ -21,11 +21,13 @@ export interface CompanyProfile {
   id: number;
   code: string;
   legalName: string;
+  legalNameAr?: string;
   trn?: string;
   countryCode: string;
   baseCurrency: string;
   fiscalYearStartMonth: number;
   address?: string;
+  addressAr?: string;
   email?: string;
   phone?: string;
   logoPath?: string;

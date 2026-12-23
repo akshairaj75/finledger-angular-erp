@@ -63,6 +63,11 @@ import { SettingsService } from '../services/settings.service';
           </div>
 
           <div class="form-group">
+            <label>Legal Name (Arabic) / الاسم القانوني</label>
+            <input type="text" formControlName="legalNameAr" dir="rtl" placeholder="الاسم القانوني للشركة" />
+          </div>
+
+          <div class="form-group">
             <label>{{ 'settings.trnVat' | translate }}</label>
             <input type="text" formControlName="trn" placeholder="100xxxxxxxxxxxx" />
           </div>
@@ -108,6 +113,11 @@ import { SettingsService } from '../services/settings.service';
           <div class="form-group full-width">
             <label>{{ 'settings.registeredAddress' | translate }}</label>
             <textarea rows="2" formControlName="address"></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Registered Address (Arabic) / العنوان</label>
+            <textarea rows="2" formControlName="addressAr" dir="rtl" placeholder="الرياض، حي العليا، طريق الملك فهد"></textarea>
           </div>
 
           <div class="section-divider full-width">
@@ -386,6 +396,7 @@ export class CompanySettingsComponent implements OnInit {
 
   form = this.fb.nonNullable.group({
     legalName: ['', Validators.required],
+    legalNameAr: [''],
     trn: [''],
     countryCode: ['SA', Validators.required],
     baseCurrency: ['SAR', Validators.required],
@@ -393,6 +404,7 @@ export class CompanySettingsComponent implements OnInit {
     email: [''],
     phone: [''],
     address: [''],
+    addressAr: [''],
     crNumber: [''],
     streetName: [''],
     buildingNumber: [''],
@@ -408,6 +420,7 @@ export class CompanySettingsComponent implements OnInit {
       next: (company) => {
         this.form.patchValue({
           legalName: company.legalName,
+          legalNameAr: company.legalNameAr || '',
           trn: company.trn || '',
           countryCode: company.countryCode,
           baseCurrency: company.baseCurrency,
@@ -415,6 +428,7 @@ export class CompanySettingsComponent implements OnInit {
           email: company.email || '',
           phone: company.phone || '',
           address: company.address || '',
+          addressAr: company.addressAr || '',
           crNumber: company.crNumber || '',
           streetName: company.streetName || '',
           buildingNumber: company.buildingNumber || '',
@@ -477,6 +491,7 @@ export class CompanySettingsComponent implements OnInit {
 
     const companyData: CompanyUpdateRequest = {
       legalName: val.legalName,
+      legalNameAr: val.legalNameAr || undefined,
       trn: val.trn || undefined,
       countryCode: val.countryCode,
       baseCurrency: val.baseCurrency,
@@ -484,6 +499,7 @@ export class CompanySettingsComponent implements OnInit {
       email: val.email || undefined,
       phone: val.phone || undefined,
       address: val.address || undefined,
+      addressAr: val.addressAr || undefined,
       crNumber: val.crNumber || undefined,
       streetName: val.streetName || undefined,
       buildingNumber: val.buildingNumber || undefined,

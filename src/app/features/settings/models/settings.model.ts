@@ -34,11 +34,13 @@ export interface UpdateUserRequest {
 
 export interface CompanyUpdateRequest {
   legalName: string;
+  legalNameAr?: string;
   trn?: string;
   countryCode: string;
   baseCurrency: string;
   fiscalYearStartMonth: number;
   address?: string;
+  addressAr?: string;
   email?: string;
   phone?: string;
   allowNegativeStock?: boolean;
