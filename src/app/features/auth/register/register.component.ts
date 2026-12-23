@@ -3,54 +3,67 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
+import { LocaleService } from '../../../core/services/locale.service';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   template: `
     <div class="register-page">
       <div class="register-card">
-        <div class="header">
+        <div class="header-row">
           <div class="brand">
             <span class="badge">FL</span>
             <div>
-              <h1>Register New Company</h1>
-              <p>Create an isolated company workspace and administrator account</p>
+              <h1>{{ 'register.title' | translate }}</h1>
+              <p>{{ 'register.subtitle' | translate }}</p>
             </div>
+          </div>
+
+          <div class="lang-switch">
+            <button
+              *ngFor="let loc of localeService.availableLocales()"
+              type="button"
+              class="lang-btn"
+              [class.active]="loc.code === localeService.locale()"
+              (click)="localeService.setLocale(loc.code)"
+            >
+              {{ loc.nativeName }}
+            </button>
           </div>
         </div>
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()">
           <div class="grid-2">
             <div class="form-group">
-              <label>Company Code *</label>
-              <input type="text" formControlName="companyCode" placeholder="e.g. ACME" />
+              <label>{{ 'register.companyCode' | translate }}</label>
+              <input type="text" formControlName="companyCode" [placeholder]="'register.companyCodePlaceholder' | translate" />
             </div>
             <div class="form-group">
-              <label>Company Legal Name *</label>
-              <input type="text" formControlName="legalName" placeholder="e.g. Acme Trading LLC" />
+              <label>{{ 'register.companyLegalName' | translate }}</label>
+              <input type="text" formControlName="legalName" [placeholder]="'register.companyLegalNamePlaceholder' | translate" />
             </div>
           </div>
 
           <div class="grid-3">
             <div class="form-group">
-              <label>TRN / Tax ID</label>
-              <input type="text" formControlName="trn" placeholder="Optional VAT TRN" />
+              <label>{{ 'register.trnTaxId' | translate }}</label>
+              <input type="text" formControlName="trn" [placeholder]="'register.trnPlaceholder' | translate" />
             </div>
             <div class="form-group">
-              <label>Country Code *</label>
+              <label>{{ 'register.countryCode' | translate }}</label>
               <select formControlName="countryCode">
-                <option value="AE">AE (UAE)</option>
-                <option value="SA">SA (Saudi Arabia)</option>
-                <option value="US">US (United States)</option>
-                <option value="GB">GB (United Kingdom)</option>
-                <option value="IN">IN (India)</option>
+                <option value="AE">{{ 'settings.countries.AE' | translate }}</option>
+                <option value="SA">{{ 'settings.countries.SA' | translate }}</option>
+                <option value="US">{{ 'settings.countries.US' | translate }}</option>
+                <option value="GB">{{ 'settings.countries.GB' | translate }}</option>
               </select>
             </div>
             <div class="form-group">
-              <label>Base Currency *</label>
+              <label>{{ 'register.baseCurrency' | translate }}</label>
               <select formControlName="baseCurrency">
                 <option value="AED">AED</option>
                 <option value="SAR">SAR</option>
@@ -65,38 +78,38 @@ import { NotificationService } from '../../../core/services/notification.service
 
           <div class="grid-2">
             <div class="form-group">
-              <label>Administrator Full Name *</label>
-              <input type="text" formControlName="adminFullName" placeholder="e.g. Jane Doe" />
+              <label>{{ 'register.adminFullName' | translate }}</label>
+              <input type="text" formControlName="adminFullName" [placeholder]="'register.adminFullNamePlaceholder' | translate" />
             </div>
             <div class="form-group">
-              <label>Administrator Email *</label>
-              <input type="email" formControlName="adminEmail" placeholder="admin@company.com" />
+              <label>{{ 'register.adminEmail' | translate }}</label>
+              <input type="email" formControlName="adminEmail" [placeholder]="'register.adminEmailPlaceholder' | translate" />
             </div>
           </div>
 
           <div class="grid-2">
             <div class="form-group">
-              <label>Password (min 8 chars) *</label>
+              <label>{{ 'register.passwordMin' | translate }}</label>
               <input type="password" formControlName="password" placeholder="••••••••" />
             </div>
             <div class="form-group">
-              <label>Fiscal Year Start Month</label>
+              <label>{{ 'register.fiscalYearStartMonth' | translate }}</label>
               <select formControlName="fiscalYearStartMonth">
-                <option [ngValue]="1">January</option>
-                <option [ngValue]="4">April</option>
-                <option [ngValue]="7">July</option>
-                <option [ngValue]="10">October</option>
+                <option [ngValue]="1">{{ 'settings.months.1' | translate }}</option>
+                <option [ngValue]="4">{{ 'settings.months.4' | translate }}</option>
+                <option [ngValue]="7">{{ 'settings.months.7' | translate }}</option>
+                <option [ngValue]="10">{{ 'settings.months.10' | translate }}</option>
               </select>
             </div>
           </div>
 
           <button type="submit" class="btn-submit" [disabled]="loading() || form.invalid">
-            {{ loading() ? 'Creating Company...' : 'Create Company & Sign In' }}
+            {{ (loading() ? 'register.creatingCompany' : 'register.createCompanySignIn') | translate }}
           </button>
         </form>
 
         <div class="footer-link">
-          Already have an account? <a routerLink="/login">Sign in</a>
+          {{ 'register.alreadyHaveAccount' | translate }} <a routerLink="/login">{{ 'register.signInLink' | translate }}</a>
         </div>
       </div>
     </div>
@@ -104,7 +117,11 @@ import { NotificationService } from '../../../core/services/notification.service
   styles: [`
     .register-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f1f5f9; padding: 24px; }
     .register-card { width: min(680px, 100%); background: #fff; border-radius: 14px; padding: 32px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
-    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .lang-switch { display: flex; gap: 6px; }
+    .lang-btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .lang-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .badge { width: 44px; height: 44px; border-radius: 10px; background: #1e3a8a; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
     h1 { margin: 0; font-size: 22px; color: #0f172a; }
     p { margin: 4px 0 0; font-size: 13px; color: #64748b; }
@@ -126,6 +143,7 @@ export class RegisterComponent {
   private authService = inject(AuthService);
   private notification = inject(NotificationService);
   private router = inject(Router);
+  public localeService = inject(LocaleService);
 
   loading = signal(false);
 

@@ -1,6 +1,6 @@
 import { TranslationDictionary } from './en';
 
-export const hi: TranslationDictionary = {
+export const hi: Record<string, any> = {
   app: {
     title: 'FinLedger',
     version: 'ERP v2.0',
@@ -14,7 +14,7 @@ export const hi: TranslationDictionary = {
   },
   nav: {
     overview: 'अवलोकन',
-    dashboard: 'एग्जीक्यूटिव डैशबोर्ड',
+    dashboard: 'डैशबोर्ड',
     banking: 'बैंकिंग और ट्रेजरी',
     bankRecon: 'बैंक समाधान (Reconciliation)',
     bankAccounts: 'बैंक खाते',
@@ -33,6 +33,7 @@ export const hi: TranslationDictionary = {
     invoices: 'सेल्स इनवॉइस',
     newInvoice: 'नया टैक्स इनवॉइस',
     receipts: 'ग्राहक रसीदें',
+    deliveryNotes: 'डिलीवरी नोट्स',
     customers: 'ग्राहक खाते',
     purchases: 'खरीद और देय खाते (AP)',
     bills: 'वेंडर बिल',
@@ -51,7 +52,7 @@ export const hi: TranslationDictionary = {
     chartOfAccounts: 'खातों की सूची (COA)',
     journals: 'जर्नल प्रविष्टियाँ',
     newJournal: 'नई जर्नल प्रविष्टि',
-    ledgerEnquiry: 'जनरल लेजर पूछताछ',
+    ledgerEnquiry: 'जनरल लेजर',
     admin: 'प्रशासन',
     companyProfile: 'कंपनी प्रोफ़ाइल',
     users: 'उपयोगकर्ता और एक्सेस',
@@ -108,7 +109,37 @@ export const hi: TranslationDictionary = {
     signingIn: 'साइन इन हो रहा है...',
     accountLocked: 'खाता लॉक हो गया (5 विफल प्रयास)',
     authFailed: 'प्रमाणीकरण विफल',
-    devCreds: 'डेमो एक्सेस:'
+    devCreds: 'डेमो एक्सेस:',
+    newOrganization: 'नया संगठन?',
+    registerCompany: 'नई कंपनी पंजीकृत करें'
+  },
+  register: {
+    title: 'नई कंपनी पंजीकृत करें',
+    subtitle: 'एक अलग कंपनी कार्यक्षेत्र और व्यवस्थापक खाता बनाएँ',
+    companyCode: 'कंपनी कोड *',
+    companyCodePlaceholder: 'उदा. ACME',
+    companyLegalName: 'कंपनी का कानूनी नाम *',
+    companyLegalNamePlaceholder: 'उदा. Acme Trading LLC',
+    trnTaxId: 'TRN / कर आईडी',
+    trnPlaceholder: 'वैकल्पिक VAT TRN',
+    countryCode: 'देश कोड *',
+    baseCurrency: 'आधार मुद्रा *',
+    adminFullName: 'व्यवस्थापक का पूरा नाम *',
+    adminFullNamePlaceholder: 'उदा. राहुल शर्मा',
+    adminEmail: 'व्यवस्थापक ईमेल *',
+    adminEmailPlaceholder: 'admin@company.com',
+    passwordMin: 'पासवर्ड (न्यूनतम 8 अक्षर) *',
+    fiscalYearStartMonth: 'वित्तीय वर्ष प्रारंभ माह',
+    creatingCompany: 'कंपनी बनाई जा रही है...',
+    createCompanySignIn: 'कंपनी बनाएँ और साइन इन करें',
+    alreadyHaveAccount: 'पहले से ही एक खाता है?',
+    signInLink: 'साइन इन करें'
+  },
+  unauthorized: {
+    title: 'पहुँच प्रतिबंधित',
+    message: 'आपकी वर्तमान उपयोगकर्ता भूमिका में इस पृष्ठ को खोलने के लिए आवश्यक अनुमतियाँ शामिल नहीं हैं। यदि आपको पहुँच की आवश्यकता है तो कृपया अपने FinLedger व्यवस्थापक से संपर्क करें।',
+    returnDashboard: 'डैशबोर्ड पर लौटें',
+    switchAccount: 'खाता बदलें'
   },
   common: {
     save: 'सहेजें',

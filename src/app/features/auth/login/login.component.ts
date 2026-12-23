@@ -161,7 +161,7 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
           </div>
 
           <div style="text-align:center;margin-top:14px;font-size:13px;color:#475569;">
-            New organization? <a routerLink="/register" style="color:#1d4ed8;font-weight:600;text-decoration:none;">Register a new company</a>
+            {{ 'login.newOrganization' | translate }} <a routerLink="/register" style="color:#1d4ed8;font-weight:600;text-decoration:none;">{{ 'login.registerCompany' | translate }}</a>
           </div>
         </div>
       </section>

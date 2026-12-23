@@ -2,23 +2,23 @@ import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-unauthorized',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, TranslatePipe],
   template: `
     <div class="unauth-container">
       <div class="unauth-card">
         <div class="code-badge">403</div>
-        <h2>Access Restricted</h2>
+        <h2>{{ 'unauthorized.title' | translate }}</h2>
         <p>
-          Your current user role does not include the required permissions to open this page.
-          Please contact your FinLedger Administrator if you need access.
+          {{ 'unauthorized.message' | translate }}
         </p>
         <div class="actions">
-          <a routerLink="/dashboard" class="btn-primary">Return to Dashboard</a>
-          <button (click)="signOut()" class="btn-secondary">Switch Account</button>
+          <a routerLink="/dashboard" class="btn-primary">{{ 'unauthorized.returnDashboard' | translate }}</a>
+          <button (click)="signOut()" class="btn-secondary">{{ 'unauthorized.switchAccount' | translate }}</button>
         </div>
       </div>
     </div>
