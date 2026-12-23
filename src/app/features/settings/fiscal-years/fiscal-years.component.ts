@@ -109,7 +109,7 @@ import { SettingsService } from '../services/settings.service';
     </div>
   `,
   styles: [`
-    .fy-page { padding: 1.5rem; max-width: 1440px; margin-inline: auto; width: 100%; }
+    .fy-page { padding: 1.5rem; width: 100%; }
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
     .page-header h2 { margin: 0; font-size: 1.45rem; color: #0f172a; }
     .subtitle { margin: 0.25rem 0 0; color: #64748b; font-size: 0.875rem; }

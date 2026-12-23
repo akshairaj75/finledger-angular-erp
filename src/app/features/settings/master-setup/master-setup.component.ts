@@ -623,7 +623,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
     </div>
   `,
   styles: [`
-    .setup-page { padding: 1.5rem; max-width: 1440px; margin: 0 auto; width: 100%; }
+    .setup-page { padding: 1.5rem; width: 100%; }
     .page-header { margin-bottom: 1.25rem; }
     .page-header h2 { margin: 0; font-size: 1.45rem; color: #0f172a; }
     .subtitle { margin: 0.25rem 0 0; color: #64748b; font-size: 0.875rem; }

@@ -241,7 +241,7 @@ import { SettingsService } from '../services/settings.service';
     </div>
   `,
   styles: [`
-    .settings-page { padding: 1.5rem; max-width: 940px; }
+    .settings-page { padding: 1.5rem; width: 100%; }
     .page-header { margin-bottom: 1.5rem; }
     .page-header h2 { margin: 0; font-size: 1.45rem; color: #0f172a; }
     .subtitle { margin: 0.25rem 0 0; color: #64748b; font-size: 0.875rem; }

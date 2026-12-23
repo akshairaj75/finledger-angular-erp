@@ -137,7 +137,7 @@ import { SettingsService } from '../services/settings.service';
     </div>
   `,
   styles: [`
-    .users-page { padding: 1.5rem; max-width: 1440px; margin-inline: auto; width: 100%; }
+    .users-page { padding: 1.5rem; width: 100%; }
     .page-header {
       display: flex;
       justify-content: space-between;
