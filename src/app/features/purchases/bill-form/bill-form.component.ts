@@ -169,8 +169,10 @@ export class BillFormComponent implements OnInit {
     const rateList = this.taxRates();
     // Look for default expense account (code 5000 or type EXPENSE)
     const expAcc = accList.find(a => a.code?.startsWith('5') || a.accountType === 'EXPENSE');
-    // Look for standard 5% tax rate
-    const standardTax = rateList.find(t => t.rate === 5.0 || t.code.includes('STANDARD'));
+    // Look for Saudi standard 15% tax rate
+    const standardTax = rateList.find(t => t.code === 'VAT15' || t.rate === 15)
+      || rateList.find(t => t.code.includes('STANDARD'))
+      || rateList[0];
 
     return this.fb.group({
       itemId: [null],

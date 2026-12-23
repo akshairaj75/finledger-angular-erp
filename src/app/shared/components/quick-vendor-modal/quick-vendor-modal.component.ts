@@ -227,7 +227,7 @@ export class QuickVendorModalComponent implements OnChanges {
 
   get currencies(): string[] {
     const base = this.authService.baseCurrency();
-    const list = ['AED', 'SAR', 'USD', 'EUR', 'GBP'];
+    const list = ['SAR', 'AED', 'USD', 'EUR', 'GBP'];
     return list.includes(base) ? list : [base, ...list];
   }
 

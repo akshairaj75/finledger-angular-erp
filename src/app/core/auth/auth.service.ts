@@ -46,7 +46,7 @@ export class AuthService {
 
   public readonly currentUser = this.currentUserSignal.asReadonly();
   public readonly currentCompany = this.currentCompanySignal.asReadonly();
-  public readonly baseCurrency = computed<string>(() => this.currentCompanySignal()?.baseCurrency || 'AED');
+  public readonly baseCurrency = computed<string>(() => this.currentCompanySignal()?.baseCurrency || 'SAR');
   public readonly permissions = this.permissionsSignal.asReadonly();
   public readonly isAuthenticated = computed(() => !!this.currentUserSignal());
 
@@ -123,8 +123,8 @@ export class AuthService {
               id: res.user.companyId || 1,
               code: 'BSB',
               legalName: 'Company',
-              countryCode: 'AE',
-              baseCurrency: 'AED',
+              countryCode: 'SA',
+              baseCurrency: 'SAR',
               fiscalYearStartMonth: 1,
               isActive: true
             },

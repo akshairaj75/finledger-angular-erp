@@ -168,6 +168,7 @@ export class ItemFormComponent implements OnInit {
     const rates = this.taxRates();
     if (!rates.length || this.itemForm.get('taxRateId')?.value != null) return;
     const defRate = rates.find((r: any) => r.isDefault && r.isActive !== false)
+      || rates.find((r: any) => (r.code === 'VAT15' || r.rate === 15) && r.isActive !== false)
       || rates.find((r: any) => r.isActive !== false)
       || rates[0];
     if (defRate) {

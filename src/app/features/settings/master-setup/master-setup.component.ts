@@ -118,7 +118,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="card form-card">
             <h3>{{ 'settings.addTaxRate' | translate }}</h3>
             <form [formGroup]="taxForm" (ngSubmit)="saveTax()" class="stack-form">
-              <label>{{ 'settings.taxCode' | translate }} * <input type="text" formControlName="code" placeholder="VAT5-NEW" /></label>
+              <label>{{ 'settings.taxCode' | translate }} * <input type="text" formControlName="code" placeholder="VAT15-NEW" /></label>
               <label>{{ 'common.name' | translate }} * <input type="text" formControlName="name" placeholder="Standard 5%" /></label>
               <label>{{ 'common.type' | translate }} *
                 <select formControlName="taxType">

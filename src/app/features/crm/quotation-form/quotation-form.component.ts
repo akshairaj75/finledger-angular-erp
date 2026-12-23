@@ -228,8 +228,10 @@ export class QuotationFormComponent implements OnInit {
     this.taxRateService.getTaxRates().subscribe({
       next: rates => {
         this.taxRates.set(rates);
-        // Apply default tax rate to lines if null
-        const defaultRate = rates.find(r => r.code === 'STANDARD' || r.rate === 5) || rates[0];
+        // Apply default Saudi 15% VAT rate to lines if null
+        const defaultRate = rates.find(r => r.code === 'VAT15' || r.rate === 15)
+          || rates.find(r => r.code === 'STANDARD')
+          || rates[0];
         if (defaultRate) {
           this.linesArray.controls.forEach(ctrl => {
             if (!ctrl.get('taxRateId')?.value) {

@@ -43,7 +43,7 @@ export class GlobalSearchService {
       requests['invoices'] = this.http.get<any>(`${this.api}/invoices`, { params }).pipe(
         map(res => {
           const list = res.content || [];
-          const baseCurrency = this.authService.currentCompany()?.baseCurrency || 'AED';
+          const baseCurrency = this.authService.currentCompany()?.baseCurrency || 'SAR';
           return list.map((inv: any) => ({
             id: inv.id,
             title: inv.invoiceNo,
@@ -82,7 +82,7 @@ export class GlobalSearchService {
       requests['items'] = this.http.get<any>(`${this.api}/items`, { params }).pipe(
         map(res => {
           const list = res.content || [];
-          const baseCurrency = this.authService.currentCompany()?.baseCurrency || 'AED';
+          const baseCurrency = this.authService.currentCompany()?.baseCurrency || 'SAR';
           return list.map((item: any) => ({
             id: item.id,
             title: item.name,

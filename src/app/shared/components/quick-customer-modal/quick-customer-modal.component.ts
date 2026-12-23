@@ -257,7 +257,7 @@ export class QuickCustomerModalComponent implements OnChanges {
     name: ['', [Validators.required, Validators.maxLength(200)]],
     trn: ['', [Validators.pattern(/^$|^\d{15}$/)]],
     currencyCode: [this.authService.baseCurrency(), [Validators.required, Validators.maxLength(3)]],
-    countryCode: [this.authService.currentCompany()?.countryCode || 'AE', [Validators.required, Validators.maxLength(2)]],
+    countryCode: [this.authService.currentCompany()?.countryCode || 'SA', [Validators.required, Validators.maxLength(2)]],
     email: ['', [Validators.email]],
     phone: [''],
     billingAddress: [''],
@@ -274,7 +274,7 @@ export class QuickCustomerModalComponent implements OnChanges {
 
   get currencies(): string[] {
     const base = this.authService.baseCurrency();
-    const list = ['AED', 'SAR', 'USD', 'EUR', 'GBP'];
+    const list = ['SAR', 'AED', 'USD', 'EUR', 'GBP'];
     return list.includes(base) ? list : [base, ...list];
   }
 
@@ -320,7 +320,7 @@ export class QuickCustomerModalComponent implements OnChanges {
       name: (this.initialName || '').trim(),
       trn: '',
       currencyCode: this.authService.baseCurrency(),
-      countryCode: this.authService.currentCompany()?.countryCode || 'AE',
+      countryCode: this.authService.currentCompany()?.countryCode || 'SA',
       email: '',
       phone: '',
       billingAddress: '',
@@ -354,7 +354,7 @@ export class QuickCustomerModalComponent implements OnChanges {
       name: v.name.trim(),
       trn: v.trn?.trim() || undefined,
       currencyCode: v.currencyCode,
-      countryCode: v.countryCode || 'AE',
+      countryCode: v.countryCode || 'SA',
       email: v.email?.trim() || undefined,
       phone: v.phone?.trim() || undefined,
       billingAddress: v.billingAddress?.trim() || undefined,

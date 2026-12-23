@@ -387,8 +387,8 @@ export class CompanySettingsComponent implements OnInit {
   form = this.fb.nonNullable.group({
     legalName: ['', Validators.required],
     trn: [''],
-    countryCode: ['AE', Validators.required],
-    baseCurrency: ['AED', Validators.required],
+    countryCode: ['SA', Validators.required],
+    baseCurrency: ['SAR', Validators.required],
     fiscalYearStartMonth: [1, Validators.required],
     email: [''],
     phone: [''],

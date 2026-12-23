@@ -66,7 +66,7 @@ export class StockTransferFormComponent implements OnInit {
   totalItemsCount = signal(0);
   hasInsufficientStock = signal(false);
 
-  currencyCode = computed(() => this.authService.currentCompany()?.baseCurrency || 'AED');
+  currencyCode = computed(() => this.authService.currentCompany()?.baseCurrency || 'SAR');
 
   openQuickItem(initialName: string, lineIndex: number): void {
     this.quickItemInitialName.set(initialName);

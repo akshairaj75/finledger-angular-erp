@@ -113,7 +113,7 @@ export class ExpenseFormComponent implements OnInit {
   uploadProgress = signal<number | null>(null);
 
   // Dynamic currency derived from company base currency
-  currencyCode = computed(() => this.authService.currentCompany()?.baseCurrency || 'AED');
+  currencyCode = computed(() => this.authService.currentCompany()?.baseCurrency || 'SAR');
 
   // Stepper Threshold (FinLedger v2.0 Section 4.11 & ApprovalPolicy threshold)
   readonly financeThreshold = 2000.0;
@@ -216,7 +216,8 @@ export class ExpenseFormComponent implements OnInit {
 
   createLineGroup(): FormGroup {
     const rates = this.taxRates();
-    const defaultTaxRateId = rates.length > 0 ? rates[0].id : null;
+    const ksaVat = rates.find(r => r.code === 'VAT15' || r.rate === 15) || rates[0];
+    const defaultTaxRateId = ksaVat ? ksaVat.id : null;
     return this.fb.group({
       categoryId: [null, [Validators.required]],
       description: ['', [Validators.required]],

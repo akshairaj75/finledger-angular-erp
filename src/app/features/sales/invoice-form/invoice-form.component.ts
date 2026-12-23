@@ -172,8 +172,10 @@ export class InvoiceFormComponent implements OnInit {
     const rateList = this.taxRates();
     // Look for default revenue account (code 4000 or type INCOME)
     const revAcc = accList.find(a => a.code === '4000' || a.accountType === 'INCOME');
-    // Look for standard 5% tax rate
-    const standardTax = rateList.find(t => t.rate === 5.0 || t.code.includes('STANDARD'));
+    // Look for Saudi standard 15% tax rate
+    const standardTax = rateList.find(t => t.code === 'VAT15' || t.rate === 15)
+      || rateList.find(t => t.code.includes('STANDARD'))
+      || rateList[0];
 
     return this.fb.group({
       originalInvoiceLineId: [null],

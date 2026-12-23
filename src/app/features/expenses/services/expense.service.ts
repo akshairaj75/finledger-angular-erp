@@ -184,7 +184,7 @@ export class ExpenseService {
     category: ExpenseCategory | undefined,
     lineAmount: number,
     hasAttachment: boolean,
-    currencyCode: string = 'AED'
+    currencyCode: string = 'SAR'
   ): { hasWarning: boolean; requiresReceipt: boolean; exceedsLimit: boolean; messages: string[] } {
     const messages: string[] = [];
     let requiresReceipt = false;

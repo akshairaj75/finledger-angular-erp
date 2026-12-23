@@ -330,7 +330,14 @@ export class QuickItemModalComponent implements OnChanges {
       next: cats => this.categories.set(cats || [])
     });
     this.settingsService.getTaxRates().subscribe({
-      next: rates => this.taxRates.set(rates || [])
+      next: rates => {
+        const list = rates || [];
+        this.taxRates.set(list);
+        if (!this.form.get('taxRateId')?.value && list.length) {
+          const defRate = list.find(r => r.code === 'VAT15' || r.rate === 15) || list[0];
+          if (defRate) this.form.patchValue({ taxRateId: defRate.id });
+        }
+      }
     });
     this.accountService.getAccounts(0, 500).subscribe({
       next: res => {
@@ -345,6 +352,10 @@ export class QuickItemModalComponent implements OnChanges {
   }
 
   private applyDefaultAccounts(): void {
+    if (!this.form.get('taxRateId')?.value && this.taxRates().length) {
+      const defRate = this.taxRates().find(r => r.code === 'VAT15' || r.rate === 15) || this.taxRates()[0];
+      if (defRate) this.form.patchValue({ taxRateId: defRate.id });
+    }
     if (!this.form.get('inventoryAccountId')?.value) {
       const inv = this.inventoryAccounts().find(a => a.code === '1400' || a.name.toLowerCase().includes('inventory'));
       if (inv) this.form.patchValue({ inventoryAccountId: inv.id });
