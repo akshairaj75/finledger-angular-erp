@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../../core/auth/auth.service';
 import { Account } from '../../../core/models/account.model';
 import { Vendor, VendorRequest } from '../../../core/models/vendor.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AccountService } from '../../../features/accounting/services/account.service';
 import { VendorService } from '../../../features/purchases/services/vendor.service';
@@ -12,12 +13,12 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 @Component({
   selector: 'app-quick-vendor-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent, TranslatePipe],
   template: `
     <div class="qv-backdrop" *ngIf="open" (click)="onClose()">
       <div class="qv-dialog" (click)="$event.stopPropagation()">
         <div class="qv-header">
-          <h3>➕ Create New Vendor</h3>
+          <h3>➕ {{ 'purchases.createNewVendor' | translate }}</h3>
           <button type="button" class="qv-close" (click)="onClose()">&times;</button>
         </div>
 
@@ -27,52 +28,52 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <div class="qv-grid qv-grid-code">
               <div class="qv-field">
-                <label class="qv-label">Vendor Code <span class="req">*</span></label>
+                <label class="qv-label">{{ 'purchases.vendorCode' | translate }} <span class="req">*</span></label>
                 <input type="text" formControlName="code" class="qv-input" placeholder="e.g. VEND-001" />
               </div>
               <div class="qv-field">
-                <label class="qv-label">Vendor Legal / Trade Name <span class="req">*</span></label>
-                <input type="text" formControlName="name" class="qv-input" placeholder="Supplier company name" />
+                <label class="qv-label">{{ 'purchases.vendorLegalName' | translate }} <span class="req">*</span></label>
+                <input type="text" formControlName="name" class="qv-input" [placeholder]="'purchases.vendorNamePlaceholder' | translate" />
               </div>
             </div>
 
             <div class="qv-grid">
               <div class="qv-field">
-                <label class="qv-label">Tax Registration Number (TRN)</label>
-                <input type="text" formControlName="trn" class="qv-input" placeholder="15-digit VAT / TRN" />
+                <label class="qv-label">{{ 'purchases.trn' | translate }}</label>
+                <input type="text" formControlName="trn" class="qv-input" [placeholder]="'purchases.trnPlaceholder15' | translate" />
               </div>
               <div class="qv-field">
-                <label class="qv-label">Bank IBAN</label>
+                <label class="qv-label">{{ 'purchases.bankIban' | translate }}</label>
                 <input type="text" formControlName="bankIban" class="qv-input" placeholder="e.g. SA0380000000608010167519" />
               </div>
               <div class="qv-field">
-                <label class="qv-label">Email Address</label>
+                <label class="qv-label">{{ 'settings.emailAddress' | translate }}</label>
                 <input type="email" formControlName="email" class="qv-input" placeholder="accounts@vendor.com" />
               </div>
               <div class="qv-field">
-                <label class="qv-label">Phone Number</label>
+                <label class="qv-label">{{ 'settings.phoneNumber' | translate }}</label>
                 <input type="text" formControlName="phone" class="qv-input" placeholder="+966 5x xxx xxxx" />
               </div>
             </div>
 
             <div class="qv-field">
-              <label class="qv-label">Address</label>
-              <textarea formControlName="address" rows="2" class="qv-input" placeholder="Office / Street, Building, City, Country..."></textarea>
+              <label class="qv-label">{{ 'common.address' | translate }}</label>
+              <textarea formControlName="address" rows="2" class="qv-input" [placeholder]="'purchases.vendorAddressPlaceholder' | translate"></textarea>
             </div>
 
             <div class="qv-grid qv-grid-3">
               <div class="qv-field">
-                <label class="qv-label">Currency <span class="req">*</span></label>
+                <label class="qv-label">{{ 'common.currency' | translate }} <span class="req">*</span></label>
                 <select formControlName="currencyCode" class="qv-input">
                   <option *ngFor="let cur of currencies" [value]="cur">{{ cur }}</option>
                 </select>
               </div>
               <div class="qv-field">
-                <label class="qv-label">Payment Terms (Days) <span class="req">*</span></label>
+                <label class="qv-label">{{ 'sales.paymentTermsDaysLabel' | translate }} <span class="req">*</span></label>
                 <input type="number" formControlName="paymentTermsDays" class="qv-input" min="0" />
               </div>
               <div class="qv-field">
-                <label class="qv-label">AP GL Account <span class="req">*</span></label>
+                <label class="qv-label">{{ 'purchases.apGlAccount' | translate }} <span class="req">*</span></label>
                 <app-searchable-select
                   formControlName="apAccountId"
                   [options]="liabilityAccounts()"
@@ -80,8 +81,8 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
                   labelKey="name"
                   subLabelKey="code"
                   [searchKeys]="['accountType']"
-                  placeholder="Select AP account..."
-                  searchPlaceholder="Search code or account..."
+                  [placeholder]="'purchases.selectApAccount' | translate"
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                   [clearable]="false"
                 />
               </div>
@@ -89,14 +90,14 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <label class="qv-check">
               <input type="checkbox" formControlName="isActive" />
-              <span>Vendor is active and available for purchasing</span>
+              <span>{{ 'purchases.vendorActiveLabel' | translate }}</span>
             </label>
           </div>
 
           <div class="qv-footer">
-            <button type="button" class="btn btn-outline" (click)="onClose()" [disabled]="saving()">Cancel</button>
+            <button type="button" class="btn btn-outline" (click)="onClose()" [disabled]="saving()">{{ 'common.cancel' | translate }}</button>
             <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
-              {{ saving() ? 'Saving...' : 'Save & Select Vendor' }}
+              {{ (saving() ? 'common.saving' : 'purchases.saveSelectVendor') | translate }}
             </button>
           </div>
         </form>

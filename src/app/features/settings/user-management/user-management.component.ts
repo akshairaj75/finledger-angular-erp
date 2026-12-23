@@ -127,7 +127,7 @@ import { SettingsService } from '../services/settings.service';
 
             <div class="modal-footer">
               <button type="button" class="btn-outline" (click)="closeModal()">{{ 'common.cancel' | translate }}</button>
-              <button type="submit" class="btn-primary" [disabled]="saving()">
+              <button type="submit" class="btn-primary" [disabled]="saving() || (editingUser() !== null && !hasUserChanges())">
                 {{ saving() ? ('common.loading' | translate) : ('settings.saveUser' | translate) }}
               </button>
             </div>
@@ -304,6 +304,7 @@ export class UserManagementComponent implements OnInit {
         next.add(r.id);
       }
     });
+    this.initialRoleIds = new Set(next);
     this.selectedRoleIds.set(next);
     this.userForm.patchValue({
       fullName: user.fullName,
@@ -311,7 +312,20 @@ export class UserManagementComponent implements OnInit {
       password: '',
       status: (user.status as 'ACTIVE' | 'LOCKED' | 'DISABLED') || 'ACTIVE'
     });
+    this.userForm.markAsPristine();
     this.showModal.set(true);
+  }
+
+  private initialRoleIds = new Set<number>();
+
+  hasUserChanges(): boolean {
+    if (this.userForm.dirty) return true;
+    const current = this.selectedRoleIds();
+    if (current.size !== this.initialRoleIds.size) return true;
+    for (const id of current) {
+      if (!this.initialRoleIds.has(id)) return true;
+    }
+    return false;
   }
 
   closeModal(): void {

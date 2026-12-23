@@ -2,8 +2,8 @@
   <!-- Page Header -->
   <div class="header-section">
     <div>
-      <h1 class="page-title">{{ originalInvoice() ? ('Credit Note / Sales Return — #' + originalInvoice()!.invoiceNo) : ('sales.newInvoice' | translate) }}</h1>
-      <p class="page-subtitle">{{ originalInvoice() ? 'Issue a ZATCA Phase 2 Credit Note (381) for full or partial returned quantities.' : ('sales.subtitle' | translate) }}</p>
+      <h1 class="page-title">{{ originalInvoice() ? (('sales.creditNoteReturnTitle' | translate) + originalInvoice()!.invoiceNo) : ('sales.newInvoice' | translate) }}</h1>
+      <p class="page-subtitle">{{ originalInvoice() ? ('sales.creditNoteReturnSubtitle' | translate) : ('sales.subtitle' | translate) }}</p>
     </div>
     <div class="header-actions">
       <a routerLink="/sales/invoices" class="btn btn-outline">{{ 'common.back' | translate }}</a>
@@ -14,13 +14,13 @@
   <div *ngIf="originalInvoice() as origInv" class="form-card mb-3" style="border-left: 4px solid #2563eb; background: #eff6ff;">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
       <div>
-        <strong style="color: #1e40af;">Credit Note (ZATCA 381) linked to Invoice #{{ origInv.invoiceNo }}</strong>
+        <strong style="color: #1e40af;">{{ 'sales.creditNoteLinkedTo' | translate }}{{ origInv.invoiceNo }}</strong>
         <span class="ml-2 text-muted" style="font-size: 0.85rem;">
-          Subtype: {{ origInv.zatcaInvoiceType === 'STANDARD' ? 'Standard (B2B — Clearance)' : 'Simplified (B2C — Reporting)' }}
-          · Customer: {{ origInv.customerName }}
+          {{ 'sales.subtypeLabel' | translate }} {{ (origInv.zatcaInvoiceType === 'STANDARD' ? 'sales.standardB2bClearance' : 'sales.simplifiedB2cReporting') | translate }}
+          · {{ 'sales.customer' | translate }}: {{ origInv.customerName }}
         </span>
       </div>
-      <span style="font-size: 0.8rem; color: #1e3a8a;">Remove lines not being returned and adjust quantities below.</span>
+      <span style="font-size: 0.8rem; color: #1e3a8a;">{{ 'sales.removeLinesHint' | translate }}</span>
     </div>
   </div>
 
@@ -43,8 +43,8 @@
             [searchKeys]="['trn', 'email', 'phone']"
             [hasError]="!!(invoiceForm.get('customerId')?.touched && invoiceForm.get('customerId')?.invalid)"
             [placeholder]="'-- ' + ('sales.selectCustomer' | translate) + ' --'"
-            searchPlaceholder="Search by name, code, or TRN..."
-            createLabel="New Customer"
+            [searchPlaceholder]="'sales.searchCustomerTrnPlaceholder' | translate"
+            [createLabel]="'sales.newCustomer' | translate"
             (createClick)="openQuickCustomer($event)"
             (selectionChange)="onCustomerPicked($event)"
           ></app-searchable-select>
@@ -74,29 +74,29 @@
           <label for="docType" class="required">{{ 'common.type' | translate }}</label>
           <select id="docType" formControlName="docType" class="form-control">
             <option value="INVOICE">{{ 'sales.newInvoice' | translate }}</option>
-            <option value="CREDIT_NOTE">Credit Note</option>
+            <option value="CREDIT_NOTE">{{ 'sales.creditNoteOption' | translate }}</option>
           </select>
         </div>
 
         <!-- ZATCA Transaction Type (B2B Standard vs B2C Simplified) -->
         <div class="form-group col-md-3">
-          <label for="zatcaInvoiceType" class="required">Invoice Type (ZATCA)</label>
+          <label for="zatcaInvoiceType" class="required">{{ 'sales.zatcaInvoiceTypeLabel' | translate }}</label>
           <select
             id="zatcaInvoiceType"
             formControlName="zatcaInvoiceType"
             class="form-control"
             [ngClass]="{'is-invalid': isStandardMissingTrn()}"
           >
-            <option value="STANDARD">Standard (B2B — Clearance)</option>
-            <option value="SIMPLIFIED">Simplified (B2C — Reporting)</option>
+            <option value="STANDARD">{{ 'sales.standardB2bClearance' | translate }}</option>
+            <option value="SIMPLIFIED">{{ 'sales.simplifiedB2cReporting' | translate }}</option>
           </select>
           <span *ngIf="isStandardMissingTrn()" class="field-error">
-            Customer has no TRN / Tax ID. Add a TRN on the customer or switch to Simplified (B2C).
+            {{ 'sales.missingTrnError' | translate }}
           </span>
           <small *ngIf="!isStandardMissingTrn()" class="text-muted" style="display:block; margin-top:0.25rem; font-size:0.75rem;">
-            {{ invoiceForm.get('zatcaInvoiceType')?.value === 'STANDARD'
-              ? 'B2B Standard (0100000): cleared via ZATCA; requires buyer TRN.'
-              : 'B2C Simplified (0200000): locally signed & reported; buyer TRN optional.' }}
+            {{ (invoiceForm.get('zatcaInvoiceType')?.value === 'STANDARD'
+              ? 'sales.standardB2bHint'
+              : 'sales.simplifiedB2cHint') | translate }}
           </small>
         </div>
 
@@ -115,23 +115,23 @@
 
       <div class="form-row mt-2" *ngIf="invoiceForm.get('docType')?.value === 'CREDIT_NOTE'">
         <div class="form-group col-md-8">
-          <label for="returnReason" [class.required]="!!originalInvoice()">Return / Credit Note Reason (ZATCA KSA-10)</label>
+          <label for="returnReason" [class.required]="!!originalInvoice()">{{ 'sales.returnReasonLabel' | translate }}</label>
           <input
             type="text"
             id="returnReason"
             formControlName="returnReason"
             class="form-control"
-            placeholder="e.g. Partial sales return - 3 units damaged or cancelled"
+            [placeholder]="'sales.returnReasonPlaceholder' | translate"
             [ngClass]="{'is-invalid': invoiceForm.get('returnReason')?.touched && invoiceForm.get('returnReason')?.invalid}"
           />
           <span *ngIf="invoiceForm.get('returnReason')?.touched && invoiceForm.get('returnReason')?.invalid" class="field-error">
-            Return reason is required (at least 3 characters) for ZATCA Credit Notes.
+            {{ 'sales.returnReasonRequired' | translate }}
           </span>
         </div>
         <div class="form-group col-md-4" style="display: flex; align-items: flex-end; padding-bottom: 0.5rem;">
           <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500; margin: 0;">
             <input type="checkbox" formControlName="restockInventory" />
-            Restock returned inventory &amp; reverse COGS
+            {{ 'sales.restockInventoryCheckbox' | translate }}
           </label>
         </div>
       </div>
@@ -198,7 +198,7 @@
             subLabelKey="code"
             [nullOptionLabel]="'inventory.defaultWarehouse' | translate"
             [placeholder]="'inventory.defaultWarehouse' | translate"
-            searchPlaceholder="Search warehouse..."
+            [searchPlaceholder]="'sales.searchWarehousePlaceholder' | translate"
           ></app-searchable-select>
         </div>
       </div>
@@ -209,33 +209,33 @@
       <div class="card-header-flex">
         <h3 class="card-title" style="color: #1e40af; display: flex; align-items: center; gap: 8px;">
           <span style="background: #3b82f6; color: white; border-radius: 9999px; padding: 2px 8px; font-size: 12px;">{{ billableExpenses().length }}</span>
-          Billable Expenses Available
+          {{ 'sales.billableExpensesAvailable' | translate }}
         </h3>
         <button type="button" class="btn btn-outline btn-sm" (click)="addAllBillableExpenses()">
-          + Add All to Invoice
+          {{ 'sales.addAllToInvoice' | translate }}
         </button>
       </div>
       <p class="text-sm text-muted mt-1">
-        The following billable expenses were logged for this customer. Click "Add" to convert them into invoice line items:
+        {{ 'sales.billableExpensesHint' | translate }}
       </p>
       <div class="table-responsive mt-2">
         <table class="lines-table">
           <thead>
             <tr>
-              <th style="width: 25%">Category</th>
-              <th style="width: 45%">Description</th>
-              <th style="width: 20%" class="text-right">Amount</th>
-              <th style="width: 10%" class="text-center">Action</th>
+              <th style="width: 25%">{{ 'common.category' | translate }}</th>
+              <th style="width: 45%">{{ 'common.description' | translate }}</th>
+              <th style="width: 20%" class="text-right">{{ 'common.amount' | translate }}</th>
+              <th style="width: 10%" class="text-center">{{ 'common.action' | translate }}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let exp of billableExpenses()">
-              <td><span class="badge">{{ exp.categoryName || 'General' }}</span></td>
+              <td><span class="badge">{{ exp.categoryName || ('sales.generalLabel' | translate) }}</span></td>
               <td>{{ exp.description }}</td>
               <td class="text-right font-mono">{{ exp.amount | number:'1.2-2' }}</td>
               <td class="text-center">
                 <button type="button" class="btn btn-primary btn-sm" style="padding: 2px 10px; font-size: 12px;" (click)="addBillableExpenseLine(exp)">
-                  + Add
+                  {{ 'sales.addBtn' | translate }}
                 </button>
               </td>
             </tr>
@@ -284,8 +284,8 @@
                     subLabelKey="sku"
                     size="sm"
                     [placeholder]="'-- ' + ('inventory.selectCatalogItem' | translate) + ' --'"
-                    searchPlaceholder="Search by SKU or name..."
-                    createLabel="New Item"
+                    [searchPlaceholder]="'sales.searchSkuNamePlaceholder' | translate"
+                    [createLabel]="'crm.newItem' | translate"
                     (createClick)="openQuickItem($event, i)"
                     (selectionChange)="onItemPicked(i, $event)"
                   ></app-searchable-select>
@@ -300,7 +300,7 @@
                   [ngClass]="{'is-invalid': line.get('description')?.touched && line.get('description')?.invalid}"
                 />
                 <small *ngIf="line.get('description')?.touched && (line.get('description')?.errors?.['minlength'] || line.get('description')?.errors?.['maxlength'])" class="text-danger">
-                  Item description must be 3–1000 characters (ZATCA BR-KSA-F-06-C19).
+                  {{ 'sales.descriptionLengthError' | translate }}
                 </small>
               </td>
 
@@ -317,7 +317,7 @@
                   [clearable]="false"
                   [hasError]="!!(line.get('accountId')?.touched && line.get('accountId')?.invalid)"
                   [placeholder]="'-- ' + ('accounting.selectAccount' | translate) + ' --'"
-                  searchPlaceholder="Search by code or name..."
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                 ></app-searchable-select>
               </td>
 
@@ -332,10 +332,10 @@
                   [ngClass]="{'is-invalid': line.get('quantity')?.touched && line.get('quantity')?.invalid}"
                 />
                 <div *ngIf="getReturnableMeta(i) as rm" class="stock-info-badge">
-                  Sold: {{ rm.originalQty }} · Credited: {{ rm.creditedQty }} · Max: {{ rm.remainingQty }}
+                  {{ 'sales.soldLabel' | translate }} {{ rm.originalQty }} · {{ 'sales.creditedLabel' | translate }} {{ rm.creditedQty }} · {{ 'sales.max' | translate }}: {{ rm.remainingQty }}
                 </div>
                 <small *ngIf="line.get('quantity')?.errors?.['max']" class="text-danger" style="display:block;">
-                  Cannot exceed remaining qty ({{ getReturnableMeta(i)?.remainingQty }}).
+                  {{ 'sales.cannotExceedRemainingQty' | translate }} ({{ getReturnableMeta(i)?.remainingQty }}).
                 </small>
                 <div *ngIf="getLineStockWarning(i)" class="stock-warning-badge">
                   {{ getLineStockWarning(i) }}
@@ -372,7 +372,7 @@
               <!-- Tax Rate -->
               <td>
                 <select formControlName="taxRateId" class="form-control">
-                  <option [ngValue]="null">None / 0%</option>
+                  <option [ngValue]="null">{{ 'sales.noneZeroPercent' | translate }}</option>
                   <option *ngFor="let t of taxRates()" [value]="t.id">
                     {{ t.name }} ({{ t.rate }}%)
                   </option>
@@ -395,7 +395,7 @@
                   type="button"
                   (click)="removeLine(i)"
                   class="btn-delete"
-                  title="Remove line"
+                  [title]="'purchases.removeLine' | translate"
                   [disabled]="linesArray.length <= 1"
                 >
                   &times;
@@ -409,13 +409,13 @@
       <!-- Calculation Breakdown and Notes -->
       <div class="bottom-grid mt-4">
         <div class="notes-panel">
-          <label for="notes">Narration / Payment Terms / Notes</label>
+          <label for="notes">{{ 'sales.narrationTermsNotesLabel' | translate }}</label>
           <textarea
             id="notes"
             formControlName="notes"
             rows="4"
             class="form-control"
-            placeholder="Specify bank details, wire instructions, or client PO reference..."
+            [placeholder]="'sales.narrationTermsNotesPlaceholder' | translate"
           ></textarea>
         </div>
 

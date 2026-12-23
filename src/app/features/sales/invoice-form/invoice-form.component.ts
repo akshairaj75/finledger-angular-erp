@@ -137,10 +137,12 @@ export class InvoiceFormComponent implements OnInit {
       }
     });
 
-    // Load revenue accounts
-    this.accountService.getAccounts(0, 200).subscribe({
+    // Load active non-group revenue (INCOME) accounts
+    this.accountService.getAccounts(0, 500).subscribe({
       next: page => {
-        this.accounts.set(page.content);
+        const postable = (page.content || []).filter(a => !a.isGroup && a.isActive !== false);
+        const income = postable.filter(a => a.accountType === 'INCOME');
+        this.accounts.set(income.length > 0 ? income : postable);
       }
     });
 

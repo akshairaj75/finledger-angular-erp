@@ -65,7 +65,7 @@
       (click)="switchTab(tab.key)"
     >
       <span class="tab-icon">{{ tab.icon }}</span>
-      <span class="tab-label">{{ tab.label }}</span>
+      <span class="tab-label">{{ tab.labelKey | translate }}</span>
     </button>
   </div>
 
@@ -77,25 +77,25 @@
         type="text"
         [ngModel]="searchQuery()"
         (ngModelChange)="searchQuery.set($event); loadExpenses()"
-        placeholder="Search expense #, claimant, payee, description..."
+        [placeholder]="'expenses.searchPlaceholder' | translate"
         class="form-control"
       />
     </div>
 
     <div class="filter-group">
-      <label class="filter-label">Status:</label>
+      <label class="filter-label">{{ 'common.status' | translate }}:</label>
       <select
         [ngModel]="filterStatus()"
         (ngModelChange)="filterStatus.set($event); onFilterChange()"
         class="form-control filter-select"
       >
-        <option value="">All Statuses</option>
-        <option *ngFor="let st of statuses" [value]="st">{{ st }}</option>
+        <option value="">{{ 'common.allStatuses' | translate }}</option>
+        <option *ngFor="let st of statuses" [value]="st">{{ 'status.' + st | translate }}</option>
       </select>
     </div>
 
     <div class="filter-group">
-      <label class="filter-label">From:</label>
+      <label class="filter-label">{{ 'accounting.fromDate' | translate }}:</label>
       <input
         type="date"
         [ngModel]="filterFrom()"
@@ -105,7 +105,7 @@
     </div>
 
     <div class="filter-group">
-      <label class="filter-label">To:</label>
+      <label class="filter-label">{{ 'accounting.toDate' | translate }}:</label>
       <input
         type="date"
         [ngModel]="filterTo()"
@@ -118,7 +118,7 @@
   <!-- Bulk Actions Bar -->
   <div class="bulk-actions-bar" *ngIf="selectedIds().size > 0">
     <div class="bulk-info">
-      <strong>{{ selectedIds().size }}</strong> expense(s) selected
+      <strong>{{ selectedIds().size }}</strong> {{ 'expenses.expensesSelected' | translate }}
     </div>
     <div class="bulk-buttons">
       <button
@@ -127,7 +127,7 @@
         class="btn btn-sm btn-success"
         (click)="bulkApprove()"
       >
-        <span>✓</span> Approve Selected
+        <span>✓</span> {{ 'expenses.approveSelected' | translate }}
       </button>
       <button
         *appHasPermission="'EXPENSE_APPROVE'"
@@ -135,7 +135,7 @@
         class="btn btn-sm btn-danger"
         (click)="promptBulkReject()"
       >
-        <span>✕</span> Reject Selected
+        <span>✕</span> {{ 'expenses.rejectSelected' | translate }}
       </button>
       <button
         *appHasPermission="'EXPENSE_REIMBURSE'"
@@ -158,7 +158,7 @@
               type="checkbox"
               [checked]="isAllSelected()"
               (change)="toggleSelectAll($event)"
-              title="Select all"
+              [title]="'expenses.selectAll' | translate"
             />
           </th>
           <th>#</th>
@@ -166,7 +166,7 @@
           <th>{{ 'expenses.paidBy' | translate }}</th>
           <th>{{ 'expenses.claimant' | translate }}</th>
           <th>{{ 'common.category' | translate }} / {{ 'common.description' | translate }}</th>
-          <th class="th-receipt text-center" title="Paperclip / Receipt Status">📎 {{ 'expenses.receipt' | translate }}</th>
+          <th class="th-receipt text-center" [title]="'expenses.receipt' | translate">📎 {{ 'expenses.receipt' | translate }}</th>
           <th class="text-right">{{ 'expenses.netAmount' | translate }}</th>
           <th class="text-right">{{ 'common.vat' | translate }}</th>
           <th class="text-right">{{ 'common.total' | translate }} ({{ baseCurrency() }})</th>
@@ -177,7 +177,7 @@
       <tbody>
         <tr *ngIf="loading()">
           <td colspan="12" class="text-center py-4 text-muted">
-            <div class="spinner"></div> Loading expense records...
+            <div class="spinner"></div> {{ 'expenses.loadingExpenses' | translate }}
           </td>
         </tr>
 
@@ -185,9 +185,9 @@
           <td colspan="12" class="text-center py-5 text-muted">
             <div class="empty-state">
               <span class="empty-icon">🧾</span>
-              <h3>No expenses found</h3>
-              <p>There are no expense claims matching your selected tab or filter criteria.</p>
-              <a routerLink="/expenses/new" class="btn btn-primary btn-sm mt-2">Create New Claim</a>
+              <h3>{{ 'expenses.noExpensesFound' | translate }}</h3>
+              <p>{{ 'expenses.noExpensesSubtitle' | translate }}</p>
+              <a routerLink="/expenses/new" class="btn btn-primary btn-sm mt-2">{{ 'expenses.createNewClaim' | translate }}</a>
             </div>
           </td>
         </tr>
@@ -222,7 +222,7 @@
               class="badge-paidby"
               [ngClass]="exp.paidBy === 'COMPANY' ? 'paidby-company' : 'paidby-employee'"
             >
-              {{ exp.paidBy === 'COMPANY' ? '🏢 Company' : '👤 Employee' }}
+              {{ exp.paidBy === 'COMPANY' ? ('🏢 ' + ('expenses.companyBadge' | translate)) : ('👤 ' + ('expenses.employeeBadge' | translate)) }}
             </span>
           </td>
 
@@ -230,10 +230,10 @@
           <td>
             <div class="claimant-cell">
               <span class="primary-text">
-                {{ exp.paidBy === 'EMPLOYEE' ? (exp.employeeName || 'Staff #' + exp.employeeUserId) : (exp.payeeName || exp.vendorName || 'Company Expense') }}
+                {{ exp.paidBy === 'EMPLOYEE' ? (exp.employeeName || '#' + exp.employeeUserId) : (exp.payeeName || exp.vendorName || ('expenses.companyExpense' | translate)) }}
               </span>
               <span *ngIf="exp.bankAccountName" class="secondary-text">
-                Paid from: {{ exp.bankAccountName }}
+                {{ 'expenses.paidFromLabel' | translate }} {{ exp.bankAccountName }}
               </span>
             </div>
           </td>
@@ -242,9 +242,9 @@
           <td>
             <div class="desc-cell">
               <span class="line-summary" *ngIf="exp.lines && exp.lines.length > 0">
-                <span class="badge-cat">{{ exp.lines[0].categoryName || 'Expense' }}</span>
+                <span class="badge-cat">{{ exp.lines[0].categoryName || ('expenses.expenseLabel' | translate) }}</span>
                 <span class="desc-text">{{ exp.lines[0].description }}</span>
-                <span *ngIf="exp.lines.length > 1" class="more-lines-tag">+{{ exp.lines.length - 1 }} more</span>
+                <span *ngIf="exp.lines.length > 1" class="more-lines-tag">+{{ exp.lines.length - 1 }} {{ 'expenses.moreLines' | translate }}</span>
               </span>
             </div>
           </td>
@@ -254,10 +254,10 @@
             <ng-container *ngIf="isMissingReceipt(exp)">
               <span
                 class="receipt-indicator receipt-missing"
-                title="Policy warning: Receipt is mandatory for this category!"
+                [title]="'expenses.missingReceiptTooltip' | translate"
               >
                 <span class="receipt-icon">⚠️</span>
-                <span class="receipt-text">Missing</span>
+                <span class="receipt-text">{{ 'expenses.missingText' | translate }}</span>
               </span>
             </ng-container>
 
@@ -266,7 +266,7 @@
                 class="receipt-indicator receipt-attached"
                 (click)="viewDetails(exp)"
                 role="button"
-                [title]="getAttachmentCount(exp) + ' receipt attachment(s)'"
+                [title]="getAttachmentCount(exp) + ' ' + ('expenses.receiptAttachmentsTooltip' | translate)"
               >
                 <span class="receipt-icon">📎</span>
                 <span class="receipt-count">{{ getAttachmentCount(exp) }}</span>
@@ -274,7 +274,7 @@
             </ng-container>
 
             <ng-container *ngIf="!isMissingReceipt(exp) && getAttachmentCount(exp) === 0">
-              <span class="receipt-indicator receipt-none" title="No receipts attached (optional)">
+              <span class="receipt-indicator receipt-none" [title]="'expenses.noReceiptsTooltip' | translate">
                 <span class="receipt-dash">—</span>
               </span>
             </ng-container>
@@ -288,7 +288,7 @@
           <!-- Status -->
           <td class="text-center">
             <span class="status-badge" [ngClass]="getStatusClass(exp.status)">
-              {{ exp.status }}
+              {{ 'status.' + exp.status | translate }}
             </span>
           </td>
 
@@ -300,7 +300,7 @@
                 *ngIf="canApproveExpense(exp)"
                 type="button"
                 class="btn-icon btn-icon-approve"
-                title="Approve Expense"
+                [title]="'expenses.approveExpenseTooltip' | translate"
                 (click)="approveSingle(exp)"
                 [disabled]="approvingIds().has(exp.id)"
               >
@@ -312,7 +312,7 @@
                 *ngIf="canApproveExpense(exp)"
                 type="button"
                 class="btn-icon btn-icon-reject"
-                title="Reject Expense"
+                [title]="'expenses.rejectExpenseTooltip' | translate"
                 (click)="promptReject(exp)"
               >
                 ✕
@@ -322,7 +322,7 @@
               <button
                 type="button"
                 class="btn-icon btn-icon-view"
-                title="View Details"
+                [title]="'sales.viewDetails' | translate"
                 (click)="viewDetails(exp)"
               >
                 👁️
@@ -338,34 +338,33 @@
   <div class="modal-backdrop" *ngIf="showRejectModal()">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 class="modal-title">Reject Expense Claim(s)</h3>
+        <h3 class="modal-title">{{ 'expenses.rejectModalTitle' | translate }}</h3>
         <button type="button" class="btn-close" (click)="showRejectModal.set(false)">&times;</button>
       </div>
       <div class="modal-body">
         <p class="modal-description">
-          Please provide a reason for rejecting {{ rejectTargetIds().length }} expense claim(s).
-          The employee will be notified to revise or cancel the claim.
+          {{ 'expenses.rejectModalDesc' | translate }} ({{ rejectTargetIds().length }})
         </p>
         <div class="form-group">
-          <label class="form-label">Rejection Reason <span class="required">*</span></label>
+          <label class="form-label">{{ 'expenses.reasonForRejection' | translate }} <span class="required">*</span></label>
           <textarea
             [ngModel]="rejectReason()"
             (ngModelChange)="rejectReason.set($event)"
             rows="3"
             class="form-control"
-            placeholder="e.g. Missing valid tax invoice, per diem exceeded, out of policy..."
+            [placeholder]="'expenses.rejectReasonPlaceholder' | translate"
           ></textarea>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" (click)="showRejectModal.set(false)">Cancel</button>
+        <button type="button" class="btn btn-outline" (click)="showRejectModal.set(false)">{{ 'common.cancel' | translate }}</button>
         <button
           type="button"
           class="btn btn-danger"
           [disabled]="!rejectReason().trim() || rejecting()"
           (click)="confirmReject()"
         >
-          <span *ngIf="rejecting()" class="spinner-sm"></span> Reject Claim
+          <span *ngIf="rejecting()" class="spinner-sm"></span> {{ 'expenses.rejectClaim' | translate }}
         </button>
       </div>
     </div>
@@ -375,17 +374,16 @@
   <div class="modal-backdrop" *ngIf="showReimburseModal()">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 class="modal-title">Reimburse Approved Employee Claims</h3>
+        <h3 class="modal-title">{{ 'expenses.reimburseModalTitle' | translate }}</h3>
         <button type="button" class="btn-close" (click)="showReimburseModal.set(false)">&times;</button>
       </div>
       <div class="modal-body">
         <p class="modal-description">
-          You are processing reimbursement for <strong>{{ reimburseTargetIds().length }}</strong> approved claim(s).
-          A payment journal entry will be generated to clear the employee payable balance.
+          {{ 'expenses.reimburseModalDesc' | translate }} (<strong>{{ reimburseTargetIds().length }}</strong>)
         </p>
 
         <div class="form-group mb-3">
-          <label class="form-label">Payment Bank / Cash Account <span class="required">*</span></label>
+          <label class="form-label">{{ 'expenses.paymentBankCashAccount' | translate }} <span class="required">*</span></label>
           <app-searchable-select
             [ngModel]="selectedBankAccountId()"
             (ngModelChange)="selectedBankAccountId.set($event)"
@@ -394,26 +392,26 @@
             labelKey="name"
             subLabelKey="currencyCode"
             [searchKeys]="['accountKind', 'accountNumber', 'bankName']"
-            placeholder="Select bank / cash account..."
-            searchPlaceholder="Search account..."
+            [placeholder]="'banking.selectBankAccount' | translate"
+            [searchPlaceholder]="'expenses.searchAccountPlaceholder' | translate"
             [clearable]="false"
           />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Payment Date</label>
+          <label class="form-label">{{ 'expenses.paymentDateLabel' | translate }}</label>
           <input type="date" [ngModel]="reimbursementDate()" (ngModelChange)="reimbursementDate.set($event)" class="form-control" />
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" (click)="showReimburseModal.set(false)">Cancel</button>
+        <button type="button" class="btn btn-outline" (click)="showReimburseModal.set(false)">{{ 'common.cancel' | translate }}</button>
         <button
           type="button"
           class="btn btn-success"
           [disabled]="!selectedBankAccountId() || reimbursing()"
           (click)="confirmReimburse()"
         >
-          <span *ngIf="reimbursing()" class="spinner-sm"></span> Confirm & Reimburse
+          <span *ngIf="reimbursing()" class="spinner-sm"></span> {{ 'expenses.confirmReimburse' | translate }}
         </button>
       </div>
     </div>
@@ -424,9 +422,9 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Expense Claim: {{ se.expenseNo }}</h3>
+          <h3 class="modal-title">{{ 'expenses.expenseClaimTitle' | translate }} {{ se.expenseNo }}</h3>
           <span class="status-badge mt-1" [ngClass]="getStatusClass(se.status)">
-            {{ se.status }}
+            {{ 'status.' + se.status | translate }}
           </span>
         </div>
         <button type="button" class="btn-close" (click)="closeDetailModal()">&times;</button>
@@ -436,61 +434,61 @@
         <!-- Top Metadata Grid -->
         <div class="detail-grid">
           <div>
-            <span class="detail-label">Expense Date</span>
+            <span class="detail-label">{{ 'expenses.expenseDate' | translate }}</span>
             <span class="detail-val">{{ se.expenseDate | date:'dd-MMM-yyyy' }}</span>
           </div>
           <div>
-            <span class="detail-label">Payment Method</span>
+            <span class="detail-label">{{ 'expenses.paymentMethodLabel' | translate }}</span>
             <span class="detail-val">
-              {{ se.paidBy === 'COMPANY' ? '🏢 Company Paid' : '👤 Employee Reimbursable' }}
+              {{ se.paidBy === 'COMPANY' ? ('🏢 ' + ('expenses.companyPaidLabel' | translate)) : ('👤 ' + ('expenses.employeeReimbursableLabel' | translate)) }}
             </span>
           </div>
           <div>
-            <span class="detail-label">{{ se.paidBy === 'EMPLOYEE' ? 'Claimant' : 'Payee / Account' }}</span>
+            <span class="detail-label">{{ (se.paidBy === 'EMPLOYEE' ? 'expenses.claimantLabel' : 'expenses.payeeAccountLabel') | translate }}</span>
             <span class="detail-val">
               {{ se.paidBy === 'EMPLOYEE' ? se.employeeName : (se.bankAccountName || se.payeeName) }}
             </span>
           </div>
           <div>
-            <span class="detail-label">Journal Entry</span>
-            <span class="detail-val">{{ se.journalEntryNo || 'Pending Approval' }}</span>
+            <span class="detail-label">{{ 'expenses.journalEntryLabel' | translate }}</span>
+            <span class="detail-val">{{ se.journalEntryNo || ('expenses.pendingApprovalLabel' | translate) }}</span>
           </div>
         </div>
 
         <!-- Missing Receipt Alert Banner -->
         <div class="alert alert-warning mt-3" *ngIf="isMissingReceipt(se)">
-          ⚠️ <strong>Missing Receipt:</strong> This claim contains expense categories that require a receipt attachment according to corporate policy.
+          ⚠️ <strong>{{ 'expenses.missingReceiptAlertTitle' | translate }}</strong> {{ 'expenses.missingReceiptAlertDesc' | translate }}
         </div>
 
         <!-- Rejection Alert Banner -->
         <div class="alert alert-danger mt-3" *ngIf="se.rejectionReason">
-          ✕ <strong>Rejection Reason:</strong> {{ se.rejectionReason }}
+          ✕ <strong>{{ 'expenses.rejectionReasonAlertTitle' | translate }}</strong> {{ se.rejectionReason }}
         </div>
 
         <!-- Line Items -->
-        <h4 class="section-heading mt-4">Expense Items</h4>
+        <h4 class="section-heading mt-4">{{ 'expenses.expenseItemsTitle' | translate }}</h4>
         <div class="table-responsive">
           <table class="data-table mt-2">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Cost Center</th>
-                <th>Customer</th>
-                <th class="text-right">Net Amount</th>
-                <th class="text-right">VAT</th>
-                <th class="text-right">Total</th>
+                <th>{{ 'common.category' | translate }}</th>
+                <th>{{ 'common.description' | translate }}</th>
+                <th>{{ 'reports.costCenter' | translate }}</th>
+                <th>{{ 'sales.customer' | translate }}</th>
+                <th class="text-right">{{ 'expenses.netAmount' | translate }}</th>
+                <th class="text-right">{{ 'common.vat' | translate }}</th>
+                <th class="text-right">{{ 'common.total' | translate }}</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let line of se.lines; let i = index">
                 <td>{{ i + 1 }}</td>
-                <td><span class="badge-cat">{{ line.categoryName || 'General' }}</span></td>
+                <td><span class="badge-cat">{{ line.categoryName || ('sales.generalLabel' | translate) }}</span></td>
                 <td>{{ line.description }}</td>
                 <td>{{ line.costCenterName || '—' }}</td>
                 <td>
-                  <span *ngIf="line.isBillable" class="billable-badge">Billable:</span>
+                  <span *ngIf="line.isBillable" class="billable-badge">{{ 'expenses.billable' | translate }}:</span>
                   {{ line.customerName || '—' }}
                 </td>
                 <td class="text-right">{{ line.amount | number:'1.2-2' }}</td>
@@ -500,7 +498,7 @@
             </tbody>
             <tfoot>
               <tr>
-                <td colspan="5" class="text-right font-bold">Claim Total ({{ baseCurrency() }}):</td>
+                <td colspan="5" class="text-right font-bold">{{ 'expenses.claimTotalLabel' | translate }} ({{ baseCurrency() }}):</td>
                 <td class="text-right font-bold">{{ se.subtotal | number:'1.2-2' }}</td>
                 <td class="text-right font-bold">{{ se.taxTotal | number:'1.2-2' }}</td>
                 <td class="text-right font-bold total-highlight">{{ se.total | number:'1.2-2' }}</td>
@@ -510,7 +508,7 @@
         </div>
 
         <!-- Attachments / Receipts Gallery -->
-        <h4 class="section-heading mt-4">Attached Receipts & Invoices</h4>
+        <h4 class="section-heading mt-4">{{ 'expenses.attachedReceiptsTitle' | translate }}</h4>
         <div class="attachments-list" *ngIf="se.attachments && se.attachments.length > 0; else noAttachments">
           <div class="attachment-item" *ngFor="let att of se.attachments">
             <span class="att-icon">📄</span>
@@ -524,39 +522,39 @@
                 class="btn btn-xs btn-outline"
                 (click)="viewAttachment(att)"
                 [disabled]="downloadingAttachmentId() === att.id"
-                title="View in new tab"
+                [title]="'expenses.viewInNewTabTooltip' | translate"
               >
-                👁️ View
+                👁️ {{ 'common.view' | translate }}
               </button>
               <button
                 type="button"
                 class="btn btn-xs btn-primary"
                 (click)="downloadAttachment(att)"
                 [disabled]="downloadingAttachmentId() === att.id"
-                title="Download receipt file"
+                [title]="'expenses.downloadReceiptTooltip' | translate"
               >
                 <span *ngIf="downloadingAttachmentId() === att.id" class="spinner-sm" style="width:0.75rem;height:0.75rem;"></span>
                 <span *ngIf="downloadingAttachmentId() !== att.id">📥</span>
-                Download
+                {{ 'common.download' | translate }}
               </button>
             </div>
           </div>
         </div>
         <ng-template #noAttachments>
-          <p class="text-muted text-sm mt-1">No receipts attached to this claim.</p>
+          <p class="text-muted text-sm mt-1">{{ 'expenses.noReceiptsAttachedClaim' | translate }}</p>
         </ng-template>
 
         <!-- Approval History -->
         <div *ngIf="se.approvals && se.approvals.length > 0" class="mt-4">
-          <h4 class="section-heading">Approval History</h4>
+          <h4 class="section-heading">{{ 'expenses.approvalHistory' | translate }}</h4>
           <div class="approval-timeline mt-2">
             <div class="timeline-step" *ngFor="let app of se.approvals">
               <div class="step-marker" [ngClass]="app.decision === 'APPROVED' ? 'marker-success' : 'marker-danger'">
                 {{ app.decision === 'APPROVED' ? '✓' : '✕' }}
               </div>
               <div class="step-content">
-                <span class="step-actor">Step {{ app.step }}: {{ app.approverName }} ({{ app.decision }})</span>
-                <span class="step-comment" *ngIf="app.comment">Comment: "{{ app.comment }}"</span>
+                <span class="step-actor">{{ 'expenses.stepLabel' | translate }} {{ app.step }}: {{ app.approverName }} ({{ app.decision }})</span>
+                <span class="step-comment" *ngIf="app.comment">{{ 'expenses.commentLabel' | translate }} "{{ app.comment }}"</span>
                 <span class="step-time" *ngIf="app.decidedAt">{{ app.decidedAt | date:'dd-MMM-yyyy HH:mm' }}</span>
               </div>
             </div>
@@ -565,14 +563,14 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" (click)="closeDetailModal()">Close</button>
+        <button type="button" class="btn btn-outline" (click)="closeDetailModal()">{{ 'common.close' | translate }}</button>
         <button
           *ngIf="se.status === 'SUBMITTED'"
           type="button"
           class="btn btn-danger"
           (click)="closeDetailModal(); promptReject(se)"
         >
-          Reject
+          {{ 'common.reject' | translate }}
         </button>
         <button
           *ngIf="se.status === 'SUBMITTED'"
@@ -580,7 +578,7 @@
           class="btn btn-success"
           (click)="approveSingle(se); closeDetailModal()"
         >
-          Approve
+          {{ 'common.approve' | translate }}
         </button>
       </div>
     </div>

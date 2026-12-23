@@ -180,9 +180,9 @@
                     *ngIf="isOpenDebitNote(b)"
                     (click)="openRefundModal(b, $event)"
                     class="btn btn-primary btn-xs"
-                    title="Record Cash / Bank Refund Received from Vendor"
+                    [title]="'purchases.refundVendorTooltip' | translate"
                   >
-                    Refund
+                    {{ 'sales.refundBtn' | translate }}
                   </button>
                 </ng-container>
 
@@ -191,9 +191,9 @@
                     *ngIf="b.docType === 'BILL' && b.status !== 'DRAFT' && b.status !== 'VOID'"
                     (click)="createDebitNote(b, $event)"
                     class="btn btn-outline btn-xs"
-                    title="Issue Debit Note / Purchase Return"
+                    [title]="'purchases.issueDebitNoteTooltip' | translate"
                   >
-                    Return / DN
+                    {{ 'purchases.returnDnBtn' | translate }}
                   </button>
                 </ng-container>
 
@@ -201,9 +201,9 @@
                   *ngIf="b.status === 'VOID' || (b.docType === 'DEBIT_NOTE' && !isOpenDebitNote(b) && b.status !== 'DRAFT')"
                   (click)="viewDetails(b)"
                   class="btn btn-outline btn-xs"
-                  title="View Details"
+                  [title]="'sales.viewDetails' | translate"
                 >
-                  View
+                  {{ 'common.view' | translate }}
                 </button>
 
                 <!-- Compact More Actions Menu -->
@@ -212,8 +212,8 @@
                   class="btn-icon-menu"
                   [class.active]="openMenuId() === b.id"
                   (click)="toggleActionMenu(b, $event)"
-                  title="More actions"
-                  aria-label="More actions"
+                  [title]="'sales.moreActions' | translate"
+                  [attr.aria-label]="'sales.moreActions' | translate"
                 >
                   ⋮
                 </button>
@@ -226,7 +226,7 @@
                   (click)="$event.stopPropagation()"
                 >
                   <button type="button" class="action-menu-item" (click)="closeActionMenu(); viewDetails(b)">
-                    View Details
+                    {{ 'sales.viewDetails' | translate }}
                   </button>
 
                   <ng-container *appHasPermission="'BILL_APPROVE'">
@@ -236,7 +236,7 @@
                       *ngIf="isOpenDebitNote(b)"
                       (click)="closeActionMenu(); openApplyModal(b, $event)"
                     >
-                      Apply to Bill
+                      {{ 'purchases.applyToBill' | translate }}
                     </button>
                   </ng-container>
 
@@ -293,13 +293,13 @@
         <div class="modal-header">
           <div>
             <div class="detail-header-tags">
-              <span class="bill-number-lg">{{ sb.billNo || 'DRAFT BILL' }}</span>
-              <span class="chip" [ngClass]="getStatusClass(sb.status)">{{ sb.status }}</span>
+              <span class="bill-number-lg">{{ sb.billNo || ('purchases.draftBillTag' | translate) }}</span>
+              <span class="chip" [ngClass]="getStatusClass(sb.status)">{{ 'status.' + sb.status | translate }}</span>
               <span class="type-tag" [ngClass]="sb.docType === 'DEBIT_NOTE' ? 'type-dn' : 'type-bill'">
                 {{ sb.docType }}
               </span>
             </div>
-            <p class="text-muted text-sm mt-1">Vendor Invoice #: {{ sb.vendorInvoiceNo || 'N/A' }} | Bill ID: #{{ sb.id }}</p>
+            <p class="text-muted text-sm mt-1">{{ 'purchases.vendorInvNo' | translate }}: {{ sb.vendorInvoiceNo || 'N/A' }} | {{ 'purchases.billIdLabel' | translate }} #{{ sb.id }}</p>
           </div>
           <button (click)="closeDetailModal()" class="modal-close">&times;</button>
         </div>
@@ -321,10 +321,10 @@
             </div>
 
             <div class="detail-card" *ngIf="sb.docType === 'DEBIT_NOTE' && sb.originalBillNo">
-              <span class="detail-label">Debit Note Reference</span>
-              <span class="detail-main-text">Orig. Bill: {{ sb.originalBillNo }}</span>
-              <span class="detail-sub-text" *ngIf="sb.returnReason">Reason: {{ sb.returnReason }}</span>
-              <span class="detail-sub-text">Return Inventory: {{ sb.returnInventory !== false ? 'Yes' : 'No (Adjustment only)' }}</span>
+              <span class="detail-label">{{ 'purchases.debitNoteRefTitle' | translate }}</span>
+              <span class="detail-main-text">{{ 'purchases.origBillLabel' | translate }} {{ sb.originalBillNo }}</span>
+              <span class="detail-sub-text" *ngIf="sb.returnReason">{{ 'sales.reasonLabel' | translate }} {{ sb.returnReason }}</span>
+              <span class="detail-sub-text">{{ 'purchases.returnInventoryLabel' | translate }} {{ (sb.returnInventory !== false ? 'common.yes' : 'purchases.noAdjustmentOnly') | translate }}</span>
             </div>
 
             <div class="detail-card">
@@ -386,21 +386,21 @@
           </div>
 
           <div *ngIf="sb.notes" class="bill-notes mt-3">
-            <strong>Notes / Terms:</strong>
+            <strong>{{ 'sales.notesTerms' | translate }}:</strong>
             <p>{{ sb.notes }}</p>
           </div>
 
           <div *ngIf="debitNoteApplications().length > 0" class="mt-3">
-            <h4 class="section-heading">Applied Debit Notes</h4>
+            <h4 class="section-heading">{{ 'purchases.appliedDebitNotes' | translate }}</h4>
             <div class="table-responsive">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Debit Note</th>
-                    <th>Bill</th>
-                    <th>Notes</th>
-                    <th class="text-right">Amount</th>
+                    <th>{{ 'common.date' | translate }}</th>
+                    <th>{{ 'purchases.debitNote' | translate }}</th>
+                    <th>{{ 'purchases.billCol' | translate }}</th>
+                    <th>{{ 'common.notes' | translate }}</th>
+                    <th class="text-right">{{ 'common.amount' | translate }}</th>
                     <th class="text-right"></th>
                   </tr>
                 </thead>
@@ -417,7 +417,7 @@
                         (click)="unapplyDebitNote(a)"
                         class="btn btn-outline btn-xs btn-danger-hover"
                       >
-                        Unapply
+                        {{ 'sales.unapplyBtn' | translate }}
                       </button>
                     </td>
                   </tr>
@@ -427,22 +427,22 @@
           </div>
 
           <div *ngIf="sb.docType === 'DEBIT_NOTE' && debitNoteRefunds().length > 0" class="mt-3">
-            <h4 class="section-heading">Vendor Refund History</h4>
+            <h4 class="section-heading">{{ 'purchases.vendorRefundHistory' | translate }}</h4>
             <div class="table-responsive">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Account</th>
-                    <th>Method</th>
-                    <th>Reference</th>
-                    <th class="text-right">Amount</th>
+                    <th>{{ 'common.date' | translate }}</th>
+                    <th>{{ 'common.account' | translate }}</th>
+                    <th>{{ 'sales.paymentMethod' | translate }}</th>
+                    <th>{{ 'common.reference' | translate }}</th>
+                    <th class="text-right">{{ 'common.amount' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let r of debitNoteRefunds()">
                     <td>{{ r.refundDate | date:'dd-MMM-yyyy' }}</td>
-                    <td>{{ r.bankAccountName || ('Account #' + r.bankAccountId) }}</td>
+                    <td>{{ r.bankAccountName || ('#' + r.bankAccountId) }}</td>
                     <td>{{ r.paymentMethod }}</td>
                     <td>{{ r.reference || '-' }}</td>
                     <td class="text-right font-mono">{{ r.amount | number:'1.2-2' }} {{ sb.currencyCode }}</td>
@@ -468,21 +468,21 @@
               (click)="openRefundModal(sb)"
               class="btn btn-primary"
             >
-              Record Refund
+              {{ 'sales.recordRefund' | translate }}
             </button>
             <button
               *ngIf="isOpenDebitNote(sb)"
               (click)="openApplyModal(sb)"
               class="btn btn-outline"
             >
-              Apply to Bill
+              {{ 'purchases.applyToBill' | translate }}
             </button>
             <button
               *ngIf="sb.docType === 'BILL' && sb.status !== 'DRAFT' && sb.status !== 'VOID'"
               (click)="createDebitNote(sb)"
               class="btn btn-outline"
             >
-              Return / Debit Note
+              {{ 'purchases.returnDebitNoteBtn' | translate }}
             </button>
           </div>
           <div class="footer-right">
@@ -505,22 +505,22 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title">Apply Debit Note — {{ dnTarget.billNo }}</h2>
+          <h2 class="modal-title">{{ 'purchases.applyDebitNoteTitle' | translate }} — {{ dnTarget.billNo }}</h2>
           <button (click)="closeApplyModal()" class="modal-close">&times;</button>
         </div>
 
         <div class="modal-body">
           <p class="text-muted" style="font-size: 0.875rem; margin-bottom: 1rem;">
-            Available debit: <strong>{{ dnTarget.balanceDue | number:'1.2-2' }} {{ dnTarget.currencyCode }}</strong>.
-            Reduces both the Debit Note and the selected unpaid Bill without creating duplicate GL entries.
+            {{ 'purchases.availableDebitLabel' | translate }} <strong>{{ dnTarget.balanceDue | number:'1.2-2' }} {{ dnTarget.currencyCode }}</strong>.
+            {{ 'purchases.applyDebitNoteDesc' | translate }}
           </p>
 
           <div *ngIf="openVendorBills().length === 0" class="alert alert-warning" style="font-size: 0.875rem;">
-            No open unpaid bills found for {{ dnTarget.vendorName }}.
+            {{ 'purchases.noOpenBillsForVendor' | translate }} {{ dnTarget.vendorName }}.
           </div>
 
           <div class="form-group mb-3" *ngIf="openVendorBills().length > 0">
-            <label>Target Unpaid Bill *</label>
+            <label>{{ 'purchases.targetUnpaidBill' | translate }}</label>
             <app-searchable-select
               [ngModel]="applyBillId()"
               (ngModelChange)="applyBillId.set($event)"
@@ -529,15 +529,15 @@
               labelKey="billNo"
               subLabelKey="balanceDue"
               [searchKeys]="['vendorInvoiceNo', 'billDate', 'dueDate']"
-              placeholder="Select unpaid bill..."
-              searchPlaceholder="Search bill number..."
+              [placeholder]="'purchases.selectUnpaidBillPlaceholder' | translate"
+              [searchPlaceholder]="'purchases.searchBillNumberPlaceholder' | translate"
               [clearable]="false"
               (selectionChange)="onApplyBillPicked($event)"
             />
           </div>
 
           <div class="form-group mb-3">
-            <label for="dnApplyDate">Applied Date *</label>
+            <label for="dnApplyDate">{{ 'sales.appliedDateLabel' | translate }}</label>
             <input
               id="dnApplyDate"
               type="date"
@@ -548,7 +548,7 @@
           </div>
 
           <div class="form-group mb-3">
-            <label for="dnApplyAmount">Amount to Apply ({{ dnTarget.currencyCode }}) *</label>
+            <label for="dnApplyAmount">{{ 'sales.amountToApplyLabel' | translate }} ({{ dnTarget.currencyCode }}) *</label>
             <input
               id="dnApplyAmount"
               type="number"
@@ -560,12 +560,12 @@
               (ngModelChange)="applyAmount.set($event)"
             />
             <small class="text-muted" *ngIf="applyBillId()">
-              Max applicable: {{ getApplyMaxAmount() | number:'1.2-2' }} {{ dnTarget.currencyCode }}
+              {{ 'sales.maxApplicableLabel' | translate }} {{ getApplyMaxAmount() | number:'1.2-2' }} {{ dnTarget.currencyCode }}
             </small>
           </div>
 
           <div class="form-group">
-            <label for="dnApplyNotes">Notes (optional)</label>
+            <label for="dnApplyNotes">{{ 'sales.notesOptionalLabel' | translate }}</label>
             <textarea
               id="dnApplyNotes"
               rows="2"
@@ -577,13 +577,13 @@
         </div>
 
         <div class="modal-footer">
-          <button (click)="closeApplyModal()" class="btn btn-outline">Cancel</button>
+          <button (click)="closeApplyModal()" class="btn btn-outline">{{ 'common.cancel' | translate }}</button>
           <button
             (click)="confirmApply()"
             class="btn btn-primary"
             [disabled]="applying() || !applyBillId() || !applyAmount() || applyAmount() <= 0 || applyAmount() > getApplyMaxAmount()"
           >
-            {{ applying() ? 'Applying...' : 'Confirm Apply' }}
+            {{ (applying() ? 'sales.applyingBtn' : 'sales.confirmApplyBtn') | translate }}
           </button>
         </div>
       </div>
@@ -595,18 +595,18 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title">Record Vendor Refund — {{ dnTarget.billNo }}</h2>
+          <h2 class="modal-title">{{ 'purchases.recordVendorRefundTitle' | translate }} — {{ dnTarget.billNo }}</h2>
           <button (click)="closeRefundModal()" class="modal-close">&times;</button>
         </div>
 
         <div class="modal-body">
           <p class="text-muted" style="font-size: 0.875rem; margin-bottom: 1rem;">
-            Remaining refundable balance: <strong>{{ dnTarget.balanceDue | number:'1.2-2' }} {{ dnTarget.currencyCode }}</strong>.
-            Posts <code>DR Selected Account / CR Vendor AP</code> and appears automatically in Banking Reconciliation.
+            {{ 'purchases.remainingRefundableBalance' | translate }} <strong>{{ dnTarget.balanceDue | number:'1.2-2' }} {{ dnTarget.currencyCode }}</strong>.
+            {{ 'purchases.vendorRefundGlDesc' | translate }}
           </p>
 
           <div class="form-group mb-3">
-            <label>Bank / Cash / Card Account *</label>
+            <label>{{ 'sales.bankCashCardAccount' | translate }}</label>
             <app-searchable-select
               [ngModel]="refundBankAccountId()"
               (ngModelChange)="refundBankAccountId.set($event)"
@@ -615,14 +615,14 @@
               labelKey="name"
               subLabelKey="accountKind"
               [searchKeys]="['currencyCode', 'accountNumber', 'bankName']"
-              placeholder="Select cash or bank account..."
-              searchPlaceholder="Search cash, bank, or card..."
+              [placeholder]="'sales.selectCashOrBankPlaceholder' | translate"
+              [searchPlaceholder]="'sales.searchCashBankPlaceholder' | translate"
               [clearable]="false"
             />
           </div>
 
           <div class="form-group mb-3">
-            <label for="dnRefundDate">Refund Date *</label>
+            <label for="dnRefundDate">{{ 'sales.refundDateLabel' | translate }}</label>
             <input
               id="dnRefundDate"
               type="date"
@@ -633,7 +633,7 @@
           </div>
 
           <div class="form-group mb-3">
-            <label for="dnRefundAmount">Refund Amount ({{ dnTarget.currencyCode }}) *</label>
+            <label for="dnRefundAmount">{{ 'sales.refundAmountLabel' | translate }} ({{ dnTarget.currencyCode }}) *</label>
             <input
               id="dnRefundAmount"
               type="number"
@@ -647,7 +647,7 @@
           </div>
 
           <div class="form-group mb-3">
-            <label for="dnRefundMethod">Payment Method *</label>
+            <label for="dnRefundMethod">{{ 'sales.paymentMethodRequired' | translate }}</label>
             <select
               id="dnRefundMethod"
               class="form-control"
@@ -659,7 +659,7 @@
           </div>
 
           <div class="form-group mb-3">
-            <label for="dnRefundReference">Reference (optional)</label>
+            <label for="dnRefundReference">{{ 'sales.referenceOptionalLabel' | translate }}</label>
             <input
               id="dnRefundReference"
               type="text"
@@ -671,7 +671,7 @@
           </div>
 
           <div class="form-group">
-            <label for="dnRefundNotes">Notes (optional)</label>
+            <label for="dnRefundNotes">{{ 'sales.notesOptionalLabel' | translate }}</label>
             <textarea
               id="dnRefundNotes"
               rows="2"
@@ -683,13 +683,13 @@
         </div>
 
         <div class="modal-footer">
-          <button (click)="closeRefundModal()" class="btn btn-outline">Cancel</button>
+          <button (click)="closeRefundModal()" class="btn btn-outline">{{ 'common.cancel' | translate }}</button>
           <button
             (click)="confirmRefund()"
             class="btn btn-primary"
             [disabled]="refunding() || !refundBankAccountId() || !refundAmount() || refundAmount() <= 0 || refundAmount() > dnTarget.balanceDue"
           >
-            {{ refunding() ? 'Saving...' : 'Confirm Refund' }}
+            {{ (refunding() ? 'common.saving' : 'sales.confirmRefundBtn') | translate }}
           </button>
         </div>
       </div>
@@ -701,32 +701,32 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title">Void Bill {{ voidTarget.billNo }}</h2>
+          <h2 class="modal-title">{{ 'purchases.voidBillTitle' | translate }} {{ voidTarget.billNo }}</h2>
           <button (click)="closeVoidModal()" class="modal-close">&times;</button>
         </div>
 
         <div class="modal-body">
           <p class="text-danger">
-            <strong>Warning:</strong> Voiding this bill will generate an automatic reversing journal entry in the General Ledger and invalidate any outstanding balance.
+            {{ 'purchases.voidBillWarning' | translate }}
           </p>
 
           <div class="form-group mt-3">
-            <label for="voidReason">Reason for Voiding</label>
+            <label for="voidReason">{{ 'sales.reasonForVoiding' | translate }}</label>
             <textarea
               id="voidReason"
               [ngModel]="voidReason()"
               (ngModelChange)="voidReason.set($event)"
               rows="3"
               class="form-control"
-              placeholder="e.g. Duplicate supplier invoice, incorrect amounts entered..."
+              [placeholder]="'purchases.voidBillReasonPlaceholder' | translate"
             ></textarea>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button (click)="closeVoidModal()" class="btn btn-outline">Cancel</button>
+          <button (click)="closeVoidModal()" class="btn btn-outline">{{ 'common.cancel' | translate }}</button>
           <button (click)="confirmVoid()" class="btn btn-danger" [disabled]="voiding()">
-            {{ voiding() ? 'Voiding...' : 'Confirm Void' }}
+            {{ (voiding() ? 'sales.voidingBtn' : 'sales.confirmVoidBtn') | translate }}
           </button>
         </div>
       </div>

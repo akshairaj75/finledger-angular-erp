@@ -29,8 +29,8 @@
             [searchKeys]="['trn', 'email', 'phone']"
             [hasError]="!!(paymentForm.get('vendorId')?.touched && paymentForm.get('vendorId')?.invalid)"
             [placeholder]="'-- ' + ('purchases.selectVendor' | translate) + ' --'"
-            searchPlaceholder="Search by name, code, or TRN..."
-            createLabel="New Vendor"
+            [searchPlaceholder]="'sales.searchCustomerTrnPlaceholder' | translate"
+            [createLabel]="'purchases.newVendorBtn' | translate"
             (createClick)="openQuickVendor($event)"
             (selectionChange)="onVendorPicked($event)"
           ></app-searchable-select>
@@ -93,7 +93,7 @@
             [searchKeys]="['accountNumber', 'bankName', 'accountKind']"
             [hasError]="!!(paymentForm.get('bankAccountId')?.touched && paymentForm.get('bankAccountId')?.invalid)"
             [placeholder]="'-- ' + ('banking.selectBankAccount' | translate) + ' --'"
-            searchPlaceholder="Search bank / cash account..."
+            [searchPlaceholder]="'sales.searchBankCashPlaceholder' | translate"
           ></app-searchable-select>
           <span *ngIf="paymentForm.get('bankAccountId')?.touched && paymentForm.get('bankAccountId')?.invalid" class="field-error">
             {{ 'banking.selectBankAccount' | translate }}
@@ -163,12 +163,11 @@
       <!-- Pending Debit Notes Warning -->
       <div *ngIf="selectedVendor() && pendingDebitNoteCount() > 0" class="pending-note-banner">
         <span>
-          <strong>⚠️ Pending Debit Note{{ pendingDebitNoteCount() > 1 ? 's' : '' }}:</strong>
-          This vendor has <strong>{{ pendingDebitNoteTotal() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}</strong>
-          in {{ pendingDebitNoteCount() }} unused Debit Note{{ pendingDebitNoteCount() > 1 ? 's' : '' }}.
-          Apply them from Vendor Bills before paying to avoid overpaying.
+          <strong>⚠️ {{ 'purchases.pendingDebitNotesTitle' | translate }}</strong>
+          {{ 'purchases.pendingDebitNotesDesc' | translate }} <strong>{{ pendingDebitNoteTotal() | number:'1.2-2' }} {{ paymentForm.get('currencyCode')?.value || baseCurrency() }}</strong> ({{ pendingDebitNoteCount() }}).
+          {{ 'purchases.applyFromVendorBillsHint' | translate }}
         </span>
-        <a routerLink="/purchases/bills" class="pending-note-link">Open Vendor Bills →</a>
+        <a routerLink="/purchases/bills" class="pending-note-link">{{ 'purchases.openVendorBillsLink' | translate }}</a>
       </div>
 
       <!-- State: No Vendor Selected -->

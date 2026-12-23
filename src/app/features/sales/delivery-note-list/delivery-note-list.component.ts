@@ -4,21 +4,22 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { DeliveryNote, DeliveryNoteStatus } from '../../../core/models/delivery-note.model';
 import { Page } from '../../../core/models/page.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { DeliveryNoteService } from '../services/delivery-note.service';
 
 @Component({
   selector: 'app-delivery-note-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, TranslatePipe],
   template: `
     <div class="dn-page">
       <div class="page-header">
         <div>
-          <h2>🚚 Delivery Notes</h2>
-          <p class="subtitle">Track warehouse dispatches created from accepted quotations before invoicing</p>
+          <h2>🚚 {{ 'sales.deliveryNotesTitle' | translate }}</h2>
+          <p class="subtitle">{{ 'sales.deliveryNotesSubtitle' | translate }}</p>
         </div>
-        <a routerLink="/crm/quotations/new" class="btn btn-outline">+ From Quotation</a>
+        <a routerLink="/crm/quotations/new" class="btn btn-outline">{{ 'sales.fromQuotationBtn' | translate }}</a>
       </div>
 
       <div class="card filter-bar">
@@ -27,32 +28,32 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
           [ngModel]="search()"
           (ngModelChange)="search.set($event)"
           (keyup.enter)="load(0)"
-          placeholder="Search Delivery #..."
+          [placeholder]="'sales.searchDeliveryPlaceholder' | translate"
           class="input"
         />
         <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); load(0)" class="input">
-          <option value="">All Statuses</option>
+          <option value="">{{ 'common.allStatuses' | translate }}</option>
           <option value="DRAFT">DRAFT</option>
           <option value="DISPATCHED">DISPATCHED</option>
           <option value="INVOICED">INVOICED</option>
           <option value="VOID">VOID</option>
         </select>
-        <button type="button" class="btn btn-primary" (click)="load(0)">Filter</button>
+        <button type="button" class="btn btn-primary" (click)="load(0)">{{ 'common.filter' | translate }}</button>
       </div>
 
       <div class="card">
-        <div *ngIf="loading()" class="empty-state">Loading delivery notes...</div>
+        <div *ngIf="loading()" class="empty-state">{{ 'sales.loadingDeliveryNotes' | translate }}</div>
         <table *ngIf="!loading() && pageData().content.length > 0" class="data-table">
           <thead>
             <tr>
-              <th>Delivery #</th>
-              <th>Date</th>
-              <th>Customer</th>
-              <th>Quotation</th>
-              <th>Warehouse</th>
-              <th>Status</th>
-              <th>Invoice</th>
-              <th class="text-right">Actions</th>
+              <th>{{ 'sales.deliveryNumber' | translate }}</th>
+              <th>{{ 'common.date' | translate }}</th>
+              <th>{{ 'sales.customer' | translate }}</th>
+              <th>{{ 'sales.quotation' | translate }}</th>
+              <th>{{ 'sales.warehouse' | translate }}</th>
+              <th>{{ 'common.status' | translate }}</th>
+              <th>{{ 'sales.invoice' | translate }}</th>
+              <th class="text-right">{{ 'common.actions' | translate }}</th>
             </tr>
           </thead>
           <tbody>
@@ -71,9 +72,9 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
               <td>{{ dn.warehouseName || '-' }}</td>
               <td>
                 <span class="pill" [ngClass]="'pill-' + dn.status">{{ dn.status }}</span>
-                <span *ngIf="dn.status === 'DRAFT' && dn.stockStatus === 'READY'" class="stock-badge stock-ready">Ready</span>
-                <span *ngIf="dn.status === 'DRAFT' && dn.stockStatus === 'SHORTAGE'" class="stock-badge stock-shortage">Shortage</span>
-                <span *ngIf="dn.parentDeliveryNoteId" class="bo-tag">Backorder</span>
+                <span *ngIf="dn.status === 'DRAFT' && dn.stockStatus === 'READY'" class="stock-badge stock-ready">{{ 'sales.ready' | translate }}</span>
+                <span *ngIf="dn.status === 'DRAFT' && dn.stockStatus === 'SHORTAGE'" class="stock-badge stock-shortage">{{ 'sales.shortage' | translate }}</span>
+                <span *ngIf="dn.parentDeliveryNoteId" class="bo-tag">{{ 'sales.backorder' | translate }}</span>
               </td>
               <td>
                 <a *ngIf="dn.invoiceNo" [routerLink]="['/sales/invoices']" [queryParams]="{ q: dn.invoiceNo }" class="link">
@@ -82,13 +83,13 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                 <span *ngIf="!dn.invoiceNo">-</span>
               </td>
               <td class="text-right">
-                <a [routerLink]="['/sales/delivery-notes', dn.id]" class="btn btn-sm btn-outline">Open</a>
+                <a [routerLink]="['/sales/delivery-notes', dn.id]" class="btn btn-sm btn-outline">{{ 'sales.open' | translate }}</a>
               </td>
             </tr>
           </tbody>
         </table>
         <div *ngIf="!loading() && pageData().content.length === 0" class="empty-state">
-          No delivery notes found. Accept a quotation and click <strong>Create Delivery Note</strong>.
+          {{ 'sales.emptyDeliveryNotes' | translate }}
         </div>
       </div>
     </div>

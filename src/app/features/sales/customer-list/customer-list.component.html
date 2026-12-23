@@ -42,14 +42,14 @@
   <div class="table-card">
     <div *ngIf="loading()" class="loading-state">
       <div class="spinner"></div>
-      <p>Loading customers...</p>
+      <p>{{ 'sales.loadingCustomers' | translate }}</p>
     </div>
 
     <div *ngIf="!loading() && customersPage().content.length === 0" class="empty-state">
       <div class="empty-icon">👥</div>
-      <h3>No Customers Found</h3>
-      <p>Get started by adding your first customer or clearing your search filters.</p>
-      <button (click)="openCreateModal()" class="btn btn-primary mt-3">Add Customer</button>
+      <h3>{{ 'sales.noCustomersFound' | translate }}</h3>
+      <p>{{ 'sales.noCustomersSubtitle' | translate }}</p>
+      <button (click)="openCreateModal()" class="btn btn-primary mt-3">{{ 'sales.addCustomer' | translate }}</button>
     </div>
 
     <div *ngIf="!loading() && customersPage().content.length > 0" class="table-responsive">
@@ -79,7 +79,7 @@
             </td>
             <td>
               <span *ngIf="c.trn" class="trn-text">{{ c.trn }}</span>
-              <span *ngIf="!c.trn" class="text-muted italic">Non-registered</span>
+              <span *ngIf="!c.trn" class="text-muted italic">{{ 'purchases.nonRegistered' | translate }}</span>
             </td>
             <td>
               <div class="contact-details">
@@ -89,22 +89,22 @@
               </div>
             </td>
             <td>
-              <span class="terms-pill">{{ c.paymentTermsDays ?? 30 }} Days</span>
+              <span class="terms-pill">{{ c.paymentTermsDays ?? 30 }} {{ 'common.days' | translate }}</span>
             </td>
             <td>
               <span class="account-tag">{{ getAccountLabel(c.arAccountId) }}</span>
             </td>
             <td>
               <span class="badge" [ngClass]="c.isActive ? 'badge-success' : 'badge-danger'">
-                {{ c.isActive ? 'Active' : 'Inactive' }}
+                {{ (c.isActive ? 'sales.active' : 'sales.inactive') | translate }}
               </span>
             </td>
             <td class="text-right actions-col">
-              <button (click)="viewOpenInvoices(c)" class="btn btn-outline btn-xs" title="View Open Invoices">
-                Invoices
+              <button (click)="viewOpenInvoices(c)" class="btn btn-outline btn-xs" [title]="'sales.viewOpenInvoicesTooltip' | translate">
+                {{ 'sales.invoicesBtn' | translate }}
               </button>
-              <button (click)="openEditModal(c)" class="btn btn-outline btn-xs ml-1" title="Edit Customer">
-                Edit
+              <button (click)="openEditModal(c)" class="btn btn-outline btn-xs ml-1" [title]="'sales.editCustomer' | translate">
+                {{ 'common.edit' | translate }}
               </button>
             </td>
           </tr>
@@ -114,9 +114,8 @@
       <!-- Pagination -->
       <div class="pagination-footer">
         <span class="pagination-info">
-          Showing {{ customersPage().page * customersPage().size + 1 }} to
-          {{ (customersPage().page + 1) * customersPage().size > customersPage().totalElements ? customersPage().totalElements : (customersPage().page + 1) * customersPage().size }}
-          of {{ customersPage().totalElements }} entries
+          {{ 'common.showing' | translate }} {{ customersPage().page * customersPage().size + 1 }}–{{ (customersPage().page + 1) * customersPage().size > customersPage().totalElements ? customersPage().totalElements : (customersPage().page + 1) * customersPage().size }}
+          {{ 'common.of' | translate }} {{ customersPage().totalElements }} {{ 'common.entries' | translate }}
         </span>
         <div class="pagination-buttons">
           <button
@@ -124,15 +123,15 @@
             [disabled]="customersPage().page === 0"
             (click)="goToPage(customersPage().page - 1)"
           >
-            Previous
+            {{ 'common.previous' | translate }}
           </button>
-          <span class="current-page-badge">Page {{ customersPage().page + 1 }} of {{ customersPage().totalPages || 1 }}</span>
+          <span class="current-page-badge">{{ 'common.page' | translate }} {{ customersPage().page + 1 }} {{ 'common.of' | translate }} {{ customersPage().totalPages || 1 }}</span>
           <button
             class="btn btn-outline btn-sm"
             [disabled]="customersPage().page >= customersPage().totalPages - 1"
             (click)="goToPage(customersPage().page + 1)"
           >
-            Next
+            {{ 'common.next' | translate }}
           </button>
         </div>
       </div>
@@ -144,7 +143,7 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h2 class="modal-title">{{ isEditMode() ? 'Edit Customer' : 'Add New Customer' }}</h2>
+          <h2 class="modal-title">{{ (isEditMode() ? 'sales.editCustomer' : 'sales.addNewCustomer') | translate }}</h2>
           <button (click)="closeCustomerModal()" class="modal-close">&times;</button>
         </div>
 
@@ -168,7 +167,7 @@
 
             <div class="form-row">
               <div class="form-group col-md-4">
-                <label for="custCode" class="required">Customer Code</label>
+                <label for="custCode" class="required">{{ 'sales.customerCode' | translate }}</label>
                 <input
                   type="text"
                   id="custCode"
@@ -180,12 +179,12 @@
                   {{ serverErr }}
                 </span>
                 <span *ngIf="!getServerError('code') && customerForm.get('code')?.touched && customerForm.get('code')?.invalid" class="field-error">
-                  Code is required (non-blank, max 20 chars).
+                  {{ 'sales.customerCodeRequired' | translate }}
                 </span>
               </div>
 
               <div class="form-group col-md-8">
-                <label for="custName" class="required">Customer Legal / Trade Name</label>
+                <label for="custName" class="required">{{ 'sales.customerLegalName' | translate }}</label>
                 <input
                   type="text"
                   id="custName"
@@ -197,31 +196,31 @@
                   {{ serverErr }}
                 </span>
                 <span *ngIf="!getServerError('name') && customerForm.get('name')?.touched && customerForm.get('name')?.invalid" class="field-error">
-                  Customer name is required (non-blank, max 200 chars).
+                  {{ 'sales.customerNameRequired' | translate }}
                 </span>
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="custTrn">Tax Registration Number (TRN)</label>
+                <label for="custTrn">{{ 'sales.trn' | translate }}</label>
                 <input
                   type="text"
                   id="custTrn"
                   formControlName="trn"
                   class="form-control"
-                  placeholder="15-digit FTA TRN (e.g. 100234567800003)"
+                  placeholder="15-digit TRN (e.g. 300234567800003)"
                 />
                 <span *ngIf="getServerError('trn') as serverErr" class="field-error">
                   {{ serverErr }}
                 </span>
                 <span *ngIf="!getServerError('trn') && customerForm.get('trn')?.touched && customerForm.get('trn')?.invalid" class="field-error">
-                  TRN must be exactly 15 digits.
+                  {{ 'sales.trnInvalid' | translate }}
                 </span>
               </div>
 
               <div class="form-group col-md-3">
-                <label for="currencyCode" class="required">Currency</label>
+                <label for="currencyCode" class="required">{{ 'common.currency' | translate }}</label>
                 <select id="currencyCode" formControlName="currencyCode" class="form-control">
                   <option value="AED">AED - UAE Dirham</option>
                   <option value="USD">USD - US Dollar</option>
@@ -235,7 +234,7 @@
               </div>
 
               <div class="form-group col-md-3">
-                <label for="countryCode" class="required">Country</label>
+                <label for="countryCode" class="required">{{ 'sales.country' | translate }}</label>
                 <select id="countryCode" formControlName="countryCode" class="form-control">
                   <option value="AE">United Arab Emirates (AE)</option>
                   <option value="SA">Saudi Arabia (SA)</option>
@@ -252,7 +251,7 @@
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="custEmail">Email Address</label>
+                <label for="custEmail">{{ 'settings.emailAddress' | translate }}</label>
                 <input
                   type="email"
                   id="custEmail"
@@ -264,18 +263,18 @@
                   {{ serverErr }}
                 </span>
                 <span *ngIf="!getServerError('email') && customerForm.get('email')?.touched && customerForm.get('email')?.invalid" class="field-error">
-                  Please enter a valid email address.
+                  {{ 'sales.emailInvalid' | translate }}
                 </span>
               </div>
 
               <div class="form-group col-md-6">
-                <label for="custPhone">Phone Number</label>
+                <label for="custPhone">{{ 'settings.phoneNumber' | translate }}</label>
                 <input
                   type="text"
                   id="custPhone"
                   formControlName="phone"
                   class="form-control"
-                  placeholder="+971 4 123 4567"
+                  placeholder="+966 50 123 4567"
                 />
                 <span *ngIf="getServerError('phone') as serverErr" class="field-error">
                   {{ serverErr }}
@@ -284,13 +283,13 @@
             </div>
 
             <div class="form-group">
-              <label for="billingAddress">Billing Address</label>
+              <label for="billingAddress">{{ 'sales.billingAddress' | translate }}</label>
               <textarea
                 id="billingAddress"
                 formControlName="billingAddress"
                 rows="2"
                 class="form-control"
-                placeholder="Office / Street, Building, P.O. Box, City, Emirate..."
+                placeholder="Office / Street, Building, P.O. Box, City..."
               ></textarea>
               <span *ngIf="getServerError('billingAddress') as serverErr" class="field-error">
                 {{ serverErr }}
@@ -299,33 +298,33 @@
 
             <div class="form-row">
               <div class="form-group col-md-4">
-                <label for="custStreetName">Street Name</label>
-                <input type="text" id="custStreetName" formControlName="streetName" class="form-control" placeholder="Street" />
+                <label for="custStreetName">{{ 'settings.streetName' | translate }}</label>
+                <input type="text" id="custStreetName" formControlName="streetName" class="form-control" [placeholder]="'settings.streetName' | translate" />
               </div>
               <div class="form-group col-md-4">
-                <label for="custBuildingNo">Building No.</label>
+                <label for="custBuildingNo">{{ 'settings.buildingNumber' | translate }}</label>
                 <input type="text" id="custBuildingNo" formControlName="buildingNumber" class="form-control" placeholder="1234" />
               </div>
               <div class="form-group col-md-4">
-                <label for="custDistrict">District</label>
-                <input type="text" id="custDistrict" formControlName="district" class="form-control" placeholder="District" />
+                <label for="custDistrict">{{ 'settings.district' | translate }}</label>
+                <input type="text" id="custDistrict" formControlName="district" class="form-control" [placeholder]="'settings.district' | translate" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group col-md-6">
-                <label for="custCity">City</label>
+                <label for="custCity">{{ 'settings.city' | translate }}</label>
                 <input type="text" id="custCity" formControlName="city" class="form-control" placeholder="Riyadh" />
               </div>
               <div class="form-group col-md-6">
-                <label for="custPostalCode">Postal Code</label>
+                <label for="custPostalCode">{{ 'settings.postalCode' | translate }}</label>
                 <input type="text" id="custPostalCode" formControlName="postalCode" class="form-control" placeholder="12345" />
               </div>
             </div>
 
             <div class="form-row">
               <div class="form-group col-md-4">
-                <label for="paymentTermsDays" class="required">Payment Terms (Days)</label>
+                <label for="paymentTermsDays" class="required">{{ 'sales.paymentTermsDaysLabel' | translate }}</label>
                 <input
                   type="number"
                   id="paymentTermsDays"
@@ -339,7 +338,7 @@
               </div>
 
               <div class="form-group col-md-4">
-                <label for="creditLimit">Credit Limit ({{ customerForm.get('currencyCode')?.value || baseCurrency() }})</label>
+                <label for="creditLimit">{{ 'sales.creditLimit' | translate }} ({{ customerForm.get('currencyCode')?.value || baseCurrency() }})</label>
                 <input
                   type="number"
                   id="creditLimit"
@@ -353,7 +352,7 @@
               </div>
 
               <div class="form-group col-md-4">
-                <label for="arAccountId" class="required">AR GL Account</label>
+                <label for="arAccountId" class="required">{{ 'sales.arGlAccount' | translate }}</label>
                 <app-searchable-select
                   inputId="arAccountId"
                   formControlName="arAccountId"
@@ -363,14 +362,14 @@
                   subLabelKey="code"
                   [searchKeys]="['accountType']"
                   [hasError]="!!(!getServerError('arAccountId') && customerForm.get('arAccountId')?.touched && customerForm.get('arAccountId')?.invalid)"
-                  placeholder="-- Select AR Account --"
-                  searchPlaceholder="Search by code or name..."
+                  [placeholder]="'sales.selectArAccount' | translate"
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                 ></app-searchable-select>
                 <span *ngIf="getServerError('arAccountId') as serverErr" class="field-error">
                   {{ serverErr }}
                 </span>
                 <span *ngIf="!getServerError('arAccountId') && customerForm.get('arAccountId')?.touched && customerForm.get('arAccountId')?.invalid" class="field-error">
-                  Accounts Receivable account is required.
+                  {{ 'sales.arAccountRequired' | translate }}
                 </span>
               </div>
             </div>
@@ -378,7 +377,7 @@
             <div class="form-check mt-2">
               <label class="checkbox-label">
                 <input type="checkbox" formControlName="isActive" />
-                <span>Customer is active and available for billing</span>
+                <span>{{ 'sales.customerActiveLabel' | translate }}</span>
               </label>
             </div>
           </div>
@@ -400,8 +399,8 @@
       <div class="modal-content">
         <div class="modal-header">
           <div>
-            <h2 class="modal-title">Open Invoices for {{ selectedCustomerForInvoices()?.name }}</h2>
-            <p class="text-muted text-sm">{{ selectedCustomerForInvoices()?.code }} | TRN: {{ selectedCustomerForInvoices()?.trn || 'N/A' }}</p>
+            <h2 class="modal-title">{{ 'sales.openInvoicesFor' | translate }} {{ selectedCustomerForInvoices()?.name }}</h2>
+            <p class="text-muted text-sm">{{ selectedCustomerForInvoices()?.code }} | {{ 'sales.trn' | translate }}: {{ selectedCustomerForInvoices()?.trn || 'N/A' }}</p>
           </div>
           <button (click)="closeOpenInvoicesModal()" class="modal-close">&times;</button>
         </div>
@@ -409,11 +408,11 @@
         <div class="modal-body">
           <div *ngIf="loadingOpenInvoices()" class="loading-state">
             <div class="spinner"></div>
-            <p>Fetching open invoices...</p>
+            <p>{{ 'sales.fetchingOpenInvoices' | translate }}</p>
           </div>
 
           <div *ngIf="!loadingOpenInvoices() && openInvoices().length === 0" class="empty-state">
-            <p>No unpaid or open invoices for this customer. All invoices are settled!</p>
+            <p>{{ 'sales.noOpenInvoicesCustomer' | translate }}</p>
           </div>
 
           <div *ngIf="!loadingOpenInvoices() && openInvoices().length > 0" class="table-responsive">

@@ -134,10 +134,15 @@ export class BillFormComponent implements OnInit {
       }
     });
 
-    // Load expense accounts
-    this.accountService.getAccounts(0, 200).subscribe({
+    // Load billable purchase/expense/inventory accounts (exclude groups, INCOME, EQUITY, cash/bank, and control accounts)
+    this.accountService.getAccounts(0, 500).subscribe({
       next: page => {
-        this.accounts.set(page.content);
+        const excludedCodes = new Set(['1110', '1120', '1200', '1400', '2100', '2150', '2200']);
+        const postable = (page.content || []).filter(a => !a.isGroup && a.isActive !== false);
+        const billAccounts = postable.filter(
+          a => a.accountType !== 'INCOME' && a.accountType !== 'EQUITY' && !excludedCodes.has(a.code)
+        );
+        this.accounts.set(billAccounts.length > 0 ? billAccounts : postable);
       }
     });
 

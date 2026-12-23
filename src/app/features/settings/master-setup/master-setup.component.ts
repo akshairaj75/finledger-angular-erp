@@ -40,7 +40,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
         <button [class.active]="tab() === 'taxes'" (click)="tab.set('taxes')">📑 {{ 'settings.tabTaxes' | translate }}</button>
         <button [class.active]="tab() === 'currencies'" (click)="tab.set('currencies')">💱 {{ 'settings.tabCurrencies' | translate }}</button>
         <button [class.active]="tab() === 'categories'" (click)="tab.set('categories')">🧾 {{ 'settings.tabCategories' | translate }}</button>
-        <button [class.active]="tab() === 'item-categories'" (click)="tab.set('item-categories')">📦 Item Categories</button>
+        <button [class.active]="tab() === 'item-categories'" (click)="tab.set('item-categories')">📦 {{ 'settings.tabItemCategories' | translate }}</button>
         <button [class.active]="tab() === 'warehouses'" (click)="tab.set('warehouses')">🏭 {{ 'settings.tabWarehouses' | translate }}</button>
         <button [class.active]="tab() === 'stages'" (click)="tab.set('stages')">🎯 {{ 'settings.tabStages' | translate }}</button>
         <button [class.active]="tab() === 'series'" (click)="tab.set('series')">🔢 {{ 'settings.tabSeries' | translate }}</button>
@@ -53,24 +53,27 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="card">
             <h3>{{ 'settings.activeBankAccounts' | translate }}</h3>
             <table class="data-table">
-              <thead><tr><th>{{ 'common.name' | translate }}</th><th>{{ 'settings.bankName' | translate }}</th><th>{{ 'common.currency' | translate }}</th><th>{{ 'common.type' | translate }}</th><th>{{ 'common.account' | translate }}</th></tr></thead>
+              <thead><tr><th>{{ 'common.name' | translate }}</th><th>{{ 'settings.bankName' | translate }}</th><th>{{ 'common.currency' | translate }}</th><th>{{ 'common.type' | translate }}</th><th>{{ 'common.account' | translate }}</th><th class="text-right">{{ 'common.action' | translate }}</th></tr></thead>
               <tbody>
-                <tr *ngFor="let b of bankAccounts()">
+                <tr *ngFor="let b of bankAccounts()" [class.row-just-saved]="recentlySavedKey() === 'bank-' + b.id">
                   <td class="font-medium">{{ b.name }}</td>
                   <td>{{ b.bankName || '-' }}</td>
                   <td>{{ b.currencyCode }}</td>
                   <td>{{ b.accountKind }}</td>
                   <td>{{ getAccountLabel(b.glAccountId) }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn-sm btn-ghost" (click)="editBank(b)">{{ 'common.edit' | translate }}</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card form-card">
-            <h3>{{ 'settings.addBankAccount' | translate }}</h3>
+            <h3>{{ editingBankId() ? ('settings.editBankAccount' | translate) : ('settings.addBankAccount' | translate) }}</h3>
             <form [formGroup]="bankForm" (ngSubmit)="saveBank()" class="stack-form">
               <label>{{ 'settings.accountName' | translate }} * <input type="text" formControlName="name" [placeholder]="'settings.accountNamePlaceholder' | translate" /></label>
               <label>{{ 'settings.bankName' | translate }} <input type="text" formControlName="bankName" [placeholder]="'settings.bankNamePlaceholder' | translate" /></label>
-              <label>{{ 'purchases.bankIban' | translate }} <input type="text" formControlName="iban" placeholder="AE..." /></label>
+              <label>{{ 'purchases.bankIban' | translate }} <input type="text" formControlName="iban" placeholder="SA..." /></label>
               <label>{{ 'common.currency' | translate }} * <input type="text" formControlName="currencyCode" maxlength="3" /></label>
               <label>{{ 'settings.accountKind' | translate }} *
                 <select formControlName="accountKind">
@@ -92,7 +95,13 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   [clearable]="false"
                 />
               </label>
-              <button type="submit" class="btn-primary" [disabled]="bankForm.invalid">{{ 'settings.addBankAccount' | translate }}</button>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" [disabled]="bankForm.invalid || savingMaster() || (editingBankId() !== null && bankForm.pristine)">
+                  {{ savingMaster() ? ('common.saving' | translate) : (editingBankId() ? ('settings.updateBankAccount' | translate) : ('settings.addBankAccount' | translate)) }}
+                </button>
+                <button type="button" class="btn-sm btn-ghost" *ngIf="editingBankId()" [disabled]="savingMaster()" (click)="cancelBankEdit()">{{ 'common.cancel' | translate }}</button>
+              </div>
+              <div class="inline-save-banner" *ngIf="tab() === 'banks' && inlineSaveSuccess() as msg">✓ {{ msg }}</div>
             </form>
           </div>
         </div>
@@ -104,22 +113,25 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="card">
             <h3>{{ 'settings.configuredTaxRates' | translate }}</h3>
             <table class="data-table">
-              <thead><tr><th>{{ 'common.code' | translate }}</th><th>{{ 'common.name' | translate }}</th><th>{{ 'common.type' | translate }}</th><th>{{ 'settings.rate' | translate }} (%)</th></tr></thead>
+              <thead><tr><th>{{ 'common.code' | translate }}</th><th>{{ 'common.name' | translate }}</th><th>{{ 'common.type' | translate }}</th><th>{{ 'settings.rate' | translate }} (%)</th><th class="text-right">{{ 'common.action' | translate }}</th></tr></thead>
               <tbody>
-                <tr *ngFor="let t of taxRates()">
+                <tr *ngFor="let t of taxRates()" [class.row-just-saved]="recentlySavedKey() === 'tax-' + t.id">
                   <td class="font-medium">{{ t.code }}</td>
                   <td>{{ t.name }}</td>
                   <td>{{ t.taxType }}</td>
                   <td>{{ t.rate }}%</td>
+                  <td class="text-right">
+                    <button type="button" class="btn-sm btn-ghost" (click)="editTax(t)">{{ 'common.edit' | translate }}</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card form-card">
-            <h3>{{ 'settings.addTaxRate' | translate }}</h3>
+            <h3>{{ editingTaxId() ? ('settings.editTaxRate' | translate) : ('settings.addTaxRate' | translate) }}</h3>
             <form [formGroup]="taxForm" (ngSubmit)="saveTax()" class="stack-form">
               <label>{{ 'settings.taxCode' | translate }} * <input type="text" formControlName="code" placeholder="VAT15-NEW" /></label>
-              <label>{{ 'common.name' | translate }} * <input type="text" formControlName="name" placeholder="Standard 5%" /></label>
+              <label>{{ 'common.name' | translate }} * <input type="text" formControlName="name" placeholder="Standard 15%" /></label>
               <label>{{ 'common.type' | translate }} *
                 <select formControlName="taxType">
                   <option value="STANDARD">STANDARD</option>
@@ -129,7 +141,13 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                 </select>
               </label>
               <label>{{ 'settings.rate' | translate }} % * <input type="number" step="0.01" formControlName="rate" /></label>
-              <button type="submit" class="btn-primary" [disabled]="taxForm.invalid">{{ 'settings.saveTaxRate' | translate }}</button>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" [disabled]="taxForm.invalid || savingMaster() || (editingTaxId() !== null && taxForm.pristine)">
+                  {{ savingMaster() ? ('common.saving' | translate) : (editingTaxId() ? ('settings.updateTaxRate' | translate) : ('settings.saveTaxRate' | translate)) }}
+                </button>
+                <button type="button" class="btn-sm btn-ghost" *ngIf="editingTaxId()" [disabled]="savingMaster()" (click)="cancelTaxEdit()">{{ 'common.cancel' | translate }}</button>
+              </div>
+              <div class="inline-save-banner" *ngIf="tab() === 'taxes' && inlineSaveSuccess() as msg">✓ {{ msg }}</div>
             </form>
           </div>
         </div>
@@ -193,19 +211,22 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="card">
             <h3>{{ 'settings.expensePolicyCategories' | translate }}</h3>
             <table class="data-table">
-              <thead><tr><th>{{ 'common.name' | translate }}</th><th>{{ 'common.account' | translate }}</th><th>{{ 'expenses.policyLimit' | translate }}</th><th>{{ 'expenses.receipt' | translate }}</th></tr></thead>
+              <thead><tr><th>{{ 'common.name' | translate }}</th><th>{{ 'common.account' | translate }}</th><th>{{ 'expenses.policyLimit' | translate }}</th><th>{{ 'expenses.receipt' | translate }}</th><th class="text-right">{{ 'common.action' | translate }}</th></tr></thead>
               <tbody>
-                <tr *ngFor="let c of categories()">
+                <tr *ngFor="let c of categories()" [class.row-just-saved]="recentlySavedKey() === 'cat-' + c.id">
                   <td class="font-medium">{{ c.name }}</td>
                   <td>{{ getAccountLabel(c.accountId) }}</td>
                   <td>{{ c.limitPerClaim ? (c.limitPerClaim | number:'1.2-2') : ('expenses.noLimit' | translate) }}</td>
                   <td>{{ c.receiptRequired ? ('common.yes' | translate) : ('common.optional' | translate) }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn-sm btn-ghost" (click)="editCategory(c)">{{ 'common.edit' | translate }}</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card form-card">
-            <h3>{{ 'settings.addExpenseCategory' | translate }}</h3>
+            <h3>{{ editingCategoryId() ? ('settings.editExpenseCategory' | translate) : ('settings.addExpenseCategory' | translate) }}</h3>
             <form [formGroup]="catForm" (ngSubmit)="saveCategory()" class="stack-form">
               <label>{{ 'settings.categoryName' | translate }} * <input type="text" formControlName="name" [placeholder]="'settings.categoryNamePlaceholder' | translate" /></label>
               <label>{{ 'settings.expenseGlAccount' | translate }} *
@@ -223,7 +244,13 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
               </label>
               <label>{{ 'settings.perClaimLimit' | translate }} ({{ 'common.optional' | translate }}) <input type="number" formControlName="limitPerClaim" /></label>
               <label class="inline-check"><input type="checkbox" formControlName="receiptRequired" /> {{ 'settings.requireReceiptUpload' | translate }}</label>
-              <button type="submit" class="btn-primary" [disabled]="catForm.invalid">{{ 'settings.addCategory' | translate }}</button>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" [disabled]="catForm.invalid || savingMaster() || (editingCategoryId() !== null && catForm.pristine)">
+                  {{ savingMaster() ? ('common.saving' | translate) : (editingCategoryId() ? ('settings.updateExpenseCategory' | translate) : ('settings.addCategory' | translate)) }}
+                </button>
+                <button type="button" class="btn-sm btn-ghost" *ngIf="editingCategoryId()" [disabled]="savingMaster()" (click)="cancelCategoryEdit()">{{ 'common.cancel' | translate }}</button>
+              </div>
+              <div class="inline-save-banner" *ngIf="tab() === 'categories' && inlineSaveSuccess() as msg">✓ {{ msg }}</div>
             </form>
           </div>
         </div>
@@ -233,41 +260,41 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
       <div class="tab-panel" *ngIf="tab() === 'item-categories'">
         <div class="panel-grid">
           <div class="card">
-            <h3>Stock Item Categories</h3>
+            <h3>{{ 'settings.stockItemCategories' | translate }}</h3>
             <table class="data-table">
               <thead>
                 <tr>
                   <th>{{ 'common.name' | translate }}</th>
-                  <th>Parent</th>
-                  <th>Income GL</th>
-                  <th>Inventory GL</th>
-                  <th>COGS GL</th>
+                  <th>{{ 'settings.parent' | translate }}</th>
+                  <th>{{ 'settings.incomeGl' | translate }}</th>
+                  <th>{{ 'settings.inventoryGl' | translate }}</th>
+                  <th>{{ 'settings.cogsGl' | translate }}</th>
                   <th class="text-right">{{ 'common.action' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let ic of itemCategories()">
+                <tr *ngFor="let ic of itemCategories()" [class.row-just-saved]="recentlySavedKey() === 'item-cat-' + ic.id">
                   <td class="font-medium">{{ ic.name }}</td>
                   <td>{{ ic.parentName || '-' }}</td>
                   <td>{{ getAccountLabel(ic.incomeAccountId) }}</td>
                   <td>{{ getAccountLabel(ic.inventoryAccountId) }}</td>
                   <td>{{ getAccountLabel(ic.cogsAccountId) }}</td>
                   <td class="text-right actions-cell">
-                    <button type="button" class="btn-sm btn-ghost" (click)="editItemCategory(ic)">Edit</button>
-                    <button type="button" class="btn-sm btn-danger-sm" (click)="deleteItemCategory(ic)">Delete</button>
+                    <button type="button" class="btn-sm btn-ghost" (click)="editItemCategory(ic)">{{ 'common.edit' | translate }}</button>
+                    <button type="button" class="btn-sm btn-danger-sm" (click)="deleteItemCategory(ic)">{{ 'common.delete' | translate }}</button>
                   </td>
                 </tr>
                 <tr *ngIf="itemCategories().length === 0">
-                  <td colspan="6" class="text-muted">No item categories configured yet.</td>
+                  <td colspan="6" class="text-muted">{{ 'settings.noItemCategories' | translate }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card form-card">
-            <h3>{{ editingItemCategoryId() ? 'Edit Item Category' : 'Add Item Category' }}</h3>
+            <h3>{{ editingItemCategoryId() ? ('settings.editItemCategory' | translate) : ('settings.addItemCategory' | translate) }}</h3>
             <form [formGroup]="itemCatForm" (ngSubmit)="saveItemCategory()" class="stack-form">
-              <label>Category Name * <input type="text" formControlName="name" placeholder="e.g. Air Purifiers" /></label>
-              <label>Parent Category (Optional)
+              <label>{{ 'settings.categoryName' | translate }} * <input type="text" formControlName="name" placeholder="e.g. Air Purifiers" /></label>
+              <label>{{ 'settings.parentCategory' | translate }} ({{ 'common.optional' | translate }})
                 <app-searchable-select
                   formControlName="parentId"
                   [options]="availableParentItemCategories()"
@@ -278,7 +305,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   [clearable]="true"
                 />
               </label>
-              <label>Default Income Account (Optional)
+              <label>{{ 'settings.defaultIncomeAccount' | translate }} ({{ 'common.optional' | translate }})
                 <app-searchable-select
                   formControlName="incomeAccountId"
                   [options]="incomeAccounts()"
@@ -291,7 +318,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   [clearable]="true"
                 />
               </label>
-              <label>Default Inventory Account (Optional)
+              <label>{{ 'settings.defaultInventoryAccount' | translate }} ({{ 'common.optional' | translate }})
                 <app-searchable-select
                   formControlName="inventoryAccountId"
                   [options]="assetAccounts()"
@@ -304,7 +331,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   [clearable]="true"
                 />
               </label>
-              <label>Default COGS Account (Optional)
+              <label>{{ 'settings.defaultCogsAccount' | translate }} ({{ 'common.optional' | translate }})
                 <app-searchable-select
                   formControlName="cogsAccountId"
                   [options]="expenseAccounts()"
@@ -318,13 +345,14 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                 />
               </label>
               <div class="form-actions">
-                <button type="submit" class="btn-primary" [disabled]="itemCatForm.invalid">
-                  {{ editingItemCategoryId() ? 'Update Category' : 'Add Category' }}
+                <button type="submit" class="btn-primary" [disabled]="itemCatForm.invalid || savingMaster() || (editingItemCategoryId() !== null && itemCatForm.pristine)">
+                  {{ savingMaster() ? ('common.saving' | translate) : (editingItemCategoryId() ? ('settings.updateItemCategory' | translate) : ('settings.addCategory' | translate)) }}
                 </button>
-                <button *ngIf="editingItemCategoryId()" type="button" class="btn-sm btn-ghost" (click)="cancelItemCategoryEdit()">
-                  Cancel
+                <button *ngIf="editingItemCategoryId()" type="button" class="btn-sm btn-ghost" [disabled]="savingMaster()" (click)="cancelItemCategoryEdit()">
+                  {{ 'common.cancel' | translate }}
                 </button>
               </div>
+              <div class="inline-save-banner" *ngIf="tab() === 'item-categories' && inlineSaveSuccess() as msg">✓ {{ msg }}</div>
             </form>
           </div>
         </div>
@@ -336,25 +364,34 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="card">
             <h3>{{ 'settings.configuredWarehouses' | translate }}</h3>
             <table class="data-table">
-              <thead><tr><th>{{ 'common.code' | translate }}</th><th>{{ 'common.name' | translate }}</th><th>{{ 'common.address' | translate }}</th><th>{{ 'common.status' | translate }}</th></tr></thead>
+              <thead><tr><th>{{ 'common.code' | translate }}</th><th>{{ 'common.name' | translate }}</th><th>{{ 'common.address' | translate }}</th><th>{{ 'common.status' | translate }}</th><th class="text-right">{{ 'common.action' | translate }}</th></tr></thead>
               <tbody>
-                <tr *ngFor="let w of warehouses()">
+                <tr *ngFor="let w of warehouses()" [class.row-just-saved]="recentlySavedKey() === 'wh-' + w.id">
                   <td class="font-medium">{{ w.code }}</td>
                   <td>{{ w.name }}</td>
                   <td>{{ w.address || '-' }}</td>
                   <td>{{ w.isDefault ? ('⭐ ' + ('settings.defaultTag' | translate)) : ('common.no' | translate) }}</td>
+                  <td class="text-right">
+                    <button type="button" class="btn-sm btn-ghost" (click)="editWarehouse(w)">{{ 'common.edit' | translate }}</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card form-card">
-            <h3>{{ 'settings.addWarehouse' | translate }}</h3>
+            <h3>{{ editingWarehouseId() ? ('settings.editWarehouse' | translate) : ('settings.addWarehouse' | translate) }}</h3>
             <form [formGroup]="whForm" (ngSubmit)="saveWarehouse()" class="stack-form">
-              <label>{{ 'settings.warehouseCode' | translate }} * <input type="text" formControlName="code" placeholder="WH-SHJ" /></label>
-              <label>{{ 'settings.warehouseName' | translate }} * <input type="text" formControlName="name" placeholder="Sharjah Distribution Center" /></label>
+              <label>{{ 'settings.warehouseCode' | translate }} * <input type="text" formControlName="code" placeholder="WH-RUH" /></label>
+              <label>{{ 'settings.warehouseName' | translate }} * <input type="text" formControlName="name" placeholder="Riyadh Distribution Center" /></label>
               <label>{{ 'common.address' | translate }} <input type="text" formControlName="address" /></label>
               <label class="inline-check"><input type="checkbox" formControlName="isDefault" /> {{ 'settings.markAsDefaultWarehouse' | translate }}</label>
-              <button type="submit" class="btn-primary" [disabled]="whForm.invalid">{{ 'settings.createWarehouse' | translate }}</button>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" [disabled]="whForm.invalid || savingMaster() || (editingWarehouseId() !== null && whForm.pristine)">
+                  {{ savingMaster() ? ('common.saving' | translate) : (editingWarehouseId() ? ('settings.updateWarehouse' | translate) : ('settings.createWarehouse' | translate)) }}
+                </button>
+                <button type="button" class="btn-sm btn-ghost" *ngIf="editingWarehouseId()" [disabled]="savingMaster()" (click)="cancelWarehouseEdit()">{{ 'common.cancel' | translate }}</button>
+              </div>
+              <div class="inline-save-banner" *ngIf="tab() === 'warehouses' && inlineSaveSuccess() as msg">✓ {{ msg }}</div>
             </form>
           </div>
         </div>
@@ -366,19 +403,22 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="card">
             <h3>{{ 'settings.salesPipelineStages' | translate }}</h3>
             <table class="data-table">
-              <thead><tr><th>{{ 'settings.order' | translate }}</th><th>{{ 'settings.stageName' | translate }}</th><th>{{ 'crm.winProbability' | translate }}</th><th>{{ 'settings.stageType' | translate }}</th></tr></thead>
+              <thead><tr><th>{{ 'settings.order' | translate }}</th><th>{{ 'settings.stageName' | translate }}</th><th>{{ 'crm.winProbability' | translate }}</th><th>{{ 'settings.stageType' | translate }}</th><th class="text-right">{{ 'common.action' | translate }}</th></tr></thead>
               <tbody>
-                <tr *ngFor="let s of crmStages()">
+                <tr *ngFor="let s of crmStages()" [class.row-just-saved]="recentlySavedKey() === 'stage-' + s.id">
                   <td>{{ s.sortOrder }}</td>
                   <td class="font-medium">{{ s.name }}</td>
                   <td>{{ s.probabilityPct }}%</td>
                   <td><span class="pill" [ngClass]="'pill-' + s.stageType">{{ s.stageType }}</span></td>
+                  <td class="text-right">
+                    <button type="button" class="btn-sm btn-ghost" (click)="editStage(s)">{{ 'common.edit' | translate }}</button>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div class="card form-card">
-            <h3>{{ 'settings.addPipelineStage' | translate }}</h3>
+            <h3>{{ editingStageId() ? ('settings.editPipelineStage' | translate) : ('settings.addPipelineStage' | translate) }}</h3>
             <form [formGroup]="stageForm" (ngSubmit)="saveStage()" class="stack-form">
               <label>{{ 'settings.stageName' | translate }} * <input type="text" formControlName="name" placeholder="Technical Review" /></label>
               <label>{{ 'settings.sortOrder' | translate }} * <input type="number" formControlName="sortOrder" min="1" /></label>
@@ -390,7 +430,13 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   <option value="LOST">LOST</option>
                 </select>
               </label>
-              <button type="submit" class="btn-primary" [disabled]="stageForm.invalid">{{ 'settings.createStage' | translate }}</button>
+              <div class="form-actions">
+                <button type="submit" class="btn-primary" [disabled]="stageForm.invalid || savingMaster() || (editingStageId() !== null && stageForm.pristine)">
+                  {{ savingMaster() ? ('common.saving' | translate) : (editingStageId() ? ('settings.updatePipelineStage' | translate) : ('settings.createStage' | translate)) }}
+                </button>
+                <button type="button" class="btn-sm btn-ghost" *ngIf="editingStageId()" [disabled]="savingMaster()" (click)="cancelStageEdit()">{{ 'common.cancel' | translate }}</button>
+              </div>
+              <div class="inline-save-banner" *ngIf="tab() === 'stages' && inlineSaveSuccess() as msg">✓ {{ msg }}</div>
             </form>
           </div>
         </div>
@@ -411,13 +457,13 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let ns of numberSeries()">
+              <tr *ngFor="let ns of numberSeries()" [class.row-just-saved]="recentlySavedKey() === 'series-' + ns.id">
                 <td class="font-medium">{{ ns.docType }}</td>
                 <td><input type="text" [ngModel]="ns.prefix" (ngModelChange)="ns.prefix = $event" class="inline-input" /></td>
                 <td><input type="number" [ngModel]="ns.nextNumber" (ngModelChange)="ns.nextNumber = $event" min="1" class="inline-input short" /></td>
                 <td><input type="number" [ngModel]="ns.padding" (ngModelChange)="ns.padding = $event" min="1" max="8" class="inline-input short" /></td>
                 <td class="text-right">
-                  <button type="button" class="btn-sm" (click)="saveSeries(ns)">{{ 'common.save' | translate }}</button>
+                  <button type="button" class="btn-sm" [disabled]="savingMaster() || !isSeriesDirty(ns)" (click)="saveSeries(ns)">{{ 'common.save' | translate }}</button>
                 </td>
               </tr>
             </tbody>
@@ -431,7 +477,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           <div class="audit-toolbar">
             <div>
               <h3>{{ 'settings.systemAuditTrail' | translate }}</h3>
-              <p class="audit-subtitle" *ngIf="auditTotalElements() > 0">{{ auditTotalElements() }} entries recorded</p>
+              <p class="audit-subtitle" *ngIf="auditTotalElements() > 0">{{ auditTotalElements() }} {{ 'settings.entriesRecorded' | translate }}</p>
             </div>
             <div class="audit-filters">
               <input
@@ -443,7 +489,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                 class="inline-input"
               />
               <select [ngModel]="auditActionFilter()" (ngModelChange)="auditActionFilter.set($event); loadAuditLogs(0)" class="inline-input">
-                <option value="">All Actions</option>
+                <option value="">{{ 'settings.allActions' | translate }}</option>
                 <option value="FAILED">FAILED</option>
                 <option value="CREATE">CREATE</option>
                 <option value="UPDATE">UPDATE</option>
@@ -457,11 +503,11 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
               <input type="date" [ngModel]="auditFrom()" (ngModelChange)="auditFrom.set($event)" class="inline-input" />
               <input type="date" [ngModel]="auditTo()" (ngModelChange)="auditTo.set($event)" class="inline-input" />
               <button type="button" class="btn-sm" (click)="loadAuditLogs(0)">{{ 'common.filter' | translate }}</button>
-              <button type="button" class="btn-sm btn-ghost" (click)="resetAuditFilters()">Reset</button>
+              <button type="button" class="btn-sm btn-ghost" (click)="resetAuditFilters()">{{ 'common.reset' | translate }}</button>
             </div>
           </div>
 
-          <div *ngIf="auditLoading()" class="audit-loading">Loading audit logs...</div>
+          <div *ngIf="auditLoading()" class="audit-loading">{{ 'settings.loadingAuditLogs' | translate }}</div>
 
           <table class="data-table audit-table" *ngIf="!auditLoading()">
             <thead>
@@ -472,7 +518,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                 <th>{{ 'settings.entity' | translate }}</th>
                 <th>{{ 'settings.recordId' | translate }}</th>
                 <th>{{ 'settings.changeDetails' | translate }}</th>
-                <th class="text-right">Inspect</th>
+                <th class="text-right">{{ 'settings.inspect' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -484,7 +530,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                 <td class="mono-id">{{ getAuditRecordRef(log) }}</td>
                 <td class="audit-summary">{{ getAuditSummary(log) }}</td>
                 <td class="text-right" (click)="$event.stopPropagation()">
-                  <button type="button" class="btn-sm btn-ghost" (click)="openAuditDetail(log)">View</button>
+                  <button type="button" class="btn-sm btn-ghost" (click)="openAuditDetail(log)">{{ 'common.view' | translate }}</button>
                 </td>
               </tr>
               <tr *ngIf="!auditLogs().length">
@@ -494,10 +540,10 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
           </table>
 
           <div class="audit-pagination" *ngIf="auditTotalPages() > 1">
-            <span class="audit-page-info">Page {{ auditPage() + 1 }} of {{ auditTotalPages() }}</span>
+            <span class="audit-page-info">{{ auditPage() + 1 }} / {{ auditTotalPages() }}</span>
             <div class="audit-page-actions">
-              <button type="button" class="btn-sm btn-ghost" [disabled]="auditPage() === 0" (click)="loadAuditLogs(auditPage() - 1)">Previous</button>
-              <button type="button" class="btn-sm btn-ghost" [disabled]="auditPage() + 1 >= auditTotalPages()" (click)="loadAuditLogs(auditPage() + 1)">Next</button>
+              <button type="button" class="btn-sm btn-ghost" [disabled]="auditPage() === 0" (click)="loadAuditLogs(auditPage() - 1)">{{ 'common.previous' | translate }}</button>
+              <button type="button" class="btn-sm btn-ghost" [disabled]="auditPage() + 1 >= auditTotalPages()" (click)="loadAuditLogs(auditPage() + 1)">{{ 'common.next' | translate }}</button>
             </div>
           </div>
         </div>
@@ -531,16 +577,16 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
               <div class="diff-toolbar" *ngIf="sel.action !== 'FAILED' && auditDiffRows().length && hasChangedAuditRows()">
                 <label class="diff-toggle">
                   <input type="checkbox" [checked]="!showAllAuditFields()" (change)="showAllAuditFields.set(!$any($event.target).checked)" />
-                  <span>Show changed fields only ({{ changedAuditRowCount() }} of {{ auditDiffRows().length }})</span>
+                  <span>{{ 'settings.showChangedFieldsOnly' | translate }} ({{ changedAuditRowCount() }} / {{ auditDiffRows().length }})</span>
                 </label>
               </div>
 
               <table class="diff-table" *ngIf="sel.action !== 'FAILED' && visibleAuditDiffRows().length">
                 <thead>
                   <tr>
-                    <th>Field</th>
-                    <th>Previous Value</th>
-                    <th>New Value</th>
+                    <th>{{ 'settings.diffField' | translate }}</th>
+                    <th>{{ 'settings.previousValue' | translate }}</th>
+                    <th>{{ 'settings.newValue' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -551,17 +597,17 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
                   </tr>
                 </tbody>
               </table>
-              <p *ngIf="sel.action !== 'FAILED' && !visibleAuditDiffRows().length" class="text-muted">No structured field changes recorded.</p>
+              <p *ngIf="sel.action !== 'FAILED' && !visibleAuditDiffRows().length" class="text-muted">{{ 'settings.noStructuredChanges' | translate }}</p>
 
               <details class="raw-json-details" *ngIf="sel.oldValues || sel.newValues">
-                <summary>Raw JSON Payload</summary>
+                <summary>{{ 'settings.rawJsonPayload' | translate }}</summary>
                 <div class="raw-json-grid">
                   <div *ngIf="sel.oldValues">
-                    <div class="raw-json-label">Old Values</div>
+                    <div class="raw-json-label">{{ 'settings.oldValues' | translate }}</div>
                     <pre class="raw-json-pre">{{ formatPrettyJson(sel.oldValues) }}</pre>
                   </div>
                   <div *ngIf="sel.newValues">
-                    <div class="raw-json-label">New Values</div>
+                    <div class="raw-json-label">{{ 'settings.newValues' | translate }}</div>
                     <pre class="raw-json-pre">{{ formatPrettyJson(sel.newValues) }}</pre>
                   </div>
                 </div>
@@ -569,7 +615,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
             </div>
 
             <div class="audit-modal-footer">
-              <button type="button" class="btn-sm btn-ghost" (click)="closeAuditDetail()">Close</button>
+              <button type="button" class="btn-sm btn-ghost" (click)="closeAuditDetail()">{{ 'common.close' | translate }}</button>
             </div>
           </div>
         </div>
@@ -609,6 +655,7 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
     .stack-form label.inline-check { flex-direction: row; align-items: center; gap: 0.5rem; }
     .btn-primary { background: #2563eb; color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .btn-sm { background: #2563eb; color: #fff; border: none; padding: 0.35rem 0.85rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+    .btn-primary:disabled, .btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-danger-sm { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .btn-danger-sm:hover { background: #fecaca; }
     .actions-cell { white-space: nowrap; display: flex; justify-content: flex-end; gap: 0.4rem; }
@@ -670,6 +717,8 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
     .failed-banner-title { font-size: 0.76rem; font-weight: 700; color: #991b1b; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.3rem; }
     .failed-banner-reason { font-size: 0.92rem; font-weight: 600; color: #7f1d1d; margin-bottom: 0.35rem; }
     .failed-banner-endpoint { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; color: #b91c1c; }
+    .row-just-saved { background: #ecfdf5 !important; transition: background-color 0.6s ease; }
+    .inline-save-banner { margin-top: 0.65rem; padding: 0.45rem 0.7rem; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.8rem; font-weight: 600; }
     .raw-json-details { margin-top: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.85rem; background: #f8fafc; }
     .raw-json-details summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: #475569; }
     .raw-json-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; margin-top: 0.6rem; }
@@ -698,14 +747,23 @@ export class MasterSetupComponent implements OnInit {
   tab = signal<SetupTab>('banks');
   accounts = signal<Account[]>([]);
   bankAccounts = signal<BankAccount[]>([]);
+  editingBankId = signal<number | null>(null);
   taxRates = signal<TaxRate[]>([]);
+  editingTaxId = signal<number | null>(null);
   currencies = signal<CurrencyItem[]>([]);
   exchangeRates = signal<ExchangeRateItem[]>([]);
   categories = signal<ExpenseCategory[]>([]);
+  editingCategoryId = signal<number | null>(null);
   itemCategories = signal<ItemCategory[]>([]);
   editingItemCategoryId = signal<number | null>(null);
   warehouses = signal<Warehouse[]>([]);
+  editingWarehouseId = signal<number | null>(null);
   crmStages = signal<CrmStageItem[]>([]);
+  editingStageId = signal<number | null>(null);
+  savingMaster = signal<boolean>(false);
+  recentlySavedKey = signal<string | null>(null);
+  inlineSaveSuccess = signal<string | null>(null);
+  private originalSeriesSnapshot = new Map<number, string>();
   numberSeries = signal<NumberSeriesItem[]>([]);
   auditLogs = signal<AuditLogItem[]>([]);
   auditLoading = signal<boolean>(false);
@@ -834,7 +892,20 @@ export class MasterSetupComponent implements OnInit {
   loadItemCategories(): void { this.inventoryService.getCategories().subscribe(r => this.itemCategories.set(r || [])); }
   loadWarehouses(): void { this.settingsService.getWarehouses().subscribe(r => this.warehouses.set(r || [])); }
   loadStages(): void { this.settingsService.getCrmStages().subscribe(r => this.crmStages.set(r || [])); }
-  loadNumberSeries(): void { this.settingsService.getNumberSeries().subscribe(r => this.numberSeries.set(r || [])); }
+  loadNumberSeries(): void {
+    this.settingsService.getNumberSeries().subscribe(r => {
+      const list = r || [];
+      this.originalSeriesSnapshot.clear();
+      list.forEach(ns => this.originalSeriesSnapshot.set(ns.id, `${ns.prefix}|${ns.nextNumber}|${ns.padding}`));
+      this.numberSeries.set(list);
+    });
+  }
+
+  isSeriesDirty(ns: NumberSeriesItem): boolean {
+    const orig = this.originalSeriesSnapshot.get(ns.id);
+    if (!orig) return false;
+    return orig !== `${ns.prefix}|${ns.nextNumber}|${ns.padding}`;
+  }
 
   loadAuditLogs(page: number = 0): void {
     this.auditLoading.set(true);
@@ -1043,10 +1114,40 @@ export class MasterSetupComponent implements OnInit {
     return String(val);
   }
 
+  editBank(b: BankAccount): void {
+    this.editingBankId.set(b.id);
+    this.bankForm.patchValue({
+      name: b.name,
+      bankName: b.bankName || '',
+      iban: b.iban || '',
+      currencyCode: b.currencyCode,
+      accountKind: b.accountKind,
+      glAccountId: b.glAccountId
+    });
+    this.bankForm.markAsPristine();
+  }
+
+  cancelBankEdit(): void {
+    this.editingBankId.set(null);
+    this.bankForm.reset({ currencyCode: this.baseCurrency(), accountKind: 'BANK' });
+  }
+
+  private markSaved(key: string, message: string): void {
+    this.savingMaster.set(false);
+    this.recentlySavedKey.set(key);
+    this.inlineSaveSuccess.set(message);
+    this.notification.success(message);
+    setTimeout(() => {
+      if (this.recentlySavedKey() === key) this.recentlySavedKey.set(null);
+      if (this.inlineSaveSuccess() === message) this.inlineSaveSuccess.set(null);
+    }, 2800);
+  }
+
   saveBank(): void {
-    if (this.bankForm.invalid) return;
+    if (this.bankForm.invalid || this.savingMaster()) return;
+    this.savingMaster.set(true);
     const raw = this.bankForm.getRawValue();
-    this.settingsService.createBankAccount({
+    const payload = {
       name: raw.name!,
       bankName: raw.bankName || undefined,
       iban: raw.iban || undefined,
@@ -1054,56 +1155,118 @@ export class MasterSetupComponent implements OnInit {
       accountKind: raw.accountKind!,
       glAccountId: raw.glAccountId!,
       isActive: true
-    }).subscribe(() => {
-      this.notification.success('Bank account added');
-      this.bankForm.reset({ currencyCode: this.baseCurrency(), accountKind: 'BANK' });
-      this.loadBanks();
+    };
+    const editId = this.editingBankId();
+    const req$ = editId
+      ? this.settingsService.updateBankAccount(editId, payload)
+      : this.settingsService.createBankAccount(payload);
+    req$.subscribe({
+      next: res => {
+        this.markSaved(`bank-${res.id}`, editId ? 'Bank account updated' : 'Bank account added');
+        this.cancelBankEdit();
+        this.loadBanks();
+      },
+      error: () => this.savingMaster.set(false)
     });
   }
 
+  editTax(t: TaxRate): void {
+    this.editingTaxId.set(t.id);
+    this.taxForm.patchValue({
+      code: t.code,
+      name: t.name,
+      taxType: t.taxType,
+      rate: t.rate
+    });
+    this.taxForm.markAsPristine();
+  }
+
+  cancelTaxEdit(): void {
+    this.editingTaxId.set(null);
+    this.taxForm.reset({ taxType: 'STANDARD', rate: 15 });
+  }
+
   saveTax(): void {
-    if (this.taxForm.invalid) return;
+    if (this.taxForm.invalid || this.savingMaster()) return;
+    this.savingMaster.set(true);
     const raw = this.taxForm.getRawValue();
-    this.settingsService.createTaxRate({
+    const payload = {
       code: raw.code!,
       name: raw.name!,
       taxType: raw.taxType!,
       rate: Number(raw.rate),
       isActive: true
-    }).subscribe(() => {
-      this.notification.success('Tax rate created');
-      this.taxForm.reset({ taxType: 'STANDARD', rate: 5 });
-      this.loadTaxes();
+    };
+    const editId = this.editingTaxId();
+    const req$ = editId
+      ? this.settingsService.updateTaxRate(editId, payload)
+      : this.settingsService.createTaxRate(payload);
+    req$.subscribe({
+      next: res => {
+        this.markSaved(`tax-${res.id}`, editId ? 'Tax rate updated' : 'Tax rate created');
+        this.cancelTaxEdit();
+        this.loadTaxes();
+      },
+      error: () => this.savingMaster.set(false)
     });
   }
 
   saveFx(): void {
-    if (this.fxForm.invalid) return;
+    if (this.fxForm.invalid || this.savingMaster()) return;
+    this.savingMaster.set(true);
     const raw = this.fxForm.getRawValue();
     this.settingsService.setExchangeRate({
       fromCurrency: raw.fromCurrency!,
       toCurrency: raw.toCurrency!,
       rateDate: raw.rateDate!,
       rate: Number(raw.rate)
-    }).subscribe(() => {
-      this.notification.success('Exchange rate recorded');
-      this.loadCurrencies();
+    }).subscribe({
+      next: () => {
+        this.markSaved('fx', 'Exchange rate recorded');
+        this.loadCurrencies();
+      },
+      error: () => this.savingMaster.set(false)
     });
   }
 
+  editCategory(c: ExpenseCategory): void {
+    this.editingCategoryId.set(c.id);
+    this.catForm.patchValue({
+      name: c.name,
+      accountId: c.accountId,
+      limitPerClaim: c.limitPerClaim ?? null,
+      receiptRequired: !!c.receiptRequired
+    });
+    this.catForm.markAsPristine();
+  }
+
+  cancelCategoryEdit(): void {
+    this.editingCategoryId.set(null);
+    this.catForm.reset({ receiptRequired: true });
+  }
+
   saveCategory(): void {
-    if (this.catForm.invalid) return;
+    if (this.catForm.invalid || this.savingMaster()) return;
+    this.savingMaster.set(true);
     const raw = this.catForm.getRawValue();
-    this.settingsService.createExpenseCategory({
+    const payload = {
       name: raw.name!,
       accountId: raw.accountId!,
       limitPerClaim: raw.limitPerClaim ? Number(raw.limitPerClaim) : undefined,
       receiptRequired: !!raw.receiptRequired,
       isActive: true
-    }).subscribe(() => {
-      this.notification.success('Expense category created');
-      this.catForm.reset({ receiptRequired: true });
-      this.loadCategories();
+    };
+    const editId = this.editingCategoryId();
+    const req$ = editId
+      ? this.settingsService.updateExpenseCategory(editId, payload)
+      : this.settingsService.createExpenseCategory(payload);
+    req$.subscribe({
+      next: res => {
+        this.markSaved(`cat-${res.id}`, editId ? 'Expense category updated' : 'Expense category created');
+        this.cancelCategoryEdit();
+        this.loadCategories();
+      },
+      error: () => this.savingMaster.set(false)
     });
   }
 
@@ -1116,6 +1279,7 @@ export class MasterSetupComponent implements OnInit {
       inventoryAccountId: ic.inventoryAccountId ?? null,
       cogsAccountId: ic.cogsAccountId ?? null
     });
+    this.itemCatForm.markAsPristine();
   }
 
   cancelItemCategoryEdit(): void {
@@ -1145,13 +1309,15 @@ export class MasterSetupComponent implements OnInit {
       ? this.inventoryService.updateCategory(editingId, payload)
       : this.inventoryService.createCategory(payload);
 
+    this.savingMaster.set(true);
     req$.subscribe({
-      next: () => {
-        this.notification.success(editingId ? 'Item category updated' : 'Item category created');
+      next: (res) => {
+        this.markSaved(`item-cat-${res.id}`, editingId ? 'Item category updated' : 'Item category created');
         this.cancelItemCategoryEdit();
         this.loadItemCategories();
       },
       error: (err) => {
+        this.savingMaster.set(false);
         this.notification.error(err?.error?.message || 'Failed to save item category');
       }
     });
@@ -1173,43 +1339,98 @@ export class MasterSetupComponent implements OnInit {
     });
   }
 
+  editWarehouse(w: Warehouse): void {
+    this.editingWarehouseId.set(w.id);
+    this.whForm.patchValue({
+      code: w.code,
+      name: w.name,
+      address: w.address || '',
+      isDefault: !!w.isDefault
+    });
+    this.whForm.markAsPristine();
+  }
+
+  cancelWarehouseEdit(): void {
+    this.editingWarehouseId.set(null);
+    this.whForm.reset({ isDefault: false });
+  }
+
   saveWarehouse(): void {
-    if (this.whForm.invalid) return;
+    if (this.whForm.invalid || this.savingMaster()) return;
+    this.savingMaster.set(true);
     const raw = this.whForm.getRawValue();
-    this.settingsService.createWarehouse({
+    const payload = {
       code: raw.code!,
       name: raw.name!,
       address: raw.address || undefined,
       isDefault: !!raw.isDefault,
       isActive: true
-    }).subscribe(() => {
-      this.notification.success('Warehouse created');
-      this.whForm.reset({ isDefault: false });
-      this.loadWarehouses();
+    };
+    const editId = this.editingWarehouseId();
+    const req$ = editId
+      ? this.settingsService.updateWarehouse(editId, payload)
+      : this.settingsService.createWarehouse(payload);
+    req$.subscribe({
+      next: res => {
+        this.markSaved(`wh-${res.id}`, editId ? 'Warehouse updated' : 'Warehouse created');
+        this.cancelWarehouseEdit();
+        this.loadWarehouses();
+      },
+      error: () => this.savingMaster.set(false)
     });
   }
 
+  editStage(s: CrmStageItem): void {
+    this.editingStageId.set(s.id);
+    this.stageForm.patchValue({
+      name: s.name,
+      sortOrder: s.sortOrder,
+      probabilityPct: s.probabilityPct,
+      stageType: s.stageType
+    });
+    this.stageForm.markAsPristine();
+  }
+
+  cancelStageEdit(): void {
+    this.editingStageId.set(null);
+    this.stageForm.reset({ sortOrder: 10, probabilityPct: 50, stageType: 'OPEN' });
+  }
+
   saveStage(): void {
-    if (this.stageForm.invalid) return;
+    if (this.stageForm.invalid || this.savingMaster()) return;
+    this.savingMaster.set(true);
     const raw = this.stageForm.getRawValue();
-    this.settingsService.createCrmStage({
+    const payload = {
       name: raw.name!,
       sortOrder: Number(raw.sortOrder),
       probabilityPct: Number(raw.probabilityPct),
       stageType: raw.stageType!
-    }).subscribe(() => {
-      this.notification.success('Pipeline stage added');
-      this.stageForm.reset({ sortOrder: 10, probabilityPct: 50, stageType: 'OPEN' });
-      this.loadStages();
+    };
+    const editId = this.editingStageId();
+    const req$ = editId
+      ? this.settingsService.updateCrmStage(editId, payload)
+      : this.settingsService.createCrmStage(payload);
+    req$.subscribe({
+      next: res => {
+        this.markSaved(`stage-${res.id}`, editId ? 'Pipeline stage updated' : 'Pipeline stage added');
+        this.cancelStageEdit();
+        this.loadStages();
+      },
+      error: () => this.savingMaster.set(false)
     });
   }
 
   saveSeries(ns: NumberSeriesItem): void {
+    if (this.savingMaster()) return;
+    this.savingMaster.set(true);
     this.settingsService
       .updateNumberSeries(ns.id, { prefix: ns.prefix, nextNumber: Number(ns.nextNumber), padding: Number(ns.padding) })
-      .subscribe(() => {
-        this.notification.success(`Updated number series for ${ns.docType}`);
-        this.loadNumberSeries();
+      .subscribe({
+        next: () => {
+          this.markSaved(`series-${ns.id}`, `Updated number series for ${ns.docType}`);
+          this.loadNumberSeries();
+        },
+        error: () => this.savingMaster.set(false)
       });
   }
 }

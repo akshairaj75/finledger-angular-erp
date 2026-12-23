@@ -4,7 +4,7 @@
     <div>
       <div class="title-with-status">
         <h1 class="page-title">
-          {{ currentQuotation() ? ('Quotation ' + currentQuotation()!.quotationNo) : ('crm.newQuote' | translate) }}
+          {{ currentQuotation() ? (('crm.quotation' | translate) + ' ' + currentQuotation()!.quotationNo) : ('crm.newQuote' | translate) }}
         </h1>
         <span
           class="status-chip"
@@ -33,7 +33,7 @@
         class="btn btn-outline"
         *ngIf="quoteId()"
         (click)="downloadPdf()"
-        title="Download official quotation PDF"
+        [title]="'crm.downloadQuotePdfTooltip' | translate"
       >
         <span>📄 {{ 'common.exportPdf' | translate }}</span>
       </button>
@@ -56,7 +56,7 @@
         *ngIf="quoteId() && (currentQuotation()?.status === 'DRAFT' || currentQuotation()?.status === 'SENT')"
         [disabled]="actionInProgress()"
         (click)="acceptQuotation()"
-        title="Mark quotation accepted and reserve stock"
+        [title]="'crm.acceptQuoteTooltip' | translate"
       >
         <span>✓ {{ 'crm.acceptQuote' | translate }}</span>
       </button>
@@ -68,9 +68,9 @@
         *ngIf="quoteId() && (currentQuotation()?.status === 'DRAFT' || currentQuotation()?.status === 'SENT' || currentQuotation()?.status === 'ACCEPTED')"
         [disabled]="actionInProgress()"
         (click)="rejectQuotation()"
-        title="Reject quotation and release any reserved stock"
+        [title]="'crm.rejectQuoteTooltip' | translate"
       >
-        <span>✕ Reject</span>
+        <span>✕ {{ 'common.reject' | translate }}</span>
       </button>
 
       <!-- Create Delivery Note Action -->
@@ -80,9 +80,9 @@
         *ngIf="quoteId() && currentQuotation()?.status === 'ACCEPTED' && !currentQuotation()?.invoiceId"
         [disabled]="actionInProgress()"
         (click)="createDeliveryNote()"
-        title="Create a Delivery Note to dispatch stock before invoicing"
+        [title]="'crm.createDnTooltip' | translate"
       >
-        <span>🚚 Delivery Note</span>
+        <span>🚚 {{ 'sales.deliveryNote' | translate }}</span>
       </button>
 
       <!-- Convert to Invoice Action (Section 3.2, 4.3, 4.4) -->
@@ -92,7 +92,7 @@
         *ngIf="quoteId() && currentQuotation()?.status === 'ACCEPTED' && !currentQuotation()?.invoiceId"
         [disabled]="actionInProgress()"
         (click)="openConvertModal()"
-        title="Convert accepted quote to a draft sales invoice"
+        [title]="'crm.convertQuoteTooltip' | translate"
       >
         <span>⚡ {{ 'crm.convertToInvoice' | translate }}</span>
       </button>
@@ -114,10 +114,10 @@
   <!-- Invoiced Banner -->
   <div class="invoiced-banner mb-3" *ngIf="currentQuotation()?.invoiceId">
     <span>
-      🎉 This quotation has been converted to <strong>Sales Invoice {{ currentQuotation()?.invoiceNo || ('#' + currentQuotation()?.invoiceId) }}</strong>.
+      🎉 {{ 'crm.quoteConvertedBanner' | translate }} <strong>{{ currentQuotation()?.invoiceNo || ('#' + currentQuotation()?.invoiceId) }}</strong>.
     </span>
     <a routerLink="/sales/invoices" [queryParams]="{ q: currentQuotation()?.invoiceNo }" class="btn btn-xs btn-primary ml-3">
-      View in Sales →
+      {{ 'crm.viewInSales' | translate }}
     </a>
   </div>
 
@@ -137,8 +137,8 @@
             subLabelKey="code"
             [searchKeys]="['trn', 'email', 'phone']"
             [placeholder]="'sales.selectCustomer' | translate"
-            searchPlaceholder="Search customer..."
-            createLabel="New Customer"
+            [searchPlaceholder]="'crm.searchCustomerPlaceholder' | translate"
+            [createLabel]="'sales.newCustomer' | translate"
             (createClick)="openQuickCustomer($event)"
           />
         </div>
@@ -151,9 +151,9 @@
             valueKey="id"
             labelKey="title"
             subLabelKey="opportunityNo"
-            placeholder="No Opportunity Linked"
-            nullOptionLabel="-- No Opportunity Linked --"
-            searchPlaceholder="Search opportunity..."
+            [placeholder]="'crm.noOpportunityLinked' | translate"
+            [nullOptionLabel]="'crm.noOpportunityLinkedOption' | translate"
+            [searchPlaceholder]="'crm.searchOpportunityPlaceholder' | translate"
           />
         </div>
 
@@ -211,11 +211,11 @@
                   valueKey="id"
                   labelKey="name"
                   subLabelKey="sku"
-                  placeholder="Custom / Non-Inventory"
-                  nullOptionLabel="Custom / Non-Inventory"
-                  searchPlaceholder="Search SKU or item..."
+                  [placeholder]="'crm.customNonInventory' | translate"
+                  [nullOptionLabel]="'crm.customNonInventory' | translate"
+                  [searchPlaceholder]="'crm.searchSkuPlaceholder' | translate"
                   size="sm"
-                  createLabel="New Item"
+                  [createLabel]="'crm.newItem' | translate"
                   (createClick)="openQuickItem($event, i)"
                   (selectionChange)="onItemSelect(i, $event?.id ?? null)"
                 />
@@ -225,7 +225,7 @@
                   type="text"
                   formControlName="description"
                   class="form-control form-control-sm"
-                  placeholder="Line item description..."
+                  [placeholder]="'crm.lineDescPlaceholder' | translate"
                 />
               </td>
               <td>
@@ -257,7 +257,7 @@
               </td>
               <td>
                 <select formControlName="taxRateId" class="form-control form-control-sm">
-                  <option [ngValue]="null">Standard 5% VAT</option>
+                  <option [ngValue]="null">{{ 'crm.standardVatDefault' | translate }}</option>
                   <option *ngFor="let tr of taxRates()" [ngValue]="tr.id">
                     {{ tr.name }} ({{ tr.rate }}%)
                   </option>
@@ -271,7 +271,7 @@
                   type="button"
                   class="btn-delete-line"
                   (click)="removeLine(i)"
-                  title="Remove Line"
+                  [title]="'purchases.removeLine' | translate"
                 >
                   🗑️
                 </button>
@@ -285,15 +285,15 @@
       <div class="totals-section">
         <div class="totals-box">
           <div class="totals-row">
-            <span class="totals-label">Subtotal (Net):</span>
+            <span class="totals-label">{{ 'crm.subtotalNet' | translate }}</span>
             <span class="totals-value">{{ subtotal() | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
           </div>
           <div class="totals-row">
-            <span class="totals-label">VAT / Tax (5%):</span>
+            <span class="totals-label">{{ 'crm.vatTax' | translate }}</span>
             <span class="totals-value">{{ taxTotal() | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}</span>
           </div>
           <div class="totals-row grand-total-row">
-            <span class="totals-label font-bold">Grand Total:</span>
+            <span class="totals-label font-bold">{{ 'sales.grandTotal' | translate }}:</span>
             <span class="totals-value font-bold total-highlight">
               {{ grandTotal() | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}
             </span>
@@ -306,8 +306,8 @@
   <!-- RECENT QUOTATIONS DRAWER / TABLE -->
   <div class="form-card mt-4" *ngIf="showRecentQuotes()">
     <div class="card-title-row">
-      <h2 class="card-title">Commercial Quotations Directory</h2>
-      <a routerLink="/crm/quotations/new" class="btn btn-sm btn-primary">➕ New Quote</a>
+      <h2 class="card-title">{{ 'crm.quotationsDirectory' | translate }}</h2>
+      <a routerLink="/crm/quotations/new" class="btn btn-sm btn-primary">➕ {{ 'crm.newQuote' | translate }}</a>
     </div>
 
     <div class="table-responsive">
@@ -326,7 +326,7 @@
         <tbody>
           <tr *ngFor="let q of recentQuotations()">
             <td><span class="badge-code">{{ q.quotationNo }}</span></td>
-            <td>{{ q.customerName || 'Prospect' }}</td>
+            <td>{{ q.customerName || ('crm.prospect' | translate) }}</td>
             <td>{{ q.quoteDate | date:'dd-MMM-yyyy' }}</td>
             <td>{{ q.validUntil | date:'dd-MMM-yyyy' }}</td>
             <td>
@@ -337,7 +337,7 @@
             <td class="font-bold">{{ q.total | currency:(quotationForm.get('currencyCode')?.value || baseCurrency()):'symbol-narrow':'1.2-2' }}</td>
             <td class="text-right">
               <a [routerLink]="['/crm/quotations', q.id]" class="btn btn-xs btn-outline">
-                Open →
+                {{ 'crm.openArrow' | translate }}
               </a>
             </td>
           </tr>
@@ -366,34 +366,34 @@
 
 <div *ngIf="showConvertModal()" class="convert-modal-backdrop" (click)="closeConvertModal()">
   <div class="convert-modal-card" (click)="$event.stopPropagation()">
-    <h3>Convert to Sales Invoice</h3>
+    <h3>{{ 'crm.convertToSalesInvoice' | translate }}</h3>
     <p class="convert-modal-subtitle">
-      Choose the invoice issue date for <strong>{{ currentQuotation()?.quotationNo }}</strong>.
-      The draft invoice can still be edited before posting.
+      {{ 'sales.convertModalSubtitle' | translate }} <strong>{{ currentQuotation()?.quotationNo }}</strong>.
+      {{ 'sales.convertDraftEditableHint' | translate }}
     </p>
     <label class="convert-field">
-      <span>Invoice Date *</span>
+      <span>{{ 'sales.invoiceDateRequired' | translate }}</span>
       <input type="date" class="form-control" [value]="convertInvoiceDate()" (input)="convertInvoiceDate.set($any($event.target).value)" />
     </label>
     <div class="convert-date-hint" *ngIf="currentQuotation()?.quoteDate as qDate">
-      <span>Quoted: <strong>{{ qDate }}</strong></span>
-      <button type="button" class="convert-link-btn" (click)="convertInvoiceDate.set(qDate)">Use quotation date</button>
-      <button type="button" class="convert-link-btn" (click)="convertInvoiceDate.set(todayIso())">Use today</button>
+      <span>{{ 'crm.quotedLabel' | translate }} <strong>{{ qDate }}</strong></span>
+      <button type="button" class="convert-link-btn" (click)="convertInvoiceDate.set(qDate)">{{ 'crm.useQuotationDate' | translate }}</button>
+      <button type="button" class="convert-link-btn" (click)="convertInvoiceDate.set(todayIso())">{{ 'sales.useToday' | translate }}</button>
     </div>
     <label class="convert-field">
-      <span>Due Date (Optional)</span>
+      <span>{{ 'sales.dueDateOptional' | translate }}</span>
       <input type="date" class="form-control" [value]="convertDueDate()" (input)="convertDueDate.set($any($event.target).value)" />
     </label>
     <div class="convert-date-hint">
-      <span>Leave blank to use customer payment terms</span>
+      <span>{{ 'sales.dueDateBlankHint' | translate }}</span>
     </div>
     <label class="convert-field">
-      <span>Notes / Payment Terms (Optional)</span>
-      <textarea class="form-control" rows="3" [value]="convertNotes()" (input)="convertNotes.set($any($event.target).value)" placeholder="Add invoice notes or payment terms..."></textarea>
+      <span>{{ 'sales.notesPaymentTermsOptional' | translate }}</span>
+      <textarea class="form-control" rows="3" [value]="convertNotes()" (input)="convertNotes.set($any($event.target).value)" [placeholder]="'sales.notesPaymentTermsPlaceholder' | translate"></textarea>
     </label>
     <div class="convert-modal-actions">
-      <button type="button" class="btn btn-outline" [disabled]="actionInProgress()" (click)="closeConvertModal()">Cancel</button>
-      <button type="button" class="btn btn-primary" [disabled]="actionInProgress() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">Create Draft Invoice</button>
+      <button type="button" class="btn btn-outline" [disabled]="actionInProgress()" (click)="closeConvertModal()">{{ 'common.cancel' | translate }}</button>
+      <button type="button" class="btn btn-primary" [disabled]="actionInProgress() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">{{ 'sales.createDraftInvoice' | translate }}</button>
     </div>
   </div>
 </div>

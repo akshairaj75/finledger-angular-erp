@@ -32,7 +32,7 @@ import { SettingsService } from '../services/settings.service';
           <div class="role-card-header">
             <div>
               <h3>{{ role.name }}</h3>
-              <p>{{ role.description || 'Custom RBAC role' }}</p>
+              <p>{{ role.description || ('settings.customRbacRole' | translate) }}</p>
             </div>
             <button
               *appHasPermission="['ROLE_EDIT', 'SETTINGS_EDIT']"
@@ -43,12 +43,12 @@ import { SettingsService } from '../services/settings.service';
             </button>
           </div>
           <div class="perm-count">
-            {{ role.permissions.length || 0 }} granted permissions
+            {{ role.permissions.length || 0 }} {{ 'settings.grantedPermissions' | translate }}
           </div>
           <div class="perm-tags">
             <span class="perm-tag" *ngFor="let p of role.permissions.slice(0, 8)">{{ p }}</span>
             <span class="perm-more" *ngIf="role.permissions.length > 8">
-              +{{ role.permissions.length - 8 }} more
+              +{{ role.permissions.length - 8 }} {{ 'expenses.moreLines' | translate }}
             </span>
           </div>
         </div>
@@ -96,7 +96,7 @@ import { SettingsService } from '../services/settings.service';
 
             <div class="modal-footer">
               <button type="button" class="btn-outline" (click)="showModal.set(false)">{{ 'common.cancel' | translate }}</button>
-              <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid">
+              <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid || (editingRole() !== null && !hasRoleChanges())">
                 {{ saving() ? ('common.loading' | translate) : ('settings.saveRolePermissions' | translate) }}
               </button>
             </div>
@@ -261,8 +261,11 @@ export class RoleManagementComponent implements OnInit {
     this.settingsService.getRoles().subscribe(res => this.roles.set(res || []));
   }
 
+  private initialPermissions = new Set<string>();
+
   openNewRole(): void {
     this.editingRole.set(null);
+    this.initialPermissions = new Set();
     this.selectedPermissions.set(new Set());
     this.form.reset({ name: '', description: '' });
     this.showModal.set(true);
@@ -270,9 +273,21 @@ export class RoleManagementComponent implements OnInit {
 
   openEditRole(role: Role): void {
     this.editingRole.set(role);
+    this.initialPermissions = new Set(role.permissions || []);
     this.selectedPermissions.set(new Set(role.permissions || []));
     this.form.patchValue({ name: role.name, description: role.description || '' });
+    this.form.markAsPristine();
     this.showModal.set(true);
+  }
+
+  hasRoleChanges(): boolean {
+    if (this.form.dirty) return true;
+    const current = this.selectedPermissions();
+    if (current.size !== this.initialPermissions.size) return true;
+    for (const p of current) {
+      if (!this.initialPermissions.has(p)) return true;
+    }
+    return false;
   }
 
   togglePerm(code: string): void {

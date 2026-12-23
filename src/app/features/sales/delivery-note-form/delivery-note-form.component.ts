@@ -6,6 +6,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { DeliveryNote, DeliveryNoteRequest } from '../../../core/models/delivery-note.model';
 import { StockBalance, Warehouse } from '../../../core/models/inventory.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { InventoryService } from '../../inventory/services/inventory.service';
 import { DeliveryNoteService } from '../services/delivery-note.service';
@@ -13,99 +14,99 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
 @Component({
   selector: 'app-delivery-note-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, TranslatePipe],
   template: `
     <div class="dn-page">
       <div class="page-header">
         <div>
           <div class="title-row">
-            <h2>{{ dn() ? ('Delivery Note ' + dn()!.deliveryNo) : 'Delivery Note' }}</h2>
+            <h2>{{ dn() ? (('sales.deliveryNote' | translate) + ' ' + dn()!.deliveryNo) : ('sales.deliveryNote' | translate) }}</h2>
             <span *ngIf="dn() as d" class="pill" [ngClass]="'pill-' + d.status">{{ d.status }}</span>
           </div>
           <p class="subtitle" *ngIf="dn() as d">
-            Customer: <strong>{{ d.customerName || ('#' + d.customerId) }}</strong>
-            <span *ngIf="d.quotationNo"> · From Quotation: <a [routerLink]="['/crm/quotations', d.quotationId]" class="link">{{ d.quotationNo }}</a></span>
+            {{ 'sales.customer' | translate }}: <strong>{{ d.customerName || ('#' + d.customerId) }}</strong>
+            <span *ngIf="d.quotationNo"> · {{ 'sales.fromQuotation' | translate }} <a [routerLink]="['/crm/quotations', d.quotationId]" class="link">{{ d.quotationNo }}</a></span>
           </p>
         </div>
 
         <div class="actions">
-          <a routerLink="/sales/delivery-notes" class="btn btn-outline">← All Delivery Notes</a>
-          <button *ngIf="dn()" type="button" class="btn btn-outline" (click)="downloadPdf()">📄 PDF</button>
-          <button *ngIf="dn()?.status === 'DRAFT'" type="button" class="btn btn-outline" [disabled]="busy()" (click)="save()">💾 Save</button>
-          <button *ngIf="dn()?.status === 'DRAFT'" type="button" class="btn btn-primary" [disabled]="busy()" (click)="dispatch()">🚚 Dispatch Stock</button>
-          <button *ngIf="dn()?.status === 'DISPATCHED'" type="button" class="btn btn-success" [disabled]="busy()" (click)="openConvertModal()">⚡ Convert to Invoice</button>
-          <button *ngIf="dn()?.status === 'DRAFT' || dn()?.status === 'DISPATCHED'" type="button" class="btn btn-danger-outline" [disabled]="busy()" (click)="voidDn()">Void</button>
+          <a routerLink="/sales/delivery-notes" class="btn btn-outline">{{ 'sales.allDeliveryNotes' | translate }}</a>
+          <button *ngIf="dn()" type="button" class="btn btn-outline" (click)="downloadPdf()">📄 {{ 'sales.pdf' | translate }}</button>
+          <button *ngIf="dn()?.status === 'DRAFT'" type="button" class="btn btn-outline" [disabled]="busy()" (click)="save()">💾 {{ 'common.save' | translate }}</button>
+          <button *ngIf="dn()?.status === 'DRAFT'" type="button" class="btn btn-primary" [disabled]="busy()" (click)="dispatch()">🚚 {{ 'sales.dispatchStock' | translate }}</button>
+          <button *ngIf="dn()?.status === 'DISPATCHED'" type="button" class="btn btn-success" [disabled]="busy()" (click)="openConvertModal()">⚡ {{ 'sales.convertToInvoiceBtn' | translate }}</button>
+          <button *ngIf="dn()?.status === 'DRAFT' || dn()?.status === 'DISPATCHED'" type="button" class="btn btn-danger-outline" [disabled]="busy()" (click)="voidDn()">{{ 'common.void' | translate }}</button>
         </div>
       </div>
 
       <div *ngIf="dn()?.parentDeliveryNoteId" class="banner banner-info">
-        <span>📦 This is a <strong>Backorder</strong> Delivery Note created for pending items from Delivery Note <strong>#{{ dn()?.parentDeliveryNoteId }}</strong>.</span>
-        <a [routerLink]="['/sales/delivery-notes', dn()?.parentDeliveryNoteId]" class="btn btn-sm btn-outline">View Original DN →</a>
+        <span>📦 {{ 'sales.backorderBanner' | translate }} <strong>#{{ dn()?.parentDeliveryNoteId }}</strong>.</span>
+        <a [routerLink]="['/sales/delivery-notes', dn()?.parentDeliveryNoteId]" class="btn btn-sm btn-outline">{{ 'sales.viewOriginalDn' | translate }}</a>
       </div>
 
       <div *ngIf="dn()?.status === 'DRAFT' && hasAnyShortage()" class="banner banner-warn">
         <div>
-          <strong>⚠️ Insufficient stock in selected warehouse</strong>
+          <strong>⚠️ {{ 'sales.insufficientStockTitle' | translate }}</strong>
           <div class="banner-detail" *ngIf="canSplitAndDispatchAvailable()">
-            You can dispatch the available quantities now and automatically create a <strong>DRAFT Backorder</strong> for the remaining items.
+            {{ 'sales.insufficientStockSplitHint' | translate }}
           </div>
           <div class="banner-detail" *ngIf="!canSplitAndDispatchAvailable()">
-            Keep this Delivery Note in <strong>DRAFT</strong> until stock arrives (Purchase Bill, Transfer, or Adjustment). It will show <strong>Ready</strong> in Delivery Notes once stocked.
+            {{ 'sales.insufficientStockWaitHint' | translate }}
           </div>
         </div>
         <button *ngIf="canSplitAndDispatchAvailable()" type="button" class="btn btn-sm btn-warn" [disabled]="busy()" (click)="dispatchWithBackorder()">
-          🚚 Dispatch Available & Create Backorder
+          🚚 {{ 'sales.dispatchAvailableBackorder' | translate }}
         </button>
       </div>
 
       <div *ngIf="dn()?.invoiceId" class="banner">
-        <span>🎉 Converted to Sales Invoice <strong>{{ dn()?.invoiceNo || ('#' + dn()?.invoiceId) }}</strong> (stock & COGS already posted by this Delivery Note).</span>
-        <a [routerLink]="['/sales/invoices']" [queryParams]="{ q: dn()?.invoiceNo }" class="btn btn-sm btn-primary">View Invoice →</a>
+        <span>🎉 {{ 'sales.dnInvoicedBanner' | translate }} <strong>{{ dn()?.invoiceNo || ('#' + dn()?.invoiceId) }}</strong> {{ 'sales.dnInvoicedCogsNote' | translate }}</span>
+        <a [routerLink]="['/sales/invoices']" [queryParams]="{ q: dn()?.invoiceNo }" class="btn btn-sm btn-primary">{{ 'sales.viewInvoice' | translate }}</a>
       </div>
 
-      <div *ngIf="loading()" class="card">Loading delivery note...</div>
+      <div *ngIf="loading()" class="card">{{ 'sales.loadingDeliveryNote' | translate }}</div>
 
       <form *ngIf="!loading() && dn()" [formGroup]="form" class="dn-form">
         <div class="card grid-3">
           <label class="field">
-            <span>Delivery Date *</span>
+            <span>{{ 'sales.deliveryDate' | translate }}</span>
             <input type="date" formControlName="deliveryDate" class="input" [readonly]="dn()?.status !== 'DRAFT'" />
           </label>
           <label class="field">
-            <span>Warehouse</span>
+            <span>{{ 'sales.warehouse' | translate }}</span>
             <select formControlName="warehouseId" class="input" [disabled]="dn()?.status !== 'DRAFT'">
-              <option [ngValue]="null">Default Warehouse</option>
+              <option [ngValue]="null">{{ 'sales.defaultWarehouse' | translate }}</option>
               <option *ngFor="let w of warehouses()" [ngValue]="w.id">{{ w.code }} - {{ w.name }}</option>
             </select>
           </label>
           <label class="field">
-            <span>Driver Name</span>
-            <input type="text" formControlName="driverName" class="input" placeholder="Driver full name" [readonly]="dn()?.status !== 'DRAFT'" />
+            <span>{{ 'sales.driverName' | translate }}</span>
+            <input type="text" formControlName="driverName" class="input" [placeholder]="'sales.driverNamePlaceholder' | translate" [readonly]="dn()?.status !== 'DRAFT'" />
           </label>
           <label class="field">
-            <span>Vehicle #</span>
-            <input type="text" formControlName="vehicleNo" class="input" placeholder="Plate / Vehicle #" [readonly]="dn()?.status !== 'DRAFT'" />
+            <span>{{ 'sales.vehicleNo' | translate }}</span>
+            <input type="text" formControlName="vehicleNo" class="input" [placeholder]="'sales.vehicleNoPlaceholder' | translate" [readonly]="dn()?.status !== 'DRAFT'" />
           </label>
           <label class="field span-2">
-            <span>Shipping Address</span>
-            <input type="text" formControlName="shippingAddress" class="input" placeholder="Delivery destination" [readonly]="dn()?.status !== 'DRAFT'" />
+            <span>{{ 'sales.shippingAddress' | translate }}</span>
+            <input type="text" formControlName="shippingAddress" class="input" [placeholder]="'sales.shippingAddressPlaceholder' | translate" [readonly]="dn()?.status !== 'DRAFT'" />
           </label>
           <label class="field span-3">
-            <span>Notes</span>
-            <input type="text" formControlName="notes" class="input" placeholder="Delivery instructions or remarks" [readonly]="dn()?.status !== 'DRAFT'" />
+            <span>{{ 'common.notes' | translate }}</span>
+            <input type="text" formControlName="notes" class="input" [placeholder]="'sales.deliveryNotesPlaceholder' | translate" [readonly]="dn()?.status !== 'DRAFT'" />
           </label>
         </div>
 
         <div class="card">
-          <h3>Dispatched Items</h3>
+          <h3>{{ 'sales.dispatchedItems' | translate }}</h3>
           <table class="data-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>Description</th>
-                <th class="text-right" style="width: 170px;">Warehouse Stock</th>
-                <th class="text-right" style="width: 120px;">Quoted</th>
-                <th class="text-right" style="width: 160px;">Quantity</th>
+                <th>{{ 'common.description' | translate }}</th>
+                <th class="text-right" style="width: 170px;">{{ 'sales.warehouseStock' | translate }}</th>
+                <th class="text-right" style="width: 120px;">{{ 'sales.quoted' | translate }}</th>
+                <th class="text-right" style="width: 160px;">{{ 'common.quantity' | translate }}</th>
               </tr>
             </thead>
             <tbody formArrayName="lines">
@@ -117,10 +118,10 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                 <td class="text-right">
                   <ng-container *ngIf="line.get('itemId')?.value; else serviceLineTpl">
                     <span class="stock-pill" [class.stock-low]="isLineOverStock(i)">
-                      On Hand: {{ getLineOnHand(i) | number:'1.0-2' }}
+                      {{ 'sales.onHand' | translate }} {{ getLineOnHand(i) | number:'1.0-2' }}
                     </span>
                     <div *ngIf="dn()?.status === 'DRAFT' && isLineOverStock(i)" class="shortage-text">
-                      Short by {{ getLineShortage(i) | number:'1.0-2' }}
+                      {{ 'sales.shortBy' | translate }} {{ getLineShortage(i) | number:'1.0-2' }}
                     </div>
                   </ng-container>
                   <ng-template #serviceLineTpl><span class="muted">N/A</span></ng-template>
@@ -139,7 +140,7 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
                          [class.input-invalid]="line.get('quantity')?.errors?.['max']"
                          [readonly]="dn()?.status !== 'DRAFT'" />
                   <div *ngIf="line.get('quantity')?.errors?.['max']" class="field-error">
-                    Max {{ line.get('quotedQuantity')?.value | number:'1.0-2' }}
+                    {{ 'sales.max' | translate }} {{ line.get('quotedQuantity')?.value | number:'1.0-2' }}
                   </div>
                 </td>
               </tr>
@@ -150,34 +151,34 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
 
       <div *ngIf="showConvertModal()" class="modal-backdrop" (click)="closeConvertModal()">
         <div class="modal-card" (click)="$event.stopPropagation()">
-          <h3>Convert to Sales Invoice</h3>
+          <h3>{{ 'sales.convertToInvoiceBtn' | translate }}</h3>
           <p class="modal-subtitle">
-            Choose the invoice issue date for <strong>{{ dn()?.deliveryNo }}</strong>.
-            The draft invoice can still be edited before posting.
+            {{ 'sales.convertModalSubtitle' | translate }} <strong>{{ dn()?.deliveryNo }}</strong>.
+            {{ 'sales.convertDraftEditableHint' | translate }}
           </p>
           <label class="field">
-            <span>Invoice Date *</span>
+            <span>{{ 'sales.invoiceDateRequired' | translate }}</span>
             <input type="date" class="input" [value]="convertInvoiceDate()" (input)="convertInvoiceDate.set($any($event.target).value)" />
           </label>
           <div class="dispatch-hint" *ngIf="dn()?.deliveryDate as dDate">
-            <span>Dispatched: <strong>{{ dDate }}</strong></span>
-            <button type="button" class="btn-link" (click)="convertInvoiceDate.set(dDate)">Use dispatch date</button>
-            <button type="button" class="btn-link" (click)="convertInvoiceDate.set(todayIso())">Use today</button>
+            <span>{{ 'sales.dispatchedLabel' | translate }} <strong>{{ dDate }}</strong></span>
+            <button type="button" class="btn-link" (click)="convertInvoiceDate.set(dDate)">{{ 'sales.useDispatchDate' | translate }}</button>
+            <button type="button" class="btn-link" (click)="convertInvoiceDate.set(todayIso())">{{ 'sales.useToday' | translate }}</button>
           </div>
           <label class="field">
-            <span>Due Date (Optional)</span>
+            <span>{{ 'sales.dueDateOptional' | translate }}</span>
             <input type="date" class="input" [value]="convertDueDate()" (input)="convertDueDate.set($any($event.target).value)" />
           </label>
           <div class="dispatch-hint">
-            <span>Leave blank to use customer payment terms</span>
+            <span>{{ 'sales.dueDateBlankHint' | translate }}</span>
           </div>
           <label class="field">
-            <span>Notes / Payment Terms (Optional)</span>
-            <textarea class="input" rows="3" [value]="convertNotes()" (input)="convertNotes.set($any($event.target).value)" placeholder="Add invoice notes or payment terms..."></textarea>
+            <span>{{ 'sales.notesPaymentTermsOptional' | translate }}</span>
+            <textarea class="input" rows="3" [value]="convertNotes()" (input)="convertNotes.set($any($event.target).value)" [placeholder]="'sales.notesPaymentTermsPlaceholder' | translate"></textarea>
           </label>
           <div class="modal-actions">
-            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeConvertModal()">Cancel</button>
-            <button type="button" class="btn btn-success" [disabled]="busy() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">Create Draft Invoice</button>
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeConvertModal()">{{ 'common.cancel' | translate }}</button>
+            <button type="button" class="btn btn-success" [disabled]="busy() || !convertInvoiceDate()" (click)="confirmConvertToInvoice()">{{ 'sales.createDraftInvoice' | translate }}</button>
           </div>
         </div>
       </div>

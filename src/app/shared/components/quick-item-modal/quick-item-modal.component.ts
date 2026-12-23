@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { Account } from '../../../core/models/account.model';
 import { CostingMethod, Item, ItemCategory, ItemRequest, ItemType } from '../../../core/models/inventory.model';
 import { TaxRate } from '../../../core/models/tax-rate.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AccountService } from '../../../features/accounting/services/account.service';
 import { InventoryService } from '../../../features/inventory/services/inventory.service';
@@ -14,12 +15,12 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 @Component({
   selector: 'app-quick-item-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent, TranslatePipe],
   template: `
     <div class="qi-backdrop" *ngIf="open" (click)="onClose()">
       <div class="qi-dialog" (click)="$event.stopPropagation()">
         <div class="qi-header">
-          <h3>➕ Create New Catalog Item</h3>
+          <h3>➕ {{ 'purchases.createNewItem' | translate }}</h3>
           <button type="button" class="qi-close" (click)="onClose()">&times;</button>
         </div>
 
@@ -29,38 +30,38 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <div class="qi-grid qi-grid-3">
               <div class="qi-field">
-                <label class="qi-label">SKU <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.sku' | translate }} <span class="req">*</span></label>
                 <input type="text" formControlName="sku" class="qi-input" placeholder="e.g. ITEM-001" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Barcode</label>
+                <label class="qi-label">{{ 'purchases.barcode' | translate }}</label>
                 <input type="text" formControlName="barcode" class="qi-input" placeholder="EAN / UPC" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Category</label>
+                <label class="qi-label">{{ 'common.category' | translate }}</label>
                 <app-searchable-select
                   formControlName="categoryId"
                   [options]="categories()"
                   valueKey="id"
                   labelKey="name"
-                  placeholder="Uncategorized"
-                  nullOptionLabel="-- Uncategorized --"
-                  searchPlaceholder="Search category..."
+                  [placeholder]="'purchases.uncategorized' | translate"
+                  [nullOptionLabel]="'purchases.uncategorizedOption' | translate"
+                  [searchPlaceholder]="'purchases.searchCategory' | translate"
                 />
               </div>
             </div>
 
             <div class="qi-grid qi-grid-3">
               <div class="qi-field">
-                <label class="qi-label">Item Name <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.itemName' | translate }} <span class="req">*</span></label>
                 <input type="text" formControlName="name" class="qi-input" placeholder="e.g. Dell XPS 15 32GB RAM" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Arabic Name (الاسم بالعربية) <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.arabicName' | translate }} <span class="req">*</span></label>
                 <input type="text" dir="rtl" formControlName="nameAr" class="qi-input" placeholder="مثال: لابتوب ديل" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Unit <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.unit' | translate }} <span class="req">*</span></label>
                 <select formControlName="unit" class="qi-input">
                   <option *ngFor="let u of units" [value]="u">{{ u }}</option>
                 </select>
@@ -69,21 +70,21 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <div class="qi-grid qi-grid-3">
               <div class="qi-field">
-                <label class="qi-label">Item Type <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.itemType' | translate }} <span class="req">*</span></label>
                 <select formControlName="itemType" class="qi-input">
                   <option *ngFor="let t of itemTypes" [value]="t.value">{{ t.label }}</option>
                 </select>
               </div>
               <div class="qi-field">
-                <label class="qi-label">Costing Method <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.costingMethod' | translate }} <span class="req">*</span></label>
                 <select formControlName="costingMethod" class="qi-input">
                   <option *ngFor="let m of costingMethods" [value]="m.value">{{ m.label }}</option>
                 </select>
               </div>
               <div class="qi-field">
-                <label class="qi-label">Default Tax Rate</label>
+                <label class="qi-label">{{ 'purchases.defaultTaxRate' | translate }}</label>
                 <select formControlName="taxRateId" class="qi-input">
-                  <option [ngValue]="null">Standard Default</option>
+                  <option [ngValue]="null">{{ 'purchases.standardDefault' | translate }}</option>
                   <option *ngFor="let r of taxRates()" [ngValue]="r.id">{{ r.name }} ({{ r.rate }}%)</option>
                 </select>
               </div>
@@ -91,26 +92,26 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <div class="qi-grid qi-grid-4">
               <div class="qi-field">
-                <label class="qi-label">Cost Price ({{ baseCurrency() }}) <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.costPrice' | translate }} ({{ baseCurrency() }}) <span class="req">*</span></label>
                 <input type="number" step="0.01" formControlName="purchasePrice" class="qi-input" min="0" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Selling Price ({{ baseCurrency() }}) <span class="req">*</span></label>
+                <label class="qi-label">{{ 'purchases.sellingPrice' | translate }} ({{ baseCurrency() }}) <span class="req">*</span></label>
                 <input type="number" step="0.01" formControlName="salesPrice" class="qi-input" min="0" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Reorder Level</label>
+                <label class="qi-label">{{ 'purchases.reorderLevel' | translate }}</label>
                 <input type="number" formControlName="reorderLevel" class="qi-input" min="0" />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Reorder Qty</label>
+                <label class="qi-label">{{ 'purchases.reorderQty' | translate }}</label>
                 <input type="number" formControlName="reorderQty" class="qi-input" min="0" />
               </div>
             </div>
 
             <div class="qi-grid qi-grid-3">
               <div class="qi-field">
-                <label class="qi-label">Inventory Asset Account</label>
+                <label class="qi-label">{{ 'purchases.inventoryAssetAccount' | translate }}</label>
                 <app-searchable-select
                   formControlName="inventoryAccountId"
                   [options]="inventoryAccounts()"
@@ -118,13 +119,13 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
                   labelKey="name"
                   subLabelKey="code"
                   [searchKeys]="['accountType']"
-                  placeholder="Select inventory GL..."
-                  searchPlaceholder="Search code or account..."
+                  [placeholder]="'purchases.selectInventoryGl' | translate"
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                   [clearable]="true"
                 />
               </div>
               <div class="qi-field">
-                <label class="qi-label">COGS Account</label>
+                <label class="qi-label">{{ 'purchases.cogsAccount' | translate }}</label>
                 <app-searchable-select
                   formControlName="cogsAccountId"
                   [options]="cogsAccounts()"
@@ -132,13 +133,13 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
                   labelKey="name"
                   subLabelKey="code"
                   [searchKeys]="['accountType']"
-                  placeholder="Select COGS GL..."
-                  searchPlaceholder="Search code or account..."
+                  [placeholder]="'purchases.selectCogsGl' | translate"
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                   [clearable]="true"
                 />
               </div>
               <div class="qi-field">
-                <label class="qi-label">Income / Sales Account</label>
+                <label class="qi-label">{{ 'purchases.incomeSalesAccount' | translate }}</label>
                 <app-searchable-select
                   formControlName="incomeAccountId"
                   [options]="incomeAccounts()"
@@ -146,8 +147,8 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
                   labelKey="name"
                   subLabelKey="code"
                   [searchKeys]="['accountType']"
-                  placeholder="Select income GL..."
-                  searchPlaceholder="Search code or account..."
+                  [placeholder]="'purchases.selectIncomeGl' | translate"
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                   [clearable]="true"
                 />
               </div>
@@ -155,14 +156,14 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <label class="qi-check">
               <input type="checkbox" formControlName="isActive" />
-              <span>Item is active in catalog</span>
+              <span>{{ 'purchases.itemActiveCatalog' | translate }}</span>
             </label>
           </div>
 
           <div class="qi-footer">
-            <button type="button" class="btn btn-outline" (click)="onClose()" [disabled]="saving()">Cancel</button>
+            <button type="button" class="btn btn-outline" (click)="onClose()" [disabled]="saving()">{{ 'common.cancel' | translate }}</button>
             <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
-              {{ saving() ? 'Saving...' : 'Save & Select Item' }}
+              {{ (saving() ? 'common.saving' : 'purchases.saveSelectItem') | translate }}
             </button>
           </div>
         </form>

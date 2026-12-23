@@ -147,7 +147,7 @@ export interface ParsedAccountRow {
                 [searchKeys]="['accountType']"
                 [placeholder]="'accounting.rootLevel' | translate"
                 [nullOptionLabel]="'accounting.rootLevel' | translate"
-                searchPlaceholder="Search parent group..."
+                [searchPlaceholder]="'settings.searchParentGroup' | translate"
               />
             </div>
 

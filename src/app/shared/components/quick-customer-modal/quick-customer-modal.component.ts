@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { AuthService } from '../../../core/auth/auth.service';
 import { Account } from '../../../core/models/account.model';
 import { Customer, CustomerRequest } from '../../../core/models/customer.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AccountService } from '../../../features/accounting/services/account.service';
 import { CustomerService } from '../../../features/sales/services/customer.service';
@@ -12,12 +13,12 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 @Component({
   selector: 'app-quick-customer-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, SearchableSelectComponent, TranslatePipe],
   template: `
     <div class="qc-backdrop" *ngIf="open" (click)="onClose()">
       <div class="qc-dialog" (click)="$event.stopPropagation()">
         <div class="qc-header">
-          <h3>➕ Create New Customer</h3>
+          <h3>➕ {{ 'sales.addNewCustomer' | translate }}</h3>
           <button type="button" class="qc-close" (click)="onClose()">&times;</button>
         </div>
 
@@ -27,28 +28,28 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <div class="qc-grid qc-grid-code">
               <div class="qc-field">
-                <label class="qc-label">Customer Code <span class="req">*</span></label>
+                <label class="qc-label">{{ 'sales.customerCode' | translate }} <span class="req">*</span></label>
                 <input type="text" formControlName="code" class="qc-input" placeholder="e.g. CUST-001" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">Customer Legal / Trade Name <span class="req">*</span></label>
+                <label class="qc-label">{{ 'sales.customerLegalName' | translate }} <span class="req">*</span></label>
                 <input type="text" formControlName="name" class="qc-input" placeholder="e.g. Emirates Industrial Supplies LLC" />
               </div>
             </div>
 
             <div class="qc-grid qc-grid-3">
               <div class="qc-field">
-                <label class="qc-label">Tax Registration Number (TRN)</label>
-                <input type="text" formControlName="trn" class="qc-input" placeholder="15-digit VAT / TRN" />
+                <label class="qc-label">{{ 'sales.trn' | translate }}</label>
+                <input type="text" formControlName="trn" class="qc-input" [placeholder]="'purchases.trnPlaceholder15' | translate" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">Currency <span class="req">*</span></label>
+                <label class="qc-label">{{ 'common.currency' | translate }} <span class="req">*</span></label>
                 <select formControlName="currencyCode" class="qc-input">
                   <option *ngFor="let cur of currencies" [value]="cur">{{ cur }}</option>
                 </select>
               </div>
               <div class="qc-field">
-                <label class="qc-label">Country <span class="req">*</span></label>
+                <label class="qc-label">{{ 'sales.country' | translate }} <span class="req">*</span></label>
                 <select formControlName="countryCode" class="qc-input">
                   <option value="AE">United Arab Emirates (AE)</option>
                   <option value="SA">Saudi Arabia (SA)</option>
@@ -62,57 +63,57 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <div class="qc-grid">
               <div class="qc-field">
-                <label class="qc-label">Email Address</label>
+                <label class="qc-label">{{ 'settings.emailAddress' | translate }}</label>
                 <input type="email" formControlName="email" class="qc-input" placeholder="billing@customer.com" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">Phone Number</label>
+                <label class="qc-label">{{ 'settings.phoneNumber' | translate }}</label>
                 <input type="text" formControlName="phone" class="qc-input" placeholder="+966 5x xxx xxxx" />
               </div>
             </div>
 
             <div class="qc-field">
-              <label class="qc-label">Billing Address</label>
-              <textarea formControlName="billingAddress" rows="2" class="qc-input" placeholder="Office / Street, Building, P.O. Box, City..."></textarea>
+              <label class="qc-label">{{ 'sales.billingAddress' | translate }}</label>
+              <textarea formControlName="billingAddress" rows="2" class="qc-input" [placeholder]="'purchases.vendorAddressPlaceholder' | translate"></textarea>
             </div>
 
             <div class="qc-grid qc-grid-3">
               <div class="qc-field">
-                <label class="qc-label">Street Name</label>
-                <input type="text" formControlName="streetName" class="qc-input" placeholder="Street" />
+                <label class="qc-label">{{ 'settings.streetName' | translate }}</label>
+                <input type="text" formControlName="streetName" class="qc-input" [placeholder]="'settings.streetName' | translate" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">Building No.</label>
+                <label class="qc-label">{{ 'settings.buildingNumber' | translate }}</label>
                 <input type="text" formControlName="buildingNumber" class="qc-input" placeholder="1234" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">District</label>
-                <input type="text" formControlName="district" class="qc-input" placeholder="District" />
+                <label class="qc-label">{{ 'settings.district' | translate }}</label>
+                <input type="text" formControlName="district" class="qc-input" [placeholder]="'settings.district' | translate" />
               </div>
             </div>
 
             <div class="qc-grid">
               <div class="qc-field">
-                <label class="qc-label">City</label>
+                <label class="qc-label">{{ 'settings.city' | translate }}</label>
                 <input type="text" formControlName="city" class="qc-input" placeholder="Riyadh" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">Postal Code</label>
+                <label class="qc-label">{{ 'settings.postalCode' | translate }}</label>
                 <input type="text" formControlName="postalCode" class="qc-input" placeholder="12345" />
               </div>
             </div>
 
             <div class="qc-grid qc-grid-3">
               <div class="qc-field">
-                <label class="qc-label">Payment Terms (Days) <span class="req">*</span></label>
+                <label class="qc-label">{{ 'sales.paymentTermsDaysLabel' | translate }} <span class="req">*</span></label>
                 <input type="number" formControlName="paymentTermsDays" class="qc-input" min="0" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">Credit Limit ({{ form.get('currencyCode')?.value || baseCurrency() }})</label>
+                <label class="qc-label">{{ 'sales.creditLimit' | translate }} ({{ form.get('currencyCode')?.value || baseCurrency() }})</label>
                 <input type="number" formControlName="creditLimit" class="qc-input" min="0" />
               </div>
               <div class="qc-field">
-                <label class="qc-label">AR GL Account <span class="req">*</span></label>
+                <label class="qc-label">{{ 'sales.arGlAccount' | translate }} <span class="req">*</span></label>
                 <app-searchable-select
                   formControlName="arAccountId"
                   [options]="assetAccounts()"
@@ -120,8 +121,8 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
                   labelKey="name"
                   subLabelKey="code"
                   [searchKeys]="['accountType']"
-                  placeholder="Select AR account..."
-                  searchPlaceholder="Search code or account..."
+                  [placeholder]="'sales.selectArAccount' | translate"
+                  [searchPlaceholder]="'sales.searchByCodeOrName' | translate"
                   [clearable]="false"
                 />
               </div>
@@ -129,14 +130,14 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
 
             <label class="qc-check">
               <input type="checkbox" formControlName="isActive" />
-              <span>Customer is active and available for invoicing</span>
+              <span>{{ 'sales.customerActiveInvoicingLabel' | translate }}</span>
             </label>
           </div>
 
           <div class="qc-footer">
-            <button type="button" class="btn btn-outline" (click)="onClose()" [disabled]="saving()">Cancel</button>
+            <button type="button" class="btn btn-outline" (click)="onClose()" [disabled]="saving()">{{ 'common.cancel' | translate }}</button>
             <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
-              {{ saving() ? 'Saving...' : 'Save & Select Customer' }}
+              {{ (saving() ? 'common.saving' : 'sales.saveSelectCustomer') | translate }}
             </button>
           </div>
         </form>

@@ -10,6 +10,7 @@ import {
   Opportunity,
   Quotation
 } from '../../../core/models/crm.model';
+import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { CrmActivityService } from '../services/crm-activity.service';
@@ -20,7 +21,7 @@ import { QuotationService } from '../services/quotation.service';
 @Component({
   selector: 'app-opportunity-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslatePipe],
   templateUrl: './opportunity-detail.component.html',
   styleUrls: ['./opportunity-detail.component.css']
 })

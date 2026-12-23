@@ -104,7 +104,7 @@
                 labelKey="fullName"
                 subLabelKey="email"
                 [placeholder]="'expenses.selectEmployee' | translate"
-                searchPlaceholder="Search employee..."
+                [searchPlaceholder]="'expenses.searchEmployeePlaceholder' | translate"
                 [clearable]="false"
                 [hasError]="!!(expenseForm.get('employeeUserId')?.invalid && expenseForm.get('employeeUserId')?.touched)"
               />
@@ -121,7 +121,7 @@
                 subLabelKey="currencyCode"
                 [searchKeys]="['accountKind', 'accountNumber', 'bankName']"
                 [placeholder]="'expenses.selectAccount' | translate"
-                searchPlaceholder="Search account..."
+                [searchPlaceholder]="'expenses.searchAccountPlaceholder' | translate"
                 [clearable]="false"
                 [hasError]="!!(expenseForm.get('bankAccountId')?.invalid && expenseForm.get('bankAccountId')?.touched)"
               />
@@ -196,7 +196,7 @@
                       valueKey="id"
                       labelKey="name"
                       [placeholder]="'expenses.category' | translate"
-                      searchPlaceholder="Search category..."
+                      [searchPlaceholder]="'purchases.searchCategory' | translate"
                       size="sm"
                       [clearable]="false"
                       [hasError]="!!(line.get('categoryId')?.invalid && (line.get('categoryId')?.touched || line.get('categoryId')?.dirty))"
@@ -229,7 +229,7 @@
                       subLabelKey="code"
                       [placeholder]="'reports.none' | translate"
                       [nullOptionLabel]="'reports.none' | translate"
-                      searchPlaceholder="Search cost center..."
+                      [searchPlaceholder]="'expenses.searchCostCenterPlaceholder' | translate"
                       size="sm"
                     />
                   </td>
@@ -246,7 +246,7 @@
                         [searchKeys]="['trn', 'email', 'phone']"
                         [placeholder]="'expenses.nonBillable' | translate"
                         [nullOptionLabel]="'expenses.nonBillable' | translate"
-                        searchPlaceholder="Search customer..."
+                        [searchPlaceholder]="'crm.searchCustomerPlaceholder' | translate"
                         size="sm"
                         (selectionChange)="onCustomerChange(i)"
                       />

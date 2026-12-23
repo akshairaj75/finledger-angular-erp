@@ -72,11 +72,11 @@ export class ExpenseListComponent implements OnInit {
   filterFrom = signal('');
   filterTo = signal('');
 
-  readonly tabs: { key: ExpenseTab; label: string; icon: string }[] = [
-    { key: 'all', label: 'All Expenses', icon: '📋' },
-    { key: 'mine', label: 'My Expenses', icon: '👤' },
-    { key: 'approvals', label: 'Awaiting My Approval', icon: '⏳' },
-    { key: 'reimburse', label: 'To Reimburse', icon: '💳' }
+  readonly tabs: { key: ExpenseTab; labelKey: string; icon: string }[] = [
+    { key: 'all', labelKey: 'expenses.tabAll', icon: '📋' },
+    { key: 'mine', labelKey: 'expenses.tabMine', icon: '👤' },
+    { key: 'approvals', labelKey: 'expenses.tabApprovals', icon: '⏳' },
+    { key: 'reimburse', labelKey: 'expenses.tabReimburse', icon: '💳' }
   ];
 
   readonly statuses: ExpenseStatus[] = [

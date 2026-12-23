@@ -63,7 +63,7 @@ import { SettingsService } from '../services/settings.service';
           </div>
 
           <div class="form-group">
-            <label>Legal Name (Arabic) / الاسم القانوني</label>
+            <label>{{ 'settings.legalNameAr' | translate }}</label>
             <input type="text" formControlName="legalNameAr" dir="rtl" placeholder="الاسم القانوني للشركة" />
           </div>
 
@@ -116,41 +116,41 @@ import { SettingsService } from '../services/settings.service';
           </div>
 
           <div class="form-group full-width">
-            <label>Registered Address (Arabic) / العنوان</label>
+            <label>{{ 'settings.registeredAddressAr' | translate }}</label>
             <textarea rows="2" formControlName="addressAr" dir="rtl" placeholder="الرياض، حي العليا، طريق الملك فهد"></textarea>
           </div>
 
           <div class="section-divider full-width">
-            <h4>Saudi National Address &amp; CR (ZATCA Phase 2)</h4>
+            <h4>{{ 'settings.saudiNationalAddress' | translate }}</h4>
           </div>
 
           <div class="form-group">
-            <label>Commercial Registration (CR Number)</label>
+            <label>{{ 'settings.crNumber' | translate }}</label>
             <input type="text" formControlName="crNumber" placeholder="1010xxxxxx" />
           </div>
 
           <div class="form-group">
-            <label>Street Name</label>
+            <label>{{ 'settings.streetName' | translate }}</label>
             <input type="text" formControlName="streetName" placeholder="King Fahd Rd" />
           </div>
 
           <div class="form-group">
-            <label>Building Number</label>
+            <label>{{ 'settings.buildingNumber' | translate }}</label>
             <input type="text" formControlName="buildingNumber" placeholder="1234" />
           </div>
 
           <div class="form-group">
-            <label>District</label>
+            <label>{{ 'settings.district' | translate }}</label>
             <input type="text" formControlName="district" placeholder="Olaya" />
           </div>
 
           <div class="form-group">
-            <label>City</label>
+            <label>{{ 'settings.city' | translate }}</label>
             <input type="text" formControlName="city" placeholder="Riyadh" />
           </div>
 
           <div class="form-group">
-            <label>Postal Code</label>
+            <label>{{ 'settings.postalCode' | translate }}</label>
             <input type="text" formControlName="postalCode" placeholder="12345" />
           </div>
 
@@ -162,7 +162,10 @@ import { SettingsService } from '../services/settings.service';
           </div>
 
           <div class="form-actions full-width" *appHasPermission="['COMPANY_EDIT', 'SETTINGS_EDIT']">
-            <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid">
+            <span class="profile-saved-pill" *ngIf="saveSuccess() as okMsg">✓ {{ okMsg }}</span>
+            <span class="profile-error-pill" *ngIf="saveError() as errMsg">{{ errMsg }}</span>
+            <button type="submit" class="btn-primary" [disabled]="saving() || form.invalid || !hasProfileChanges()">
+              <span class="btn-spinner" *ngIf="saving()"></span>
               {{ saving() ? ('settings.savingCompanyProfile' | translate) : ('settings.saveCompanyProfile' | translate) }}
             </button>
           </div>
@@ -262,7 +265,7 @@ import { SettingsService } from '../services/settings.service';
       border-radius: 8px;
       font-size: 0.9rem;
     }
-    .form-actions { display: flex; justify-content: flex-end; margin-top: 0.5rem; }
+    .form-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
     .btn-primary {
       background: #2563eb;
       color: #fff;
@@ -271,8 +274,22 @@ import { SettingsService } from '../services/settings.service';
       border-radius: 8px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .profile-saved-pill { padding: 0.45rem 0.85rem; border-radius: 8px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.85rem; font-weight: 600; }
+    .profile-error-pill { padding: 0.45rem 0.85rem; border-radius: 8px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 0.85rem; font-weight: 600; }
 
     /* Logo section */
     .logo-section {
@@ -374,6 +391,8 @@ export class CompanySettingsComponent implements OnInit {
   private notification = inject(NotificationService);
 
   saving = signal<boolean>(false);
+  saveSuccess = signal<string | null>(null);
+  saveError = signal<string | null>(null);
   hasExistingLogo = signal<boolean>(false);
   removeLogo = signal<boolean>(false);
   logoPreviewUrl = signal<string | null>(null);
@@ -484,9 +503,15 @@ export class CompanySettingsComponent implements OnInit {
     if (input) input.value = '';
   }
 
+  hasProfileChanges(): boolean {
+    return this.form.dirty || this.selectedLogoFile !== null || this.removeLogo();
+  }
+
   save(): void {
-    if (this.form.invalid || this.saving()) return;
+    if (this.form.invalid || this.saving() || !this.hasProfileChanges()) return;
     this.saving.set(true);
+    this.saveSuccess.set(null);
+    this.saveError.set(null);
     const val = this.form.getRawValue();
 
     const companyData: CompanyUpdateRequest = {
@@ -524,7 +549,10 @@ export class CompanySettingsComponent implements OnInit {
     this.settingsService.updateCurrentCompany(formData).subscribe({
       next: () => {
         this.saving.set(false);
+        this.form.markAsPristine();
+        this.saveSuccess.set('Company profile updated successfully.');
         this.notification.success('Company profile and logo saved successfully');
+        setTimeout(() => this.saveSuccess.set(null), 5000);
 
         if (this.removeLogo()) {
           this.hasExistingLogo.set(false);
@@ -536,8 +564,9 @@ export class CompanySettingsComponent implements OnInit {
 
         this.authService.reloadProfile().subscribe();
       },
-      error: () => {
+      error: (err) => {
         this.saving.set(false);
+        this.saveError.set(err?.error?.message || 'Failed to update company profile.');
       }
     });
   }
