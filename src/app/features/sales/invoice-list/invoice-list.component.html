@@ -296,11 +296,11 @@
                   </ng-container>
 
                   <ng-container *appHasPermission="'INVOICE_VOID'">
-                    <div *ngIf="inv.status !== 'VOID'" class="action-menu-divider"></div>
+                    <div *ngIf="canVoidInvoice(inv)" class="action-menu-divider"></div>
                     <button
                       type="button"
                       class="action-menu-item danger"
-                      *ngIf="inv.status !== 'VOID'"
+                      *ngIf="canVoidInvoice(inv)"
                       (click)="closeActionMenu(); openVoidModal(inv, $event)"
                     >
                       {{ 'sales.voidInvoice' | translate }}
@@ -583,7 +583,7 @@
           </div>
           <div class="footer-right">
             <button
-              *ngIf="selInv.status !== 'VOID'"
+              *ngIf="canVoidInvoice(selInv)"
               (click)="openVoidModal(selInv)"
               class="btn btn-outline btn-danger-hover"
             >

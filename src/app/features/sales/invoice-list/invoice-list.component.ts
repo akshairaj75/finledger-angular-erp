@@ -122,6 +122,13 @@ export class InvoiceListComponent implements OnInit {
       && inv.zatcaStatus !== 'WARNING';
   }
 
+  canVoidInvoice(inv: Invoice): boolean {
+    return inv.status !== 'VOID'
+      && inv.zatcaStatus !== 'CLEARED'
+      && inv.zatcaStatus !== 'REPORTED'
+      && inv.zatcaStatus !== 'WARNING';
+  }
+
   isOpenCreditNote(inv: Invoice): boolean {
     return inv.docType === 'CREDIT_NOTE'
       && (inv.status === 'SENT' || inv.status === 'PARTIAL')

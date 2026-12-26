@@ -16,6 +16,17 @@ export interface InvoiceCalculationSummary {
 
 export class LineTotalsCalculator {
   /**
+   * Exact decimal HALF_UP rounding to 2 decimal places (matches backend BigDecimal HALF_UP),
+   * avoiding IEEE-754 binary float errors such as Math.round(1.005 * 100) / 100 === 1.
+   */
+  static roundHalfUp2(value: number): number {
+    if (!Number.isFinite(value)) return 0;
+    const sign = value < 0 ? -1 : 1;
+    const abs = Math.abs(value);
+    return sign * Number(Math.round(Number(abs + 'e2')) + 'e-2');
+  }
+
+  /**
    * Calculates amounts for a single invoice line.
    */
   static calculateLine(
@@ -29,11 +40,11 @@ export class LineTotalsCalculator {
     const discPct = Math.max(0, Math.min(100, Number(discountPct) || 0));
     const taxPct = Math.max(0, Number(taxRatePct) || 0);
 
-    const grossAmount = Math.round(qty * price * 100) / 100;
-    const discountAmount = Math.round(grossAmount * (discPct / 100) * 100) / 100;
-    const netAmount = Math.round((grossAmount - discountAmount) * 100) / 100;
-    const taxAmount = Math.round(netAmount * (taxPct / 100) * 100) / 100;
-    const lineTotal = Math.round((netAmount + taxAmount) * 100) / 100;
+    const grossAmount = this.roundHalfUp2(qty * price);
+    const discountAmount = this.roundHalfUp2(grossAmount * (discPct / 100));
+    const netAmount = this.roundHalfUp2(grossAmount - discountAmount);
+    const taxAmount = this.roundHalfUp2(netAmount * (taxPct / 100));
+    const lineTotal = this.roundHalfUp2(netAmount + taxAmount);
 
     return {
       grossAmount,
@@ -74,10 +85,10 @@ export class LineTotalsCalculator {
     }
 
     return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      discountTotal: Math.round(discountTotal * 100) / 100,
-      taxTotal: Math.round(taxTotal * 100) / 100,
-      total: Math.round(total * 100) / 100
+      subtotal: this.roundHalfUp2(subtotal),
+      discountTotal: this.roundHalfUp2(discountTotal),
+      taxTotal: this.roundHalfUp2(taxTotal),
+      total: this.roundHalfUp2(total)
     };
   }
 }
