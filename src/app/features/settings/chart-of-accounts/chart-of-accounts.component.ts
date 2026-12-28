@@ -258,7 +258,7 @@ export interface ParsedAccountRow {
     .btn-primary { background: #2563eb; color: #fff; border: none; padding: 0.6rem 1.15rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
     .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 500; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 1rem; }
     .modal-card { background: #fff; border-radius: 12px; width: 100%; max-width: 520px; }
     .modal-wide { max-width: 760px; }
     .modal-header { padding: 1rem 1.35rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }

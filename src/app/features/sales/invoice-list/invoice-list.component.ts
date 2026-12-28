@@ -119,14 +119,16 @@ export class InvoiceListComponent implements OnInit {
       && inv.status !== 'VOID'
       && inv.zatcaStatus !== 'CLEARED'
       && inv.zatcaStatus !== 'REPORTED'
-      && inv.zatcaStatus !== 'WARNING';
+      && inv.zatcaStatus !== 'WARNING'
+      && inv.zatcaStatus !== 'PENDING_RECONCILIATION';
   }
 
   canVoidInvoice(inv: Invoice): boolean {
     return inv.status !== 'VOID'
       && inv.zatcaStatus !== 'CLEARED'
       && inv.zatcaStatus !== 'REPORTED'
-      && inv.zatcaStatus !== 'WARNING';
+      && inv.zatcaStatus !== 'WARNING'
+      && inv.zatcaStatus !== 'PENDING_RECONCILIATION';
   }
 
   isOpenCreditNote(inv: Invoice): boolean {
@@ -617,7 +619,9 @@ export class InvoiceListComponent implements OnInit {
     switch (status) {
       case 'CLEARED': return 'zatca-cleared';
       case 'REPORTED': return 'zatca-reported';
-      case 'WARNING': return 'zatca-warning';
+      case 'WARNING':
+      case 'PENDING_RECONCILIATION':
+        return 'zatca-warning';
       case 'REJECTED': return 'zatca-rejected';
       default: return 'zatca-not-submitted';
     }

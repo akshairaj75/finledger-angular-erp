@@ -188,14 +188,14 @@
           <thead>
             <tr>
               <th style="width: 45px;">#</th>
-              <th style="width: 250px;">{{ 'sales.item' | translate }}</th>
-              <th>{{ 'common.description' | translate }}</th>
-              <th style="width: 90px;">{{ 'common.quantity' | translate }}</th>
-              <th style="width: 120px;">{{ 'common.unitPrice' | translate }} ({{ quotationForm.get('currencyCode')?.value || baseCurrency() }})</th>
-              <th style="width: 90px;">{{ 'common.discount' | translate }} %</th>
-              <th style="width: 110px;">{{ 'common.vat' | translate }}</th>
-              <th style="width: 130px;" class="text-right">{{ 'common.lineTotal' | translate }} ({{ quotationForm.get('currencyCode')?.value || baseCurrency() }})</th>
-              <th style="width: 50px;"></th>
+              <th style="width: 24%;"> {{ 'sales.item' | translate }}</th>
+              <th style="width: 24%;">{{ 'common.description' | translate }}</th>
+              <th style="width: 9%;">{{ 'common.quantity' | translate }}</th>
+              <th style="width: 12%;">{{ 'common.unitPrice' | translate }} ({{ quotationForm.get('currencyCode')?.value || baseCurrency() }})</th>
+              <th style="width: 8%;">{{ 'common.discount' | translate }} %</th>
+              <th style="width: 12%;">{{ 'common.vat' | translate }}</th>
+              <th style="width: 11%;" class="text-right">{{ 'common.lineTotal' | translate }} ({{ quotationForm.get('currencyCode')?.value || baseCurrency() }})</th>
+              <th style="width: 45px;"></th>
             </tr>
           </thead>
           <tbody formArrayName="lines">

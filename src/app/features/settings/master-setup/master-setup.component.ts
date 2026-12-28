@@ -639,11 +639,12 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
       cursor: pointer;
     }
     .tabs-bar button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-    .panel-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; align-items: start; }
-    @media (max-width: 960px) { .panel-grid { grid-template-columns: 1fr; } }
+    .panel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 1.25rem; align-items: start; }
+    .panel-grid > * { min-width: 0; }
+    @media (max-width: 1180px) { .panel-grid { grid-template-columns: minmax(0, 1fr); } }
     .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; overflow-x: auto; width: 100%; max-width: 100%; -webkit-overflow-scrolling: touch; }
     .card h3 { margin: 0 0 1rem; font-size: 1.05rem; color: #0f172a; }
-    .data-table { width: 100%; min-width: 520px; border-collapse: collapse; }
+    .data-table { width: 100%; min-width: 460px; border-collapse: collapse; }
     .data-table th { text-align: start; padding: 0.6rem; font-size: 0.75rem; color: #64748b; border-bottom: 1px solid #e2e8f0; }
     .data-table td { padding: 0.65rem 0.6rem; font-size: 0.86rem; border-bottom: 1px solid #f1f5f9; }
     .font-medium { font-weight: 600; }
@@ -695,13 +696,13 @@ type SetupTab = 'banks' | 'taxes' | 'currencies' | 'categories' | 'item-categori
     .audit-pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid #e2e8f0; }
     .audit-page-info { font-size: 0.8rem; color: #64748b; }
     .audit-page-actions { display: flex; gap: 0.5rem; }
-    .audit-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
-    .audit-modal { background: #fff; border-radius: 12px; width: 100%; max-width: 780px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); overflow: hidden; }
-    .audit-modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; }
+    .audit-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 1rem; }
+    .audit-modal { background: #fff; border-radius: 12px; width: 100%; max-width: min(780px, calc(100vw - 2rem)); max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2); overflow: hidden; }
+    .audit-modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
     .audit-modal-header h4 { margin: 0; display: flex; align-items: center; gap: 0.5rem; font-size: 1.05rem; color: #0f172a; }
     .audit-modal-meta { margin: 0.35rem 0 0; font-size: 0.8rem; color: #64748b; }
     .audit-modal-close { background: none; border: none; font-size: 1.5rem; line-height: 1; color: #64748b; cursor: pointer; }
-    .audit-modal-body { padding: 1rem 1.25rem; overflow-y: auto; }
+    .audit-modal-body { padding: 1rem 1.25rem; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
     .diff-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .diff-table th { text-align: start; padding: 0.5rem 0.6rem; background: #f8fafc; color: #475569; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.03em; border-bottom: 1px solid #e2e8f0; }
     .diff-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; word-break: break-word; }

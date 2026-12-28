@@ -1,7 +1,7 @@
 export type InvoiceDocType = 'INVOICE' | 'CREDIT_NOTE';
 export type ZatcaInvoiceType = 'STANDARD' | 'SIMPLIFIED';
 export type InvoiceStatus = 'DRAFT' | 'SENT' | 'PARTIAL' | 'PAID' | 'OVERDUE' | 'VOID';
-export type ZatcaStatus = 'NOT_SUBMITTED' | 'CLEARED' | 'REPORTED' | 'WARNING' | 'REJECTED';
+export type ZatcaStatus = 'NOT_SUBMITTED' | 'CLEARED' | 'REPORTED' | 'WARNING' | 'REJECTED' | 'PENDING_RECONCILIATION';
 
 export interface InvoiceLine {
   id?: number;

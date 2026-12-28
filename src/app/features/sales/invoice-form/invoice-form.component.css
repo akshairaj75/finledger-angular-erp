@@ -47,12 +47,13 @@
 .form-row {
   display: flex;
   gap: 1rem;
+  flex-wrap: wrap;
 }
 
-.col-md-2 { flex: 2; }
-.col-md-3 { flex: 3; }
-.col-md-4 { flex: 4; }
-.col-md-6 { flex: 6; }
+.col-md-2 { flex: 1 1 calc(16.666% - 1rem); min-width: 120px; max-width: 100%; }
+.col-md-3 { flex: 1 1 calc(25% - 1rem); min-width: 170px; max-width: 100%; }
+.col-md-4 { flex: 1 1 calc(33.333% - 1rem); min-width: 220px; max-width: 100%; }
+.col-md-6 { flex: 1 1 calc(50% - 1rem); min-width: 280px; max-width: 100%; }
 
 .form-group label {
   display: block;
@@ -128,6 +129,7 @@
 /* Lines Table */
 .lines-table {
   width: 100%;
+  min-width: 1120px;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -140,17 +142,39 @@
   border-bottom: 1px solid #e2e8f0;
   font-size: 0.75rem;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .lines-table td {
   padding: 0.5rem;
   border-bottom: 1px solid #f1f5f9;
-  vertical-align: middle;
+  vertical-align: top;
 }
+
+.lines-table th:nth-child(1), .lines-table td:nth-child(1) { width: 42px; min-width: 42px; }
+.lines-table th:nth-child(2), .lines-table td:nth-child(2) { min-width: 240px; }
+.lines-table th:nth-child(3), .lines-table td:nth-child(3) { min-width: 200px; }
+.lines-table th:nth-child(4), .lines-table td:nth-child(4) { min-width: 96px; }
+.lines-table th:nth-child(5), .lines-table td:nth-child(5) { min-width: 116px; }
+.lines-table th:nth-child(6), .lines-table td:nth-child(6) { min-width: 84px; }
+.lines-table th:nth-child(7), .lines-table td:nth-child(7) { min-width: 156px; }
+.lines-table th:nth-child(8), .lines-table td:nth-child(8) { min-width: 92px; }
+.lines-table th:nth-child(9), .lines-table td:nth-child(9) { min-width: 110px; }
+.lines-table th:nth-child(10), .lines-table td:nth-child(10) { width: 40px; min-width: 40px; }
 
 .lines-table td .form-control {
   font-size: 0.8125rem;
   padding: 0.4rem 0.5rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.stock-warning-badge,
+.stock-info-badge {
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  line-height: 1.25;
 }
 
 .btn-delete {

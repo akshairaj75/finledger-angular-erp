@@ -135,6 +135,7 @@
 
 .line-table {
   width: 100%;
+  min-width: 1040px;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
@@ -146,12 +147,31 @@
   font-weight: 600;
   color: #475569;
   border-bottom: 2px solid #e2e8f0;
+  white-space: nowrap;
 }
 
 .line-table td {
   padding: 0.65rem 0.75rem;
   border-bottom: 1px solid #f1f5f9;
   vertical-align: middle;
+}
+
+.line-table th:nth-child(2), .line-table td:nth-child(2) { min-width: 220px; }
+.line-table th:nth-child(3), .line-table td:nth-child(3) { min-width: 200px; }
+.line-table th:nth-child(4), .line-table td:nth-child(4) { min-width: 95px; }
+.line-table th:nth-child(5), .line-table td:nth-child(5) { min-width: 135px; }
+.line-table th:nth-child(6), .line-table td:nth-child(6) { min-width: 88px; }
+.line-table th:nth-child(7), .line-table td:nth-child(7) { min-width: 145px; }
+.line-table th:nth-child(8), .line-table td:nth-child(8) { min-width: 120px; }
+
+.line-table td .form-control {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.line-table td:nth-child(5) .form-control {
+  min-width: 115px;
 }
 
 .btn-delete-line {
@@ -304,7 +324,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1100;
   padding: 1rem;
 }
 

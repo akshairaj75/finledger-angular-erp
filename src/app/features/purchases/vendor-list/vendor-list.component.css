@@ -311,7 +311,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1100;
   padding: 1rem;
 }
 
@@ -319,15 +319,25 @@
   background: #ffffff;
   border-radius: 0.5rem;
   width: 100%;
-  max-width: 500px;
+  max-width: min(500px, calc(100vw - 2rem));
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   max-height: 90vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
 .modal-dialog.modal-lg {
-  max-width: 750px;
+  max-width: min(750px, calc(100vw - 2rem));
+}
+
+.modal-content,
+.modal-content > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .modal-header {
@@ -336,6 +346,7 @@
   align-items: flex-start;
   padding: 1.25rem 1.5rem;
   border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -365,6 +376,8 @@
 .modal-body {
   padding: 1.5rem;
   overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .modal-footer {
@@ -374,6 +387,7 @@
   padding: 1rem 1.5rem;
   border-top: 1px solid #e2e8f0;
   background-color: #f8fafc;
+  flex-shrink: 0;
 }
 
 .form-row {
@@ -382,9 +396,9 @@
   margin-bottom: 1rem;
 }
 
-.col-md-4 { flex: 4; }
-.col-md-6 { flex: 6; }
-.col-md-8 { flex: 8; }
+.col-md-4 { flex: 4; min-width: 0; }
+.col-md-6 { flex: 6; min-width: 0; }
+.col-md-8 { flex: 8; min-width: 0; }
 
 .field-error {
   display: block;

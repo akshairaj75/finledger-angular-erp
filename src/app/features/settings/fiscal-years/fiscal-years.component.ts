@@ -144,7 +144,7 @@ import { SettingsService } from '../services/settings.service';
     .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.78rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
     .btn-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; }
     .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 1rem; }
     .modal-card { background: #fff; border-radius: 12px; width: 100%; max-width: 440px; }
     .modal-header { padding: 1rem 1.35rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
     .modal-header h3 { margin: 0; }

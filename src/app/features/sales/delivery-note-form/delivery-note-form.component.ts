@@ -224,7 +224,7 @@ import { DeliveryNoteService } from '../services/delivery-note.service';
     .input-invalid { border-color: #dc2626; }
     .field-error { margin-top: 0.2rem; font-size: 0.72rem; font-weight: 600; color: #dc2626; }
     .muted { color: #94a3b8; font-size: 0.8rem; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 1rem; }
     .modal-card { background: #fff; border-radius: 12px; padding: 1.25rem; width: 100%; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.15); display: flex; flex-direction: column; gap: 0.85rem; }
     .modal-card h3 { margin: 0; font-size: 1.1rem; color: #0f172a; }
     .modal-subtitle { margin: 0; font-size: 0.85rem; color: #64748b; }
