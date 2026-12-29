@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { LocaleService } from '../../../core/services/locale.service';
@@ -154,11 +153,6 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
               {{ loading() ? ('login.signingIn' | translate) : ('login.signIn' | translate) }}
             </button>
           </form>
-
-          <div *ngIf="!isProduction" class="dev-hint">
-            <span>{{ 'login.devCreds' | translate }}</span>
-            <code>admin&#64;finledger.com</code> / <code>password</code>
-          </div>
 
           <div style="text-align:center;margin-top:14px;font-size:13px;color:#475569;">
             {{ 'login.newOrganization' | translate }} <a routerLink="/register" style="color:#1d4ed8;font-weight:600;text-decoration:none;">{{ 'login.registerCompany' | translate }}</a>
@@ -565,22 +559,6 @@ import { TranslatePipe } from '../../../core/pipes/translate.pipe';
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-
-    .dev-hint {
-      margin-block-start: 1.5rem;
-      padding-block-start: 1rem;
-      border-top: 1px solid #f1f5f9;
-      text-align: center;
-      font-size: 0.78rem;
-      color: #64748b;
-    }
-
-    .dev-hint code {
-      background: #f1f5f9;
-      padding: 0.15rem 0.35rem;
-      border-radius: 4px;
-      color: #334155;
-    }
   `]
 })
 export class LoginComponent {
@@ -591,7 +569,6 @@ export class LoginComponent {
   private route = inject(ActivatedRoute);
   public localeService = inject(LocaleService);
 
-  public readonly isProduction = environment.production;
   public loading = signal(false);
   public showPassword = signal(false);
   public showLangMenu = signal(false);

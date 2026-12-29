@@ -206,6 +206,18 @@ import { SettingsService } from '../services/settings.service';
         </div>
 
         <div class="zatca-onboard-row" *appHasPermission="['COMPANY_EDIT', 'SETTINGS_EDIT']">
+          <div class="form-group" *ngIf="authService.isSuperAdmin()" style="min-width: 170px;">
+            <label for="zatcaEnv">ZATCA Environment</label>
+            <select
+              id="zatcaEnv"
+              [ngModel]="zatcaEnvironment()"
+              (ngModelChange)="zatcaEnvironment.set($event)"
+            >
+              <option value="SANDBOX">SANDBOX</option>
+              <option value="SIMULATION">SIMULATION</option>
+              <option value="PRODUCTION">PRODUCTION</option>
+            </select>
+          </div>
           <div class="form-group" style="flex:1;">
             <label for="zatcaOtp">ZATCA Portal OTP</label>
             <input
@@ -222,10 +234,14 @@ import { SettingsService } from '../services/settings.service';
             [disabled]="onboarding() || !zatcaOtp().trim()"
             (click)="onboardZatca()"
           >
-            {{ onboarding() ? 'Onboarding...' : 'Onboard with ZATCA' }}
+            {{
+              onboarding()
+                ? 'Onboarding...'
+                : (isSwitchingZatcaEnv() ? 'Switch & Onboard' : 'Onboard with ZATCA')
+            }}
           </button>
           <button
-            *ngIf="zatcaStatus()?.productionOnboarded"
+            *ngIf="zatcaStatus()?.productionOnboarded && !isSwitchingZatcaEnv()"
             type="button"
             class="btn-secondary"
             [disabled]="renewing() || !zatcaOtp().trim()"
@@ -234,6 +250,10 @@ import { SettingsService } from '../services/settings.service';
             {{ renewing() ? 'Renewing...' : 'Renew CSID' }}
           </button>
         </div>
+
+        <p class="zatca-hint" *appHasPermission="['COMPANY_EDIT', 'SETTINGS_EDIT']">
+          Use <strong>{{ isSwitchingZatcaEnv() ? 'Switch &amp; Onboard' : 'Onboard with ZATCA' }}</strong> for initial setup or changing environments (resets ICV/PIH). Use <strong>Renew CSID</strong> only to refresh an expiring certificate in the current environment.
+        </p>
 
         <p *ngIf="zatcaFeedback()" class="zatca-feedback-ok">{{ zatcaFeedback() }}</p>
         <p *ngIf="zatcaError()" class="zatca-feedback-err">{{ zatcaError() }}</p>
@@ -380,6 +400,7 @@ import { SettingsService } from '../services/settings.service';
     .meta-label { font-size: 0.75rem; color: #64748b; font-weight: 600; }
     .meta-value { font-size: 0.95rem; color: #0f172a; font-weight: 700; }
     .zatca-onboard-row { display: flex; align-items: flex-end; gap: 1rem; }
+    .zatca-hint { margin: 0.6rem 0 0; color: #64748b; font-size: 0.8rem; }
     .zatca-feedback-ok { margin: 0.75rem 0 0; color: #047857; font-size: 0.875rem; font-weight: 600; }
     .zatca-feedback-err { margin: 0.75rem 0 0; color: #dc2626; font-size: 0.875rem; font-weight: 600; }
   `]
@@ -387,7 +408,7 @@ import { SettingsService } from '../services/settings.service';
 export class CompanySettingsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private settingsService = inject(SettingsService);
-  private authService = inject(AuthService);
+  authService = inject(AuthService);
   private notification = inject(NotificationService);
 
   saving = signal<boolean>(false);
@@ -398,6 +419,7 @@ export class CompanySettingsComponent implements OnInit {
   logoPreviewUrl = signal<string | null>(null);
 
   zatcaStatus = signal<ZatcaStatusInfo | null>(null);
+  zatcaEnvironment = signal<'SANDBOX' | 'SIMULATION' | 'PRODUCTION'>('SANDBOX');
   zatcaOtp = signal<string>('');
   onboarding = signal<boolean>(false);
   renewing = signal<boolean>(false);
@@ -573,19 +595,47 @@ export class CompanySettingsComponent implements OnInit {
 
   loadZatcaStatus(): void {
     this.settingsService.getZatcaStatus().subscribe({
-      next: (status) => this.zatcaStatus.set(status),
+      next: (status) => {
+        this.zatcaStatus.set(status);
+        if (status?.environment) {
+          this.zatcaEnvironment.set(status.environment);
+        }
+      },
       error: () => {}
     });
+  }
+
+  isSwitchingZatcaEnv(): boolean {
+    const status = this.zatcaStatus();
+    return (
+      this.authService.isSuperAdmin() &&
+      !!(status?.complianceOnboarded || status?.productionOnboarded) &&
+      status?.environment !== this.zatcaEnvironment()
+    );
   }
 
   onboardZatca(): void {
     const otp = this.zatcaOtp().trim();
     if (!otp || this.onboarding()) return;
+
+    const currentStatus = this.zatcaStatus();
+    const targetEnv = this.authService.isSuperAdmin() ? this.zatcaEnvironment() : undefined;
+    if (
+      targetEnv &&
+      (currentStatus?.complianceOnboarded || currentStatus?.productionOnboarded) &&
+      currentStatus.environment !== targetEnv
+    ) {
+      const ok = window.confirm(
+        `Switch ZATCA environment from ${currentStatus.environment} to ${targetEnv}? This will replace the current CSID/keys and reset the ICV/PIH chain.`
+      );
+      if (!ok) return;
+    }
+
     this.onboarding.set(true);
     this.zatcaFeedback.set(null);
     this.zatcaError.set(null);
 
-    this.settingsService.onboardZatca(otp).subscribe({
+    this.settingsService.onboardZatca(otp, targetEnv).subscribe({
       next: (status) => {
         this.onboarding.set(false);
         this.zatcaStatus.set(status);

@@ -60,8 +60,12 @@ export class SettingsService {
     return this.http.get<ZatcaStatusInfo>(`${this.api}/zatca/status`);
   }
 
-  onboardZatca(otp: string): Observable<ZatcaStatusInfo> {
-    return this.http.post<ZatcaStatusInfo>(`${this.api}/zatca/onboard`, { otp });
+  onboardZatca(
+    otp: string,
+    environment?: 'SANDBOX' | 'SIMULATION' | 'PRODUCTION'
+  ): Observable<ZatcaStatusInfo> {
+    const payload = environment ? { otp, environment } : { otp };
+    return this.http.post<ZatcaStatusInfo>(`${this.api}/zatca/onboard`, payload);
   }
 
   renewZatcaCsid(otp: string): Observable<ZatcaStatusInfo> {
