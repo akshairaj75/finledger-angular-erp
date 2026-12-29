@@ -4,6 +4,7 @@ export interface User {
   email: string;
   fullName: string;
   status?: string;
+  isSuperAdmin?: boolean;
   roles?: string[];
 }
 

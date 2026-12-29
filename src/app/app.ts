@@ -167,4 +167,14 @@ export class App implements OnInit, OnDestroy {
     this.showUserMenu.set(false);
     this.authService.logout(true);
   }
+
+  exitImpersonation(): void {
+    this.authService.exitImpersonation().subscribe({
+      next: () => {
+        this.notificationService.success('Returned to Super Admin session');
+        this.router.navigate(['/super-admin']);
+      },
+      error: () => this.notificationService.error('Failed to exit impersonation')
+    });
+  }
 }

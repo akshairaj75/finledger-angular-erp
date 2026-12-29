@@ -216,11 +216,27 @@
           <span class="nav-label">{{ 'nav.masterSetup' | translate }}</span>
         </a>
       </ng-container>
+
+      <!-- Developer Super Admin -->
+      <ng-container *appHasPermission="'SUPER_ADMIN'">
+        <div class="nav-section-title mt-3">Platform Admin</div>
+        <a routerLink="/super-admin" routerLinkActive="active" class="nav-item">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">Super Admin Console</span>
+        </a>
+      </ng-container>
     </nav>
   </aside>
 
   <!-- Main Content Wrapper -->
   <div class="main-wrapper">
+    <div class="impersonation-banner" *ngIf="authService.isImpersonating()">
+      <span>
+        Impersonating <strong>{{ authService.currentUser()?.fullName }}</strong>
+        ({{ authService.currentCompany()?.legalName }})
+      </span>
+      <button type="button" class="exit-imp-btn" (click)="exitImpersonation()">Exit Impersonation</button>
+    </div>
     <!-- Top Bar -->
     <header class="topbar">
       <div class="topbar-start">

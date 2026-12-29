@@ -40,6 +40,7 @@ export class AuthService {
   private currentUserSignal = signal<User | null>(null);
   private currentCompanySignal = signal<CompanyProfile | null>(null);
   private permissionsSignal = signal<Set<string>>(new Set());
+  private impersonatedBySignal = signal<number | null>(null);
 
   private isRefreshing = false;
   private refreshTokenSubject = new BehaviorSubject<string | null>(null);
@@ -49,6 +50,8 @@ export class AuthService {
   public readonly baseCurrency = computed<string>(() => this.currentCompanySignal()?.baseCurrency || 'SAR');
   public readonly permissions = this.permissionsSignal.asReadonly();
   public readonly isAuthenticated = computed(() => !!this.currentUserSignal());
+  public readonly isSuperAdmin = computed(() => !!this.currentUserSignal()?.isSuperAdmin);
+  public readonly isImpersonating = computed(() => this.impersonatedBySignal() !== null);
 
   /**
    * Restores user session and company metadata on application bootstrap.
@@ -105,6 +108,7 @@ export class AuthService {
     this.tokenStorage.setRefreshToken(res.refreshToken);
     this.currentUserSignal.set(res.user);
     this.permissionsSignal.set(new Set(res.permissions || []));
+    this.impersonatedBySignal.set(res.impersonatedBy ?? null);
 
     return this.rawHttp
       .get<MeResponse>(`${this.base}/me`, {
@@ -115,6 +119,7 @@ export class AuthService {
           this.currentUserSignal.set(me.user);
           this.currentCompanySignal.set(me.company);
           this.permissionsSignal.set(new Set(me.permissions || []));
+          this.impersonatedBySignal.set(me.impersonatedBy ?? null);
         }),
         catchError(() =>
           of({
@@ -183,8 +188,35 @@ export class AuthService {
         this.currentUserSignal.set(me.user);
         this.currentCompanySignal.set(me.company);
         this.permissionsSignal.set(new Set(me.permissions || []));
+        this.impersonatedBySignal.set(me.impersonatedBy ?? null);
       })
     );
+  }
+
+  listAllCompanies(): Observable<CompanyProfile[]> {
+    return this.http.get<CompanyProfile[]>(`${environment.apiBaseUrl}/super-admin/companies`);
+  }
+
+  listCompanyUsers(companyId: number): Observable<{ content: User[] }> {
+    return this.http.get<{ content: User[] }>(`${environment.apiBaseUrl}/super-admin/companies/${companyId}/users?size=100`);
+  }
+
+  switchCompany(companyId: number): Observable<MeResponse> {
+    return this.http
+      .post<AuthResponse>(`${environment.apiBaseUrl}/super-admin/switch-company/${companyId}`, {})
+      .pipe(switchMap(res => this.establishSession(res)));
+  }
+
+  impersonateUser(userId: number): Observable<MeResponse> {
+    return this.http
+      .post<AuthResponse>(`${environment.apiBaseUrl}/super-admin/impersonate/${userId}`, {})
+      .pipe(switchMap(res => this.establishSession(res)));
+  }
+
+  exitImpersonation(): Observable<MeResponse> {
+    return this.http
+      .post<AuthResponse>(`${environment.apiBaseUrl}/super-admin/exit-impersonation`, {})
+      .pipe(switchMap(res => this.establishSession(res)));
   }
 
   logout(redirectToLogin: boolean = true): void {
@@ -207,6 +239,7 @@ export class AuthService {
     this.currentUserSignal.set(null);
     this.currentCompanySignal.set(null);
     this.permissionsSignal.set(new Set());
+    this.impersonatedBySignal.set(null);
   }
 
   hasPermission(permission: string): boolean {
@@ -252,6 +285,7 @@ export class AuthService {
           this.currentUserSignal.set(me.user);
           this.currentCompanySignal.set(me.company);
           this.permissionsSignal.set(new Set(me.permissions || []));
+          this.impersonatedBySignal.set(me.impersonatedBy ?? null);
         }),
         map(() => void 0)
       );

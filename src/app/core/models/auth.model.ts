@@ -10,6 +10,7 @@ export interface AuthResponse {
   refreshToken: string;
   user: User;
   permissions: string[];
+  impersonatedBy?: number | null;
 }
 
 export interface TokenResponse {
@@ -45,6 +46,7 @@ export interface MeResponse {
   user: User;
   company: CompanyProfile;
   permissions: string[];
+  impersonatedBy?: number | null;
 }
 
 export interface ChangePasswordRequest {

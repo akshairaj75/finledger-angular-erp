@@ -93,5 +93,13 @@ export const routes: Routes = [
     },
     loadChildren: () => import('./features/settings/settings.routes').then(m => m.SETTINGS_ROUTES)
   },
+  {
+    path: 'super-admin',
+    canActivate: [authGuard, permissionGuard],
+    data: { permissions: ['SUPER_ADMIN'] },
+    loadComponent: () =>
+      import('./features/super-admin/super-admin-console.component').then(m => m.SuperAdminConsoleComponent),
+    title: 'FinLedger - Super Admin Console'
+  },
   { path: '**', redirectTo: 'dashboard' }
 ];
