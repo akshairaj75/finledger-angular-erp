@@ -168,6 +168,17 @@
   letter-spacing: 0.03em;
 }
 
+.data-table th.text-right,
+.data-table td.text-right {
+  text-align: end;
+}
+
+.data-table .date-cell,
+.data-table .numeric-cell,
+.data-table .currency-amount {
+  white-space: nowrap;
+}
+
 .type-pill {
   padding-block: 0.15rem;
   padding-inline: 0.45rem;

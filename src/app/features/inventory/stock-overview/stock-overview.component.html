@@ -135,6 +135,14 @@
         >
           {{ 'inventory.outOfStock' | translate }}
         </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="selectedStatus() === 'INACTIVE'"
+          (click)="onStatusFilter('INACTIVE')"
+        >
+          Inactive
+        </button>
       </div>
     </div>
   </div>
@@ -142,6 +150,79 @@
   <!-- Stock Data Table -->
   <div class="card table-card">
     <div class="table-responsive" *ngIf="!loading(); else loadingTpl">
+      <ng-container *ngIf="selectedStatus() === 'INACTIVE'; else activeStockTableTpl">
+        <table class="table data-table" *ngIf="filteredInactiveList().length > 0; else emptyInactiveTpl">
+          <thead>
+            <tr>
+              <th>{{ 'inventory.sku' | translate }}</th>
+              <th>{{ 'common.name' | translate }}</th>
+              <th>{{ 'common.type' | translate }}</th>
+              <th>{{ 'common.category' | translate }}</th>
+              <th class="text-right">{{ 'inventory.onHand' | translate }}</th>
+              <th class="text-right">{{ 'inventory.costPrice' | translate }}</th>
+              <th class="text-right">{{ 'inventory.sellingPrice' | translate }}</th>
+              <th class="text-center">{{ 'common.status' | translate }}</th>
+              <th class="text-center">{{ 'common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of filteredInactiveList()">
+              <td><span class="sku-tag">{{ item.sku }}</span></td>
+              <td>
+                <div class="item-name-cell">
+                  <span class="item-name">{{ item.name }}</span>
+                  <span class="item-unit">{{ item.unit }}</span>
+                </div>
+              </td>
+              <td><span class="text-muted">{{ item.itemType }}</span></td>
+              <td><span class="text-muted">{{ item.categoryName || 'Uncategorized' }}</span></td>
+              <td class="text-right">
+                <span class="qty-badge">{{ (item.totalOnHand ?? 0) | number:'1.0-2' }}</span>
+              </td>
+              <td class="text-right">
+                {{ item.purchasePrice | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}
+              </td>
+              <td class="text-right">
+                {{ item.salesPrice | currency:(baseCurrency() + ' '):'symbol':'1.2-2' }}
+              </td>
+              <td class="text-center">
+                <span class="badge badge-secondary">Inactive</span>
+              </td>
+              <td class="text-center">
+                <div style="display: inline-flex; gap: 0.4rem;">
+                  <button
+                    *appHasPermission="'ITEM_EDIT'"
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    [disabled]="activatingId() === item.id"
+                    (click)="activateItem(item)"
+                  >
+                    {{ activatingId() === item.id ? 'Activating...' : 'Activate' }}
+                  </button>
+                  <a
+                    *appHasPermission="'ITEM_EDIT'"
+                    [routerLink]="['/inventory/items', item.id]"
+                    class="btn btn-sm btn-outline-primary"
+                    title="Edit Item Details"
+                  >
+                    Edit
+                  </a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ng-template #emptyInactiveTpl>
+          <div class="empty-state">
+            <span class="empty-icon">📦</span>
+            <h3>No inactive items found</h3>
+            <p class="text-muted">Deactivated items will appear here so you can reactivate them.</p>
+          </div>
+        </ng-template>
+      </ng-container>
+
+      <ng-template #activeStockTableTpl>
       <table class="table data-table" *ngIf="filteredList().length > 0; else emptyTpl">
         <thead>
           <tr>
@@ -247,6 +328,7 @@
           </tr>
         </tbody>
       </table>
+      </ng-template>
     </div>
 
     <ng-template #loadingTpl>

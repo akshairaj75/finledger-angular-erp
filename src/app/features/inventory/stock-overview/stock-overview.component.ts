@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { HasPermissionDirective } from '../../../core/directives/has-permission.directive';
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
-import { ItemCategory, StockMovement, StockSummary, Warehouse } from '../../../core/models/inventory.model';
+import { Item, ItemCategory, StockMovement, StockSummary, Warehouse } from '../../../core/models/inventory.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { InventoryService } from '../services/inventory.service';
@@ -25,6 +25,9 @@ export class StockOverviewComponent implements OnInit {
 
   stockList = signal<StockSummary[]>([]);
   filteredList = signal<StockSummary[]>([]);
+  inactiveList = signal<Item[]>([]);
+  filteredInactiveList = signal<Item[]>([]);
+  activatingId = signal<number | null>(null);
   warehouses = signal<Warehouse[]>([]);
   categories = signal<ItemCategory[]>([]);
 
@@ -71,6 +74,27 @@ export class StockOverviewComponent implements OnInit {
 
   loadStockSummary(): void {
     this.loading.set(true);
+    if (this.selectedStatus() === 'INACTIVE') {
+      this.inventoryService
+        .getItems({
+          active: false,
+          categoryId: this.selectedCategoryId() ?? undefined,
+          size: 200
+        })
+        .subscribe({
+          next: page => {
+            this.inactiveList.set(page.content || []);
+            this.applyClientFilters();
+            this.loading.set(false);
+          },
+          error: () => {
+            this.notificationService.error('Failed to load inactive items');
+            this.loading.set(false);
+          }
+        });
+      return;
+    }
+
     this.inventoryService
       .getStockSummary(
         this.selectedCategoryId() ?? undefined,
@@ -91,20 +115,77 @@ export class StockOverviewComponent implements OnInit {
   }
 
   applyClientFilters(): void {
-    const list = this.stockList();
     const rawTerm = this.searchTerm().trim();
+    const term = rawTerm.toLowerCase();
+
+    if (this.selectedStatus() === 'INACTIVE') {
+      const items = this.inactiveList();
+      if (!term) {
+        this.filteredInactiveList.set([...items]);
+        return;
+      }
+      this.filteredInactiveList.set(
+        items.filter(
+          item =>
+            item.sku.toLowerCase().includes(term) ||
+            item.name.toLowerCase().includes(term) ||
+            (item.categoryName && item.categoryName.toLowerCase().includes(term))
+        )
+      );
+      return;
+    }
+
+    const list = this.stockList();
     if (!rawTerm) {
       this.filteredList.set([...list]);
       return;
     }
 
-    const term = rawTerm.toLowerCase();
     this.filteredList.set(list.filter(
       item =>
         item.sku.toLowerCase().includes(term) ||
         item.name.toLowerCase().includes(term) ||
         (item.categoryName && item.categoryName.toLowerCase().includes(term))
     ));
+  }
+
+  activateItem(item: Item): void {
+    if (this.activatingId() === item.id) return;
+    this.activatingId.set(item.id);
+
+    this.inventoryService
+      .updateItem(item.id, {
+        sku: item.sku,
+        barcode: item.barcode,
+        name: item.name,
+        nameAr: item.nameAr,
+        categoryId: item.categoryId,
+        itemType: item.itemType,
+        unit: item.unit,
+        costingMethod: item.costingMethod,
+        salesPrice: item.salesPrice,
+        purchasePrice: item.purchasePrice,
+        reorderLevel: item.reorderLevel,
+        reorderQty: item.reorderQty,
+        incomeAccountId: item.incomeAccountId,
+        cogsAccountId: item.cogsAccountId,
+        inventoryAccountId: item.inventoryAccountId,
+        taxRateId: item.taxRateId,
+        imagePath: item.imagePath,
+        isActive: true
+      })
+      .subscribe({
+        next: () => {
+          this.activatingId.set(null);
+          this.inactiveList.update(list => list.filter(i => i.id !== item.id));
+          this.applyClientFilters();
+          this.notificationService.success(`${item.sku} activated`);
+        },
+        error: () => {
+          this.activatingId.set(null);
+          this.notificationService.error(`Failed to activate ${item.sku}`);
+        }
+      });
   }
 
   onFilterChange(): void {

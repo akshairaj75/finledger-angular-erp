@@ -263,6 +263,25 @@ table,
   display: inline-block;
 }
 
+td.numeric-cell,
+td.currency-amount,
+td.code-badge,
+td.phone-number,
+td.trn-number,
+td.date-cell,
+td.acc-code,
+td.mono-val,
+th.numeric-cell,
+th.currency-amount,
+th.code-badge,
+th.phone-number,
+th.trn-number,
+th.date-cell,
+th.acc-code,
+th.mono-val {
+  display: table-cell;
+}
+
 /* Common UI Alerts & Badges Logical Spacing */
 .alert-box {
   padding-block: 0.75rem;
