@@ -415,7 +415,7 @@ export const ar: TranslationDictionary = {
     customerCode: 'رمز العميل',
     customerLegalName: 'الاسم القانوني / التجاري للعميل',
     customerCodeRequired: 'الرمز مطلوب (غير فارغ، بحد أقصى 20 حرفاً).',
-    customerNameRequired: 'اسم العميل مطلوب (غير فارغ، بحد أقصى 200 حرف).',
+    customerNameRequired: 'اسم العميل مطلوب (غير فارغ، بحد أقصى 40 حرف).',
     trnInvalid: 'يجب أن يتكون الرقم الضريبي من 15 رقماً بالضبط.',
     country: 'الدولة',
     emailInvalid: 'يرجى إدخال بريد إلكتروني صحيح.',

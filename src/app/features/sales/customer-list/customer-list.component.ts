@@ -74,7 +74,7 @@ export class CustomerListComponent implements OnInit {
   private initForm(): void {
     this.customerForm = this.fb.group({
       code: ['', [Validators.required, Validators.maxLength(20), Validators.pattern(/\S/)]],
-      name: ['', [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)]],
+      name: ['', [Validators.required, Validators.maxLength(40), Validators.pattern(/\S/)]],
       trn: ['', [Validators.pattern('^[0-9]{15}$')]],
       email: ['', [Validators.email]],
       phone: [''],

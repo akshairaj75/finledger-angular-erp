@@ -33,7 +33,7 @@ import { SearchableSelectComponent } from '../searchable-select/searchable-selec
               </div>
               <div class="qc-field">
                 <label class="qc-label">{{ 'sales.customerLegalName' | translate }} <span class="req">*</span></label>
-                <input type="text" formControlName="name" class="qc-input" placeholder="e.g. Emirates Industrial Supplies LLC" />
+                <input type="text" formControlName="name" maxlength="40" class="qc-input" placeholder="e.g. Emirates Industrial Supplies LLC" />
               </div>
             </div>
 
@@ -255,7 +255,7 @@ export class QuickCustomerModalComponent implements OnChanges {
 
   form: FormGroup = this.fb.group({
     code: ['', [Validators.required, Validators.maxLength(20)]],
-    name: ['', [Validators.required, Validators.maxLength(200)]],
+    name: ['', [Validators.required, Validators.maxLength(40)]],
     trn: ['', [Validators.pattern(/^$|^\d{15}$/)]],
     currencyCode: [this.authService.baseCurrency(), [Validators.required, Validators.maxLength(3)]],
     countryCode: [this.authService.currentCompany()?.countryCode || 'SA', [Validators.required, Validators.maxLength(2)]],

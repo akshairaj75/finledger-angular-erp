@@ -384,7 +384,7 @@ export const ml: Record<string, any> = {
     customerCode: 'കസ്റ്റമർ കോഡ്',
     customerLegalName: 'കസ്റ്റമറുടെ നിയമപരമായ / വ്യാപാര നാമം',
     customerCodeRequired: 'കോഡ് ആവശ്യമാണ് (പരമാവധി 20 അക്ഷരങ്ങൾ).',
-    customerNameRequired: 'കസ്റ്റമറുടെ പേര് ആവശ്യമാണ് (പരമാവധി 200 അക്ഷരങ്ങൾ).',
+    customerNameRequired: 'കസ്റ്റമറുടെ പേര് ആവശ്യമാണ് (പരമാവധി 40 അക്ഷരങ്ങൾ).',
     trnInvalid: 'TRN കൃത്യമായി 15 അക്കങ്ങളായിരിക്കണം.',
     country: 'രാജ്യം',
     emailInvalid: 'ദയവായി സാധുവായ ഒരു ഇമെയിൽ നൽകുക.',

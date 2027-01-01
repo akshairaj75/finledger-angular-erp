@@ -413,7 +413,7 @@ export const en = {
     customerCode: 'Customer Code',
     customerLegalName: 'Customer Legal / Trade Name',
     customerCodeRequired: 'Code is required (non-blank, max 20 chars).',
-    customerNameRequired: 'Customer name is required (non-blank, max 200 chars).',
+    customerNameRequired: 'Customer name is required (non-blank, max 40 chars).',
     trnInvalid: 'TRN must be exactly 15 digits.',
     country: 'Country',
     emailInvalid: 'Please enter a valid email address.',

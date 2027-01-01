@@ -415,7 +415,7 @@ export const hi: Record<string, any> = {
     customerCode: 'ग्राहक कोड',
     customerLegalName: 'ग्राहक का कानूनी / व्यापारिक नाम',
     customerCodeRequired: 'कोड आवश्यक है (अधिकतम 20 वर्ण)।',
-    customerNameRequired: 'ग्राहक का नाम आवश्यक है (अधिकतम 200 वर्ण)।',
+    customerNameRequired: 'ग्राहक का नाम आवश्यक है (अधिकतम 40 वर्ण)।',
     trnInvalid: 'TRN ठीक 15 अंकों का होना चाहिए।',
     country: 'देश',
     emailInvalid: 'कृपया एक मान्य ईमेल पता दर्ज करें।',
