@@ -6,7 +6,7 @@ import { HasPermissionDirective } from '../../../core/directives/has-permission.
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { BankAccount } from '../../../core/models/bank-account.model';
-import { Bill, BillQuery, BillStatus, DebitNoteApplication, DebitNoteRefund, RefundPaymentMethod } from '../../../core/models/bill.model';
+import { Bill, BillDocType, BillQuery, BillStatus, DebitNoteApplication, DebitNoteRefund, RefundPaymentMethod } from '../../../core/models/bill.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -57,6 +57,7 @@ export class BillListComponent implements OnInit {
 
   // Filter state
   searchQuery = signal('');
+  filterDocType = signal<BillDocType | ''>('');
   filterStatus = signal<BillStatus | ''>('');
   filterFrom = signal('');
   filterTo = signal('');
@@ -144,6 +145,7 @@ export class BillListComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.searchQuery.set(params['q'] || '');
+      this.filterDocType.set((params['docType'] as BillDocType) || '');
       this.filterStatus.set((params['status'] as BillStatus) || '');
       this.filterFrom.set(params['from'] || '');
       this.filterTo.set(params['to'] || '');
@@ -157,6 +159,7 @@ export class BillListComponent implements OnInit {
     const query: BillQuery = {
       page: this.currentPage(),
       size: this.pageSize,
+      docType: this.filterDocType() || undefined,
       status: this.filterStatus() || undefined,
       from: this.filterFrom() || undefined,
       to: this.filterTo() || undefined,
@@ -220,6 +223,7 @@ export class BillListComponent implements OnInit {
 
   resetFilters(): void {
     this.searchQuery.set('');
+    this.filterDocType.set('');
     this.filterStatus.set('');
     this.filterFrom.set('');
     this.filterTo.set('');
@@ -232,6 +236,7 @@ export class BillListComponent implements OnInit {
       relativeTo: this.route,
       queryParams: {
         q: this.searchQuery().trim() || null,
+        docType: this.filterDocType() || null,
         status: this.filterStatus() || null,
         from: this.filterFrom() || null,
         to: this.filterTo() || null,

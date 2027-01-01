@@ -6,7 +6,7 @@ import { HasPermissionDirective } from '../../../core/directives/has-permission.
 import { TranslatePipe } from '../../../core/pipes/translate.pipe';
 import { SearchableSelectComponent } from '../../../shared/components/searchable-select/searchable-select.component';
 import { BankAccount } from '../../../core/models/bank-account.model';
-import { ApplyCreditNoteRequest, CreditNoteApplication, CreditNoteRefund, Invoice, InvoiceQuery, InvoiceStatus, RefundPaymentMethod, ZatcaStatus } from '../../../core/models/invoice.model';
+import { ApplyCreditNoteRequest, CreditNoteApplication, CreditNoteRefund, Invoice, InvoiceDocType, InvoiceQuery, InvoiceStatus, RefundPaymentMethod, ZatcaStatus } from '../../../core/models/invoice.model';
 import { Page } from '../../../core/models/page.model';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -57,6 +57,7 @@ export class InvoiceListComponent implements OnInit {
 
   // Filter state
   searchQuery = signal('');
+  filterDocType = signal<InvoiceDocType | ''>('');
   filterStatus = signal<InvoiceStatus | ''>('');
   filterFrom = signal('');
   filterTo = signal('');
@@ -165,6 +166,7 @@ export class InvoiceListComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.searchQuery.set(params['q'] || '');
+      this.filterDocType.set((params['docType'] as InvoiceDocType) || '');
       this.filterStatus.set((params['status'] as InvoiceStatus) || '');
       this.filterFrom.set(params['from'] || '');
       this.filterTo.set(params['to'] || '');
@@ -180,6 +182,7 @@ export class InvoiceListComponent implements OnInit {
       size: this.pageSize,
       from: this.filterFrom() || undefined,
       to: this.filterTo() || undefined,
+      docType: this.filterDocType() || undefined,
       status: this.filterStatus() || undefined,
       q: this.searchQuery().trim() || undefined
     };
@@ -241,6 +244,7 @@ export class InvoiceListComponent implements OnInit {
 
   resetFilters(): void {
     this.searchQuery.set('');
+    this.filterDocType.set('');
     this.filterStatus.set('');
     this.filterFrom.set('');
     this.filterTo.set('');
@@ -253,6 +257,7 @@ export class InvoiceListComponent implements OnInit {
       relativeTo: this.route,
       queryParams: {
         q: this.searchQuery().trim() || null,
+        docType: this.filterDocType() || null,
         status: this.filterStatus() || null,
         from: this.filterFrom() || null,
         to: this.filterTo() || null,

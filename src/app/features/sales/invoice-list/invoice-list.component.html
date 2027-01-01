@@ -69,6 +69,15 @@
       </div>
 
       <div class="form-group">
+        <label for="filterDocType">{{ 'common.type' | translate }}</label>
+        <select id="filterDocType" [ngModel]="filterDocType()" (ngModelChange)="filterDocType.set($event); applyFilters()" class="form-control">
+          <option value="">{{ 'common.all' | translate }}</option>
+          <option value="INVOICE">Tax Invoice</option>
+          <option value="CREDIT_NOTE">Credit Note</option>
+        </select>
+      </div>
+
+      <div class="form-group">
         <label for="filterStatus">{{ 'common.status' | translate }}</label>
         <select id="filterStatus" [ngModel]="filterStatus()" (ngModelChange)="filterStatus.set($event)" class="form-control">
           <option value="">{{ 'common.all' | translate }}</option>

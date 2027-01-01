@@ -77,6 +77,7 @@ export interface BillQuery {
   page?: number;
   size?: number;
   vendorId?: number;
+  docType?: BillDocType;
   status?: BillStatus;
   from?: string;
   to?: string;
